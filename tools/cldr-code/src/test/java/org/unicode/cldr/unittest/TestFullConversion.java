@@ -24,6 +24,7 @@ import org.unicode.cldr.util.Rational;
 import org.unicode.cldr.util.Rational.FormatStyle;
 
 public class TestFullConversion extends TestFmwk {
+    static final Rational ONE = Rational.ONE;
 
     // Settings for investigation
     private static final int lineToBreakAt = 0; // 0 for no lines
@@ -197,7 +198,7 @@ public class TestFullConversion extends TestFmwk {
             System.out.println(
                     Joiners.ES.join(
                             "Decimal:\t",
-                            FullUnitConverter.toDecimalString(amount, MathContext.DECIMAL128),
+                            amount.toString(MathContext.DECIMAL128),
                             "\nRational: \t",
                             amount));
         }
@@ -338,7 +339,7 @@ public class TestFullConversion extends TestFmwk {
             hackLnf = hackLnf.precision(sig, sig);
             String lnfFormatted = hackLnf.formatToString(source);
             Rational rounded = source.roundToSignificant(sig);
-            String roundedValue = FullUnitConverter.toPlainString(rounded);
+            String roundedValue = rounded.toString();
             System.out.println(Joiners.COMMA_SP.join(sig, lnfFormatted, roundedValue));
         }
     }
@@ -352,7 +353,7 @@ public class TestFullConversion extends TestFmwk {
             {"-1234.5", "significant", "5", "1234.45", "1234.5", "1234.55"},
             {"-1234.5", "fraction", "1", "1234.45", "1234.5", "1234.55"},
             {"10", "significant", "2", "10", "10", "10.5"},
-            {"0", "fraction", "2", "10", "10", "10.5"},
+            {"0", "fraction", "2", "-0.5", "0.5", "0.5"},
             {"0", "significant", "5", "-0.00005", "0", "0.00005"},
             {"0", "fraction", "1", "-0.05", "0", "0.05"},
         };
@@ -365,10 +366,6 @@ public class TestFullConversion extends TestFmwk {
             Rational expectedUpper = Rational.of(test[5]);
 
             String msg = Arrays.toString(test);
-            if (type == PrecisionType.fraction) {
-                warnln(msg + " Fractional min/max digits not handled yet");
-                continue;
-            }
 
             BoundedNumber bd = BoundedNumber.from(value, type, digits);
             if (bd != null) {
@@ -603,15 +600,15 @@ public class TestFullConversion extends TestFmwk {
         public String toString() {
             return Joiners.ES.join(
                     "source:       \t",
-                    FullUnitConverter.toPlainString(source),
+                    source.toString(),
                     "\nsourceForm.:\t",
                     getSourceFormatted(),
                     "\nnumbers:    \t",
                     numbers,
                     "\nroundTrip:  \t",
-                    FullUnitConverter.toPlainString(roundTrip),
+                    roundTrip.toString(),
                     "\nrawCvttBack:\t",
-                    FullUnitConverter.toPlainString(rawConvertBack),
+                    rawConvertBack.toString(),
                     "\nrtFormatted:\t",
                     getRoundTripFormatted(),
                     "\nmatches:    \t",

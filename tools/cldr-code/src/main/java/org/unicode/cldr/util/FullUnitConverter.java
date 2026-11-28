@@ -8,7 +8,6 @@ import com.ibm.icu.number.FractionPrecision;
 import com.ibm.icu.number.LocalizedNumberFormatter;
 import com.ibm.icu.number.Precision;
 import com.ibm.icu.util.Output;
-import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
 import java.util.ArrayList;
@@ -447,11 +446,11 @@ public class FullUnitConverter {
             if (sb.length() != 0) {
                 sb.append(" : ");
             }
-            String plainString = toPlainString(finalValue);
+            String plainString = finalValue.toString();
             sb.append(plainString);
-            String decimalString = toDecimalString(finalValue, MathContext.DECIMAL128);
+            String decimalString = finalValue.toString(MathContext.DECIMAL32);
             if (!plainString.equals(decimalString)) {
-                sb.append("=");
+                sb.append("≅");
                 sb.append(decimalString);
             }
             sb.append(formatPrecision(finalMinSignificant, finalMaxSignificant));
@@ -556,18 +555,16 @@ public class FullUnitConverter {
                 negative = Sign.positive;
             }
 
-            if (type == PrecisionType.fraction) {
-                throw new IllegalArgumentException("do later");
-            }
-
             // So for 1234, with 2 sig digits, the value is 10;
             // For 1.234 with 2 sig digits, the value is 0.01
-            Rational increment = Rational.getIncrement(source.firstDigitPosition(), maxDigits);
+            int firstDigitPosition =
+                    type == PrecisionType.fraction ? 0 : source.firstDigitPosition();
+            Rational increment = Rational.getIncrement(firstDigitPosition, maxDigits);
 
             source = source.roundByIncrement(increment);
             Rational delta = increment.divide(Rational.TWO);
 
-            Rational lowerBound = source.isPowerOfTen() ? source : source.subtract(delta);
+            Rational lowerBound = source.absIsPowerOfTen() ? source : source.subtract(delta);
             Rational upperBound = source.add(delta);
 
             return from(negative, lowerBound, source, upperBound);
@@ -689,28 +686,6 @@ public class FullUnitConverter {
     }
 
     // Utilities that probably should be moved to Rational
-
-    public static String toPlainString(Rational sourceAmount) {
-        if (sourceAmount == null) return null;
-        if (sourceAmount.denominator == BigInteger.ZERO) {
-            return sourceAmount == Rational.INFINITY
-                    ? "INF"
-                    : sourceAmount == Rational.NEGATIVE_INFINITY ? "-∞" : "NaN";
-        }
-        return sourceAmount.toString();
-    }
-
-    public static String toDecimalString(Rational sourceAmount, MathContext mathContext) {
-        if (sourceAmount == null) return null;
-        if (sourceAmount.denominator == BigInteger.ZERO) {
-            return sourceAmount == Rational.INFINITY
-                    ? "INF"
-                    : sourceAmount == Rational.NEGATIVE_INFINITY ? "-∞" : "NaN";
-        }
-        return new BigDecimal(sourceAmount.numerator)
-                .divide(new BigDecimal(sourceAmount.denominator), mathContext)
-                .toPlainString();
-    }
 
     public static String formatPrecision(
             int minimumSignificantDigits, int maximumSignificantDigits) {

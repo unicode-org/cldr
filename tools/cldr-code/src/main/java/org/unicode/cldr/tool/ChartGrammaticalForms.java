@@ -270,7 +270,7 @@ public class ChartGrammaticalForms extends Chart {
                 factorToUnit.put(Rational.ONE, baseOut.value);
             }
 
-            if (!info.factor.isPowerOfTen()) {
+            if (!info.factor.absIsPowerOfTen()) {
                 continue;
             }
 

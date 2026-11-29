@@ -10,6 +10,7 @@ import com.ibm.icu.number.Precision;
 import com.ibm.icu.util.Output;
 import java.math.BigInteger;
 import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -262,12 +263,11 @@ public class FullUnitConverter {
      */
     public Converted convert(
             final Rational source,
-            PrecisionType significant,
-            int minimumSignificantDigits,
-            int maximumSignificantDigits) {
+            PrecisionType precisionType,
+            int minimumSFDigits,
+            int maximumSFDigits) {
         Converted result = new Converted();
-        BoundedNumber boundedRational =
-                BoundedNumber.from(source, significant, maximumSignificantDigits);
+        BoundedNumber boundedRational = BoundedNumber.from(source, precisionType, maximumSFDigits);
         if (boundedRational.getValue().signum() == 0 && invertSource
                 || !boundedRational
                         .getValue()
@@ -276,14 +276,13 @@ public class FullUnitConverter {
             return result;
         }
         result.log("source", boundedRational);
-        return convert(
-                boundedRational, maximumSignificantDigits - minimumSignificantDigits, result);
+        return convert(boundedRational, maximumSFDigits - minimumSFDigits, result);
     }
 
     /** Convert a BoundRational, storing the result in 'result' */
     public Converted convert(BoundedNumber boundedRational, int deltaMaxToMin, Converted result) {
-        Rational originalLowerBound = boundedRational.getLowerBound();
-        Rational originalUpperBound = boundedRational.getUpperBound();
+        //        Rational originalLowerBound = boundedRational.getLowerBound();
+        //        Rational originalUpperBound = boundedRational.getUpperBound();
 
         if (invertSource) {
             boundedRational.invert();
@@ -302,18 +301,17 @@ public class FullUnitConverter {
                     || boundedRational.boundsContainInteger()) {
                 int sigDigits = boundedRational.toSignificantDigits(result.getLog());
                 result.log("SD", sigDigits);
-                result.setRational(
-                        boundedRational.getValue(),
-                        sigDigits - deltaMaxToMin,
-                        sigDigits,
-                        boundedRational);
-                if (DOUBLE_CHECK) {
-                    Rational trial = convertBackRaw(result, true);
-                    if (trial.compareTo(originalLowerBound) <= 0
-                            || trial.compareTo(originalUpperBound) >= 0) {
-                        result.incrementSignificantDigits();
+                Rational rounded = boundedRational.getValue().roundToSignificant(sigDigits);
+                if (rounded.compareTo(boundedRational.lowerBound) < 0) {
+                    rounded =
+                            boundedRational
+                                    .getValue()
+                                    .roundToSignificant(sigDigits, RoundingMode.CEILING);
+                    if (rounded.compareTo(boundedRational.upperBound) > 0) {
+                        throw new IllegalArgumentException();
                     }
                 }
+                result.setRational(rounded, sigDigits - deltaMaxToMin, sigDigits, boundedRational);
                 break;
             } else {
                 long floor = boundedRational.getFloorAndSubtract();
@@ -627,7 +625,12 @@ public class FullUnitConverter {
             log.put("val dig1p", String.valueOf(valueFirstSigDigitPlace));
             if (!deltasSame) {
                 int upperFirstSigDigitPlace = upperDiff.firstDigitPosition();
-                minFirstSigDigitPlace = Math.min(minFirstSigDigitPlace, upperFirstSigDigitPlace);
+                if (lowerDiff.signum() == 0) {
+                    minFirstSigDigitPlace = upperFirstSigDigitPlace;
+                } else {
+                    minFirstSigDigitPlace =
+                            Math.min(minFirstSigDigitPlace, upperFirstSigDigitPlace);
+                }
                 log.put("minΔ digit1Pos", String.valueOf(minFirstSigDigitPlace));
             }
 
@@ -802,14 +805,18 @@ public class FullUnitConverter {
         public HackLocalizedNumberFormatter(
                 LocalizedNumberFormatter lnf,
                 Locale locale,
-                int minimumSignificantDigits,
-                int maximumSignificantDigits) {
+                PrecisionType precisionType,
+                int minimumSFDigits,
+                int maximumSFDigits) {
             this(
                     lnf.withoutLocale()
                             .locale(locale)
                             .precision(
-                                    Precision.minMaxSignificantDigits(
-                                            minimumSignificantDigits, maximumSignificantDigits)),
+                                    precisionType == precisionType.significant
+                                            ? Precision.minMaxSignificantDigits(
+                                                    minimumSFDigits, maximumSFDigits)
+                                            : Precision.minMaxFraction(
+                                                    minimumSFDigits, maximumSFDigits)),
                     locale);
         }
 
@@ -850,7 +857,8 @@ public class FullUnitConverter {
         }
 
         public HackLocalizedNumberFormatter precision(int minSignificant, int maxSignificant) {
-            return new HackLocalizedNumberFormatter(lnf, locale, minSignificant, maxSignificant);
+            return new HackLocalizedNumberFormatter(
+                    lnf, locale, PrecisionType.significant, minSignificant, maxSignificant);
         }
 
         /** Locale-sensitive formatting */
@@ -860,7 +868,7 @@ public class FullUnitConverter {
                         ? "∞"
                         : finalValue == Rational.NEGATIVE_INFINITY ? "-∞" : "NaN";
             }
-            return lnf.format(finalValue.toBigDecimal(MathContext.DECIMAL128)).toString();
+            return lnf.format(finalValue.toBigDecimal(MathContext.DECIMAL32)).toString();
         }
     }
 }

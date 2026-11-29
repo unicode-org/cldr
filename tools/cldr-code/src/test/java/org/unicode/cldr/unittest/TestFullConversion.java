@@ -1,5 +1,6 @@
 package org.unicode.cldr.unittest;
 
+import com.google.common.collect.Lists;
 import com.ibm.icu.math.BigDecimal;
 import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.util.OutputInt;
@@ -88,7 +89,11 @@ public class TestFullConversion extends TestFmwk {
 
             HackLocalizedNumberFormatter hackLnf =
                     new HackLocalizedNumberFormatter(
-                            NumberFormatter.with().locale(locale), locale, sigDigit, sigDigit);
+                            NumberFormatter.with().locale(locale),
+                            locale,
+                            PrecisionType.significant,
+                            sigDigit,
+                            sigDigit);
 
             Converted converted = converter.convert(amount, hackLnf);
             ++testline;
@@ -268,7 +273,11 @@ public class TestFullConversion extends TestFmwk {
         }
         HackLocalizedNumberFormatter hackLnf =
                 new HackLocalizedNumberFormatter(
-                        NumberFormatter.with().locale(locale), locale, minSig, minSig);
+                        NumberFormatter.with().locale(locale),
+                        locale,
+                        PrecisionType.significant,
+                        minSig,
+                        minSig);
 
         String sourceFormatted = hackLnf.formatToString(sourceAmount);
         Converted converted = converter.convert(sourceAmount, hackLnf);
@@ -333,7 +342,11 @@ public class TestFullConversion extends TestFmwk {
         Rational source = Rational.of(Math.PI).multiply(Rational.of(1000));
         HackLocalizedNumberFormatter hackLnf =
                 new HackLocalizedNumberFormatter(
-                        NumberFormatter.with().locale(Locale.ENGLISH), Locale.ENGLISH, 5, 5);
+                        NumberFormatter.with().locale(Locale.ENGLISH),
+                        Locale.ENGLISH,
+                        PrecisionType.significant,
+                        5,
+                        5);
 
         for (int sig = 1; sig <= 15; ++sig) {
             hackLnf = hackLnf.precision(sig, sig);
@@ -353,9 +366,10 @@ public class TestFullConversion extends TestFmwk {
             {"-1234.5", "significant", "5", "1234.45", "1234.5", "1234.55"},
             {"-1234.5", "fraction", "1", "1234.45", "1234.5", "1234.55"},
             {"10", "significant", "2", "10", "10", "10.5"},
-            {"0", "fraction", "2", "-0.5", "0.5", "0.5"},
+            {"0", "fraction", "2", "-0.005", "0", "0.005"},
             {"0", "significant", "5", "-0.00005", "0", "0.00005"},
             {"0", "fraction", "1", "-0.05", "0", "0.05"},
+            {"0", "fraction", "0", "-0.5", "0", "0.5"},
         };
         for (String[] test : tests) {
             Rational value = Rational.of(test[0]);
@@ -709,7 +723,11 @@ public class TestFullConversion extends TestFmwk {
         FullUnitConverter converter = FullUnitConverter.getConverter("meter", "foot");
         HackLocalizedNumberFormatter hackLnf =
                 new HackLocalizedNumberFormatter(
-                        NumberFormatter.with().locale(Locale.ENGLISH), Locale.ENGLISH, 1, 1);
+                        NumberFormatter.with().locale(Locale.ENGLISH),
+                        Locale.ENGLISH,
+                        PrecisionType.significant,
+                        1,
+                        1);
 
         System.out.println(
                 "\nMeters\tSD\tS-Feet\tSD\t≠?\tM-Feet\tSD\tLog details: ⟪value sign, LB, value, UB⟫, diglp=digit 1 position, SD=sig dig.");
@@ -729,7 +747,6 @@ public class TestFullConversion extends TestFmwk {
             hackLnf.precision(
                     converted.getFinalMinSignificant(), converted.getFinalMinSignificant());
             String feetString2 = converter.formattedNumbers(converted, hackLnf).getFirst();
-            BoundedNumber finalBoundedNumber = converted.getFinalBoundedNumber();
             boolean feetValuesEqual = feetString.equals(feetString2);
             System.out.println(
                     Joiners.TAB.join(
@@ -742,6 +759,126 @@ public class TestFullConversion extends TestFmwk {
                             converted.getFinalMaxSignificant(),
                             converted.getLog()));
         }
+    }
+
+    public void testRoundTrip() {
+        String[][] tests = {
+            // meters, feet
+            {"meter", "foot"},
+            {"foot", "meter"},
+            {"megameter", "inch"},
+            {"inch", "megameter"},
+        };
+        HackLocalizedNumberFormatter hackLnf =
+                new HackLocalizedNumberFormatter(
+                        NumberFormatter.with().locale(Locale.ENGLISH),
+                        Locale.ENGLISH,
+                        PrecisionType.significant,
+                        1,
+                        1);
+
+        List<Rational> samples = getSampleNumbers();
+        StringBuilder sb =
+                new StringBuilder(
+                        "FD\tSValue\tSUnit\tTSD\tTValue\tTUnit\tLog details: ⟪value sign, LB, value, UB⟫, diglp=digit 1 position, SD=sig dig.");
+        for (String[] test : tests) {
+            String sourceUnit = test[0];
+            String targetUnit = test[1];
+            FullUnitConverter converter =
+                    FullUnitConverter.getConverter(sourceUnit, targetUnit, ucpu);
+            FullUnitConverter converterBack =
+                    FullUnitConverter.getConverter(targetUnit, sourceUnit, ucpu);
+
+            for (Rational sourceValue : samples) {
+                if (sourceValue.isInteger()) {
+                    check(sourceValue, sourceUnit, 0, targetUnit, converter, converterBack, sb);
+                }
+                check(sourceValue, sourceUnit, 1, targetUnit, converter, converterBack, sb);
+            }
+        }
+        if (isVerbose()) {
+            System.out.println(sb);
+        }
+    }
+
+    private void check(
+            Rational sourceValue,
+            String sourceUnit,
+            int sourceSD,
+            String targetUnit,
+            FullUnitConverter converter,
+            FullUnitConverter converterBack,
+            StringBuilder sb) {
+        Converted converted =
+                converter.convert(
+                        sourceValue, BoundedNumber.PrecisionType.fraction, sourceSD, sourceSD);
+        Rational targetValue = converted.getFinalValue();
+        int targetSD = converted.getFinalMaxSignificant();
+        Rational targetRounded = targetValue.roundToSignificant(targetSD);
+
+        Converted convertedBack =
+                converterBack.convert(
+                        targetRounded, BoundedNumber.PrecisionType.significant, targetSD, targetSD);
+        Rational sourceBackValue = convertedBack.getFinalValue();
+
+        HackLocalizedNumberFormatter hackLnfS =
+                new HackLocalizedNumberFormatter(
+                        NumberFormatter.with().locale(Locale.ENGLISH),
+                        Locale.ENGLISH,
+                        PrecisionType.fraction,
+                        sourceSD,
+                        sourceSD);
+        HackLocalizedNumberFormatter hackLnfT =
+                new HackLocalizedNumberFormatter(
+                        NumberFormatter.with().locale(Locale.ENGLISH),
+                        Locale.ENGLISH,
+                        PrecisionType.significant,
+                        targetSD,
+                        targetSD);
+        String sourceValueString = hackLnfS.formatToString(sourceValue);
+        String targetValueString = hackLnfT.formatToString(targetValue);
+        String sourceBackValueString = hackLnfS.formatToString(sourceBackValue);
+
+        if (isVerbose()) {
+            sb.append(
+                    Joiners.TAB.join(
+                                    sourceSD,
+                                    sourceValueString,
+                                    sourceUnit,
+                                    targetSD,
+                                    targetValueString,
+                                    targetUnit,
+                                    converted.getLog())
+                            + "\n");
+        }
+        if (!assertEquals(
+                Joiners.ES.join(
+                        "⟨",
+                        sourceSD,
+                        "⟩ ",
+                        sourceValueString,
+                        " ",
+                        sourceUnit,
+                        " → ",
+                        "⟨",
+                        sourceSD,
+                        "⟩ ",
+                        targetValueString,
+                        " ",
+                        targetUnit,
+                        " roundtrips"),
+                sourceValueString,
+                sourceBackValueString)) {
+            System.out.println(converted.getLog() + "\n" + convertedBack.getLog());
+        }
+    }
+
+    private List<Rational> getSampleNumbers() {
+        List<Rational> result = Lists.newArrayList();
+        for (int i = 0; i <= 100; ++i) {
+            result.add(Rational.of(i, 10));
+        }
+        return result;
     }
 
     private int sigDigitsFromString(String test) {

@@ -832,6 +832,10 @@ public final class Rational extends Number implements Comparable<Rational> {
         return denominator.signum() != 0;
     }
 
+    public boolean isInteger() {
+        return denominator.equals(BigInteger.ONE);
+    }
+
     /**
      * Rounds this Rational to the specified number of significant digits using HALF_EVEN rounding.
      */

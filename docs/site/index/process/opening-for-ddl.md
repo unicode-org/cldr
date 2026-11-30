@@ -9,7 +9,7 @@ In this example, the `main` branch of CLDR is on version **50** (that is, develo
 
 During the period between DDL opening and the normal shakedown for v51, the Survey Tool is open only for DDL (non-TC) locales.
 
-The Survey Tool is set to v51 during this time so that there is a seamless transition when the regular v61 phase opens.
+The Survey Tool is set to v51 during this time so that there is a seamless transition when the regular v51 phase opens.
 
 ## When this process may begin
 
@@ -37,7 +37,7 @@ For example, the tooling would attempt to checkout version 50 from git.
   - Time zone / Currency / Supplemental periodic updates
 - `ddl/v51` is _only_ for changes targetting the DDL opening, that is:
   - New locale additions
-  - Locale specific supplemental data changes, that is, supplemental data to support a new locale
+  - Locale specific supplemental data changes, such as supplemental data to support a new locale
   - onboarding changes for organization (`Organization.java`, `Locales.txt`
   - minimal code changes:
 	- bug fixes and test fixes to support the locale intake
@@ -46,7 +46,7 @@ For example, the tooling would attempt to checkout version 50 from git.
 Backporting and cherry picking should be minimal:
 - Generally, do **not** backport new locales (or associated supplemental) from ddl/v51 to main v50.
 They aren't needed, they won't be part of the v50 shipment, and they will cause coverage and other disruptions.
-- If business-as-usual supplemental data updates are made in v50, such as time zone / currencies / etc, these can be forward-ported with care to the ddl branch, but must be done cautiously to avoid disruption. (See [Testing](#testing).)
+- If business-as-usual supplemental data updates are made in v50, such as time zone / currencies / etc, these can be forward-ported _with care_ to the ddl branch, but it must be done cautiously to avoid disruption. (See [Testing](#testing).)
 
 ## Survey Tool: Configuring and Opening
 
@@ -58,7 +58,7 @@ They aren't needed, they won't be part of the v50 shipment, and they will cause 
 # Note that all versions are MAJOR NUMBERS ONLY.
 # This is important, because it marks which version last had votes.
 CLDR_LASTVOTEVERSION=49
-# CLDR_OLDVERSION does not seem to be used productively. May revisit it. It does signal
+# CLDR_OLDVERSION does not seem to be used productively. We may revisit it. It does signal
 # the situation accurately, and could be used for documentation or instructions.
 CLDR_OLDVERSION=50
 # The new version: which table the votes end up in
@@ -90,8 +90,8 @@ Following a successful test on cldr-staging, that same commit may be pushed dire
 
 ## DDL-WG Delegation
 
-- DDL-WG is allowed to triage ddl-v51 tickets, new locales/orgs/submitters and to authorize them
-- DDL-WG may make code changes as well on this branch. Noting that they will be reviewed again before they go back to main.
+- DDL-WG is allowed to triage ddl-v51 tickets, new locales/orgs/submitters and to authorize them.
+- DDL-WG may make code changes as well on this branch. Note that they will be reviewed again before they go back to main.
 
 ## From v50 ship to v51 shakedown
 
@@ -99,7 +99,7 @@ Following a successful test on cldr-staging, that same commit may be pushed dire
 
 ### Mergeback
 
-- Preparation:  Cherry pick or merge from main forward to the `ddl/v51` branch.
+- Preparation: Cherry pick or merge from main forward to the `ddl/v51` branch.
   The purpose here is to minimize conflicts later.
 
 > Note: When to choose a cherry pick or merge?
@@ -107,8 +107,8 @@ Following a successful test on cldr-staging, that same commit may be pushed dire
 > ddl branch to determine which route is easiest.
 
 - Major Code changes will need to be a separate PR.
-  This might be best done BEFORE merging back the rest of the `ddl/v51` branch, so that those changes
-  can receive separate review.
+  This may be best to do _before_ merging back the rest of the `ddl/v51` branch, so that those changes
+  can receive separate reviews.
 
 - Merge back any locale and supplemental changes to main, and any trivial code changes, with usual
   PR review process by TC.
@@ -123,8 +123,8 @@ When everything has been merged back from the `ddl/v51` branch to `main`, it is 
 to test again.
 
 - Send a note to DDL users informing them of the upcoming transition and brief downtime.
-- Push a test out of `main`'s commit to cldr-staging (as in [testing](#testing))
-- Copy production data to cldr-staging
+- Push a test out of `main`'s commit to cldr-staging (as in [testing](#testing)).
+- Copy production data to cldr-staging.
 - Check the logs, look for deleted votes due to invalid values. 
   See [CLDR-19570](https://unicode-org.atlassian.net/browse/CLDR-19570) for an example of this log message.
   (The action to take varies. Perhaps users will need a notice sent to them.
@@ -133,7 +133,7 @@ to test again.
 
 ### Temporary closure
 
-Survey tool will need to be closed temporarily before shakedown.
+Survey Tool will need to be closed temporarily before shakedown.
 Having done the testing mentioned above, the closure need only be long enough
 to change the overall phase to `SUBMIT`, update the message, and push a commit from `main` to production.
 

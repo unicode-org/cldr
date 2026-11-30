@@ -46,7 +46,7 @@ For example, the tooling would attempt to checkout version 50 from git.
 Backporting and cherry picking should be minimal:
 - Generally, do **not** backport new locales (or associated supplemental) from ddl/v51 to main v50.
 They aren't needed, they won't be part of the v50 shipment, and they will cause coverage and other disruptions.
-- If business-as-usual supplemental data updates are made in v50, such as time zone / currencies / etc, these can be forward-ported _with care_ to the ddl branch, but it must be done cautiously to avoid disruption. (See [Testing](#testing).)
+- If business-as-usual supplemental data updates are made in v50, such as time zone / currencies / etc, these can be forward-ported _with care_ to the DDL branch, but it must be done cautiously to avoid disruption. (See [Testing](#testing).)
 
 ## Survey Tool: Configuring and Opening
 
@@ -74,7 +74,7 @@ CLDR_HEADER=CLDR v61 is open for DDL only
 
 ### Testing
 
-Smoketest cannot be used to test the ddl branch, because smoketest only builds from `main`.
+Smoketest cannot be used to test the DDL branch, because smoketest only builds from `main`.
 To test, use the cldr-staging server with appropriate configuration changes, from a ddl/v50 commit.
 
 Note, smoketest will continue to reflect the v50 development in progress.
@@ -90,7 +90,7 @@ Following a successful test on cldr-staging, that same commit may be pushed dire
 
 ## DDL-WG Delegation
 
-- DDL-WG is allowed to triage ddl-v51 tickets, new locales/orgs/submitters and to authorize them.
+- DDL-WG is allowed to triage DDL v51 tickets, new locales/orgs/submitters and to authorize them.
 - DDL-WG may make code changes as well on this branch. Note that they will be reviewed again before they go back to main.
 
 ## From v50 ship to v51 shakedown
@@ -104,7 +104,7 @@ Following a successful test on cldr-staging, that same commit may be pushed dire
 
 > Note: When to choose a cherry pick or merge?
 > It depends on the kinds of changes that are made, and it is up to the maintainer of the
-> ddl branch to determine which route is easiest.
+> DDL branch to determine which route is easiest.
 
 - Major Code changes will need to be a separate PR.
   This may be best to do _before_ merging back the rest of the `ddl/v51` branch, so that those changes

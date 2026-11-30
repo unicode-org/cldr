@@ -38,7 +38,7 @@ For example, the tooling would attempt to checkout version 50 from git.
 - `ddl/v51` is _only_ for changes targetting the DDL opening, that is:
   - New locale additions
   - Locale specific supplemental data changes, such as supplemental data to support a new locale
-  - onboarding changes for organization (`Organization.java`, `Locales.txt`
+  - onboarding changes for organization (`Organization.java`, `Locales.txt`)
   - minimal code changes:
 	- bug fixes and test fixes to support the locale intake
 	- DDL-focussed UI improvements

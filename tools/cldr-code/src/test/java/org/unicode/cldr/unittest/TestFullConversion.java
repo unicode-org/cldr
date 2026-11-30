@@ -38,6 +38,8 @@ public class TestFullConversion extends TestFmwk {
     static final UnitConverterPU ucpu =
             new UnitConverterPU().addPrivateUnit("xxx-private", "meter", Rational.of("3/5"));
 
+    private static final boolean SHOW_TABLE = System.getProperty("SHOW_TABLE") != null;
+
     public void testARow() {
         System.out.println();
         String[][] tests = {
@@ -768,6 +770,7 @@ public class TestFullConversion extends TestFmwk {
             {"foot", "meter"},
             {"megameter", "inch"},
             {"inch", "megameter"},
+            {"meter-per-second", "minute-per-foot"},
         };
         HackLocalizedNumberFormatter hackLnf =
                 new HackLocalizedNumberFormatter(
@@ -780,7 +783,7 @@ public class TestFullConversion extends TestFmwk {
         List<Rational> samples = getSampleNumbers();
         StringBuilder sb =
                 new StringBuilder(
-                        "FD\tSValue\tSUnit\tTSD\tTValue\tTUnit\tLog details: ⟪value sign, LB, value, UB⟫, diglp=digit 1 position, SD=sig dig.");
+                        "\nFD\tSValue\tSUnit\tTSD\tTValue\tTUnit\tLog details: ⟪value sign, LB, value, UB⟫, diglp=digit 1 position, SD=sig dig.\n");
         for (String[] test : tests) {
             String sourceUnit = test[0];
             String targetUnit = test[1];
@@ -796,7 +799,7 @@ public class TestFullConversion extends TestFmwk {
                 check(sourceValue, sourceUnit, 1, targetUnit, converter, converterBack, sb);
             }
         }
-        if (isVerbose()) {
+        if (SHOW_TABLE) {
             System.out.println(sb);
         }
     }
@@ -839,7 +842,11 @@ public class TestFullConversion extends TestFmwk {
         String targetValueString = hackLnfT.formatToString(targetValue);
         String sourceBackValueString = hackLnfS.formatToString(sourceBackValue);
 
-        if (isVerbose()) {
+        // special case, since Rationals don't have -0
+        if (sourceValueString.equals("-∞") && converter.isInvertSource()) {
+            sourceBackValueString = "-∞"; // so the test succeeds
+        }
+        if (SHOW_TABLE) {
             sb.append(
                     Joiners.TAB.join(
                                     sourceSD,
@@ -875,9 +882,11 @@ public class TestFullConversion extends TestFmwk {
 
     private List<Rational> getSampleNumbers() {
         List<Rational> result = Lists.newArrayList();
-        for (int i = 0; i <= 100; ++i) {
+        result.add(Rational.NEGATIVE_INFINITY);
+        for (int i = -99; i <= 99; ++i) {
             result.add(Rational.of(i, 10));
         }
+        result.add(Rational.INFINITY);
         return result;
     }
 

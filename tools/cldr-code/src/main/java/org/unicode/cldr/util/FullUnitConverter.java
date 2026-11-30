@@ -147,6 +147,10 @@ public class FullUnitConverter {
         return Joiner.on("-and-").join(targetUnitIds);
     }
 
+    public boolean isInvertSource() {
+        return invertSource;
+    }
+
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
@@ -266,13 +270,19 @@ public class FullUnitConverter {
             PrecisionType precisionType,
             int minimumSFDigits,
             int maximumSFDigits) {
-        Converted result = new Converted();
+        Converted result = new Converted(); // for testing, Converted carries a log with it.
         BoundedNumber boundedRational = BoundedNumber.from(source, precisionType, maximumSFDigits);
         if (boundedRational.getValue().signum() == 0 && invertSource
                 || !boundedRational
                         .getValue()
                         .isFinite()) { // handles special cases like non-finite or zero
-            result.setRational(invertSource ? source.reciprocal() : source, 1, 1, boundedRational);
+            Rational target =
+                    !invertSource
+                            ? source
+                            : source.equals(Rational.NEGATIVE_INFINITY)
+                                    ? Rational.NaN
+                                    : source.reciprocal();
+            result.setRational(target, 1, 1, boundedRational);
             return result;
         }
         result.log("source", boundedRational);
@@ -285,6 +295,11 @@ public class FullUnitConverter {
         //        Rational originalUpperBound = boundedRational.getUpperBound();
 
         if (invertSource) {
+            if (boundedRational.getValue().equals(Rational.NEGATIVE_INFINITY)) {
+                result.log("1/-∞", boundedRational);
+                result.setRational(Rational.NaN, 1, 1, boundedRational);
+                return result;
+            }
             boundedRational.invert();
             result.log("1/x", boundedRational);
         }
@@ -301,13 +316,33 @@ public class FullUnitConverter {
                     || boundedRational.boundsContainInteger()) {
                 int sigDigits = boundedRational.toSignificantDigits(result.getLog());
                 result.log("SD", sigDigits);
-                Rational rounded = boundedRational.getValue().roundToSignificant(sigDigits);
+
+                // Note: the following case catches the problem where the rounded item goes out of
+                // bounds.
+                // It has to be within the bounds to accurately reflect the source,
+                // and to round-trip to the source.
+                // We do have the guarantee that lowerBound < upperBound, so there is some room
+                // between them.
+                Rational rounded =
+                        boundedRational
+                                .getValue()
+                                .roundToSignificant(sigDigits, RoundingMode.HALF_EVEN);
+                // TODO check the math to see whether we might need to add 1 to the sigDigts if we
+                // fail to get between bounds
                 if (rounded.compareTo(boundedRational.lowerBound) < 0) {
                     rounded =
                             boundedRational
                                     .getValue()
                                     .roundToSignificant(sigDigits, RoundingMode.CEILING);
                     if (rounded.compareTo(boundedRational.upperBound) > 0) {
+                        throw new IllegalArgumentException();
+                    }
+                } else if (rounded.compareTo(boundedRational.upperBound) > 0) {
+                    rounded =
+                            boundedRational
+                                    .getValue()
+                                    .roundToSignificant(sigDigits, RoundingMode.FLOOR);
+                    if (rounded.compareTo(boundedRational.lowerBound) < 0) {
                         throw new IllegalArgumentException();
                     }
                 }

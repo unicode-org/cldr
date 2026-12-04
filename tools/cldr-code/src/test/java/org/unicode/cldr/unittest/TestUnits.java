@@ -2041,7 +2041,7 @@ public class TestUnits extends TestFmwkPlus {
             }
             seen.put(data.source + "⟹" + data.target, data);
 
-            if (externalResult.isPowerOfTen()) {
+            if (externalResult.absIsPowerOfTen()) {
                 couldAdd.add(data);
             }
 

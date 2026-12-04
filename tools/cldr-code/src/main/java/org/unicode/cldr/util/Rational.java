@@ -24,17 +24,19 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.regex.Pattern;
 
 /**
- * Basic class for rational numbers. There is little attempt to optimize, since it will just be used
- * for testing and data production within CLDR.
+ * Rational number class, for higher precision. Uses two BigIntegers internally.
+ * <li>0/0 == NaN
+ * <li>1/0 == INF
+ * <li>-1/0 => -INF
  *
- * @author markdavis
+ *     <p>There is little attempt to optimize, since it will just be used for testing and data
+ *     production within CLDR. * @author markdavis
  */
 public final class Rational extends Number implements Comparable<Rational> {
     private static final long serialVersionUID = 1L;
-    private static final Pattern INT_POWER_10 = Pattern.compile("10*");
+
     public final BigInteger numerator;
     public final BigInteger denominator;
 
@@ -54,9 +56,10 @@ public final class Rational extends Number implements Comparable<Rational> {
     //   if denominator is zero, numerator is 1, -1, or 0
 
     // NOTE, the constructor doesn't do any checking, so everything other than these goes
-    // through Rational.of(...)
-    public static final Rational ZERO = new Rational(BigInteger.ZERO, BigInteger.ONE);
+    // through Rational.of(...), except where explicitly marked as safe.
+
     public static final Rational ONE = new Rational(BigInteger.ONE, BigInteger.ONE);
+    public static final Rational ZERO = new Rational(BigInteger.ZERO, BigInteger.ONE);
     public static final Rational NaN = new Rational(BigInteger.ZERO, BigInteger.ZERO);
     public static final Rational INFINITY = new Rational(BigInteger.ONE, BigInteger.ZERO);
 
@@ -113,9 +116,9 @@ public final class Rational extends Number implements Comparable<Rational> {
             switch (input) {
                 case "NaN":
                     return NaN;
-                case "INF":
+                case "∞":
                     return INFINITY;
-                case "-INF":
+                case "-∞":
                     return NEGATIVE_INFINITY;
             }
             if (input.startsWith(APPROX)) {
@@ -220,32 +223,6 @@ public final class Rational extends Number implements Comparable<Rational> {
         return Rational.of(BigInteger.valueOf(numerator), BigInteger.ONE);
     }
 
-    public static Rational of(BigInteger numerator, BigInteger denominator) {
-        int dComparison = denominator.compareTo(BigInteger.ZERO);
-        if (dComparison == 0) {
-            // catch equivalents to NaN, -INF, +INF
-            // 0/0 => NaN
-            // +/0 => INF
-            // -/0 => -INF
-            int nComparison = numerator.compareTo(BigInteger.ZERO);
-            return nComparison < 0 ? NEGATIVE_INFINITY : nComparison > 0 ? INFINITY : NaN;
-        } else {
-            // reduce to lowest form
-            BigInteger gcd = numerator.gcd(denominator);
-            if (gcd.compareTo(BigInteger.ONE) > 0) {
-                numerator = numerator.divide(gcd);
-                denominator = denominator.divide(gcd);
-            }
-            if (dComparison < 0) {
-                // ** NOTE: is already reduced, so safe to use constructor
-                return new Rational(numerator, denominator);
-            } else {
-                // ** NOTE: is already reduced, so safe to use constructor
-                return new Rational(numerator.negate(), denominator.negate());
-            }
-        }
-    }
-
     public static Rational of(BigInteger numerator) {
         // ** NOTE: is already reduced, so safe to use constructor
         return new Rational(numerator, BigInteger.ONE);
@@ -255,8 +232,13 @@ public final class Rational extends Number implements Comparable<Rational> {
         return RationalParser.BASIC.parse(simple);
     }
 
-    private Rational(BigInteger numerator, BigInteger denominator) {
-        if (denominator.compareTo(BigInteger.ZERO) < 0) {
+    /** Main method for construction. Reduces arguments before creating Rational. */
+    public static Rational of(BigInteger numerator, BigInteger denominator) {
+        int dComparison = denominator.signum();
+        if (dComparison == 0) {
+            int nComparison = numerator.signum();
+            return nComparison < 0 ? NEGATIVE_INFINITY : nComparison > 0 ? INFINITY : NaN;
+        } else if (dComparison < 0) {
             numerator = numerator.negate();
             denominator = denominator.negate();
         }
@@ -265,6 +247,13 @@ public final class Rational extends Number implements Comparable<Rational> {
             numerator = numerator.divide(gcd);
             denominator = denominator.divide(gcd);
         }
+
+        // The private constructor doesn't check for unreduced fractions
+        return new Rational(numerator, denominator);
+    }
+
+    /** WARNING — does not check that arguments are reduced. Don't call except when safe */
+    private Rational(BigInteger numerator, BigInteger denominator) {
         this.numerator = numerator;
         this.denominator = denominator;
     }
@@ -286,6 +275,11 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     public Rational multiply(Rational other) {
+        if (other.equals(Rational.ONE)) {
+            return this;
+        } else if (this.equals(Rational.ONE)) {
+            return other;
+        }
         BigInteger newNumerator = numerator.multiply(other.numerator);
         BigInteger newDenominator = denominator.multiply(other.denominator);
         return Rational.of(newNumerator, newDenominator);
@@ -315,12 +309,11 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     public BigDecimal toBigDecimal(MathContext mathContext) {
-        try {
-            return new BigDecimal(numerator).divide(new BigDecimal(denominator), mathContext);
-        } catch (Exception e) {
-            throw new IllegalArgumentException(
-                    "Wrong math context for divide: " + this + ", " + mathContext);
+        if (!isFinite()) {
+            throw new ArithmeticException(
+                    "Cannot convert non-finite Rational to BigDecimal: " + this);
         }
+        return new BigDecimal(numerator).divide(new BigDecimal(denominator), mathContext);
     }
 
     public BigDecimal toBigDecimal() {
@@ -352,15 +345,13 @@ public final class Rational extends Number implements Comparable<Rational> {
         final int scale = bigDecimal.scale();
         final BigInteger unscaled = bigDecimal.unscaledValue();
         if (scale == 0) {
-            // ** NOTE: is already reduced, so safe to use constructor
-            return new Rational(unscaled, BigInteger.ONE);
+            return Rational.of(unscaled);
         } else if (scale >= 0) {
             return Rational.of(unscaled, BigDecimal.ONE.movePointRight(scale).toBigInteger());
         } else {
             // ** NOTE: is already reduced, so safe to use constructor
-            return new Rational(
-                    unscaled.multiply(BigDecimal.ONE.movePointLeft(scale).toBigInteger()),
-                    BigInteger.ONE);
+            return Rational.of(
+                    unscaled.multiply(BigDecimal.ONE.movePointLeft(scale).toBigInteger()));
         }
     }
 
@@ -403,8 +394,8 @@ public final class Rational extends Number implements Comparable<Rational> {
         return toString(FormatStyle.plain);
     }
 
-    private static final BigInteger NUM_OR_DEN_LIMIT = BigInteger.valueOf(10000000);
-    private static final BigInteger NUM_TIMES_DEN_LIMIT = BigInteger.valueOf(10000000);
+    //    private static final BigInteger NUM_OR_DEN_LIMIT = BigInteger.valueOf(10000000);
+    //    private static final BigInteger NUM_TIMES_DEN_LIMIT = BigInteger.valueOf(10000000);
     private static final BigInteger BIG_HIGH = BigInteger.valueOf(10000000);
     private static final double DOUBLE_HIGH = 10000000d;
     private static final double DOUBLE_LOW = 0.001d;
@@ -412,7 +403,32 @@ public final class Rational extends Number implements Comparable<Rational> {
     static final String THIN_SPACE = "\u2009";
     static final String DIVIDER = "/";
 
+    public String toString(MathContext mathContext) {
+        if (denominator.signum() == 0) {
+            switch (numerator.signum()) {
+                case 0:
+                    return "NaN";
+                case 1:
+                    return "∞";
+                case -1:
+                    return "-∞";
+            }
+        }
+        return toBigDecimal(mathContext).toString();
+    }
+
     public String toString(FormatStyle style) {
+        if (denominator.signum() == 0) {
+            switch (numerator.signum()) {
+                case 0:
+                    return "NaN";
+                case 1:
+                    return "∞";
+                case -1:
+                    return "-∞";
+            }
+        }
+
         boolean denIsOne = denominator.equals(BigInteger.ONE);
         BigInteger absNumerator = numerator.abs();
         String result;
@@ -510,6 +526,7 @@ public final class Rational extends Number implements Comparable<Rational> {
                     .locale(Locale.ENGLISH);
 
     @Override
+    /** Returns -1, 0, 1 */
     public int compareTo(Rational other) {
         return numerator
                 .multiply(other.denominator)
@@ -517,11 +534,16 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     @Override
-    public boolean equals(Object that) {
-        return equals((Rational) that); // TODO fix later
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Rational)) return false;
+        Rational that = (Rational) obj;
+        return numerator.equals(that.numerator) && denominator.equals(that.denominator);
     }
 
     public boolean equals(Rational that) {
+        if (this == that) return true;
+        if (that == null) return false;
         return numerator.equals(that.numerator) && denominator.equals(that.denominator);
     }
 
@@ -553,7 +575,6 @@ public final class Rational extends Number implements Comparable<Rational> {
             newDenominator = newDenominator.divide(BI_TWO);
             outNumerator.value = outNumerator.value.divide(BD_TWO);
         }
-        BigInteger outDenominator = newDenominator;
         while (newDenominator.mod(BI_FIVE).equals(BigInteger.ZERO)) {
             newDenominator = newDenominator.divide(BI_FIVE);
             outNumerator.value = outNumerator.value.divide(BD_FIVE);
@@ -577,7 +598,7 @@ public final class Rational extends Number implements Comparable<Rational> {
             List<BigInteger> _sequence = new ArrayList<>();
             while (true) {
                 BigInteger floor = source.floor();
-                if (floor.compareTo(BigInteger.ZERO) < 0) {
+                if (floor.signum() < 0) {
                     floor = floor.subtract(BigInteger.ONE);
                 }
                 Rational remainder = source.subtract(Rational.of(floor, BigInteger.ONE));
@@ -647,8 +668,41 @@ public final class Rational extends Number implements Comparable<Rational> {
         }
     }
 
+    /** Standard math floor(), largest integer less than or equal to this */
     public BigInteger floor() {
-        return numerator.divide(denominator);
+        if (!isFinite()) {
+            throw new ArithmeticException("Infinite value or NaN");
+        }
+        BigInteger[] divRem = numerator.divideAndRemainder(denominator);
+        BigInteger quotient = divRem[0];
+        BigInteger remainder = divRem[1];
+
+        // If remainder != 0 && negative, round down
+        if (remainder.signum() != 0 && numerator.signum() < 0) {
+            return quotient.subtract(BigInteger.ONE);
+        }
+        return quotient;
+    }
+
+    /** Standard math ceil(), smallest integer greater than or equal to this */
+    public BigInteger ceil() {
+        if (!isFinite()) {
+            throw new ArithmeticException("Infinite value or NaN");
+        }
+        BigInteger[] divRem = numerator.divideAndRemainder(denominator);
+        BigInteger quotient = divRem[0];
+        BigInteger remainder = divRem[1];
+
+        // If remainder != 0 && positive round up
+        if (remainder.signum() != 0 && numerator.signum() > 0) {
+            return quotient.add(BigInteger.ONE);
+        }
+        return quotient;
+    }
+
+    /** If NaN (0/0) returns Integer.MIN_VALUE, otherwise returns regular signum (-1, 0, 1). */
+    public int signum() {
+        return denominator.signum() == 0 ? Integer.MIN_VALUE : numerator.signum();
     }
 
     /** The symmetric difference of a and b is 2 * abs(a - b) / (a + b) */
@@ -663,9 +717,9 @@ public final class Rational extends Number implements Comparable<Rational> {
         StringBuilder s = new StringBuilder();
 
         // Edge cases
-        final int pTo0 = p.compareTo(BigInteger.ZERO);
-        if (q.compareTo(BigInteger.ZERO) == 0) {
-            return pTo0 == 0 ? "NaN" : pTo0 > 0 ? "INF" : "-INF";
+        final int pTo0 = p.signum();
+        if (q.signum() == 0) {
+            return pTo0 == 0 ? "NaN" : pTo0 > 0 ? "∞" : "-∞";
         }
         if (pTo0 == 0) {
             return "0";
@@ -681,7 +735,7 @@ public final class Rational extends Number implements Comparable<Rational> {
             BigInteger intPart = p.divide(q);
             s.append(formatNoGroup.format(intPart));
             p = p.remainder(q);
-            if (p.compareTo(BigInteger.ZERO) == 0) {
+            if (p.signum() == 0) {
                 return s.toString();
             }
         } else {
@@ -710,43 +764,18 @@ public final class Rational extends Number implements Comparable<Rational> {
         return s.toString();
     }
 
-    public boolean isPowerOfTen() {
-        Output<BigDecimal> newNumerator = new Output<>(new BigDecimal(numerator));
-        final BigInteger newDenominator = minimalDenominator(newNumerator, denominator);
-        if (!newDenominator.equals(BigInteger.ONE)) {
+    public boolean absIsPowerOfTen() {
+        if (numerator.signum() == 0 || denominator.signum() == 0) {
             return false;
         }
-        // hack, figure out later
-        String str = newNumerator.value.unscaledValue().toString();
-        if (INT_POWER_10.matcher(str).matches()) {
-            return true;
+
+        if (denominator.equals(BigInteger.ONE)) {
+            return absIsPowerOfTen(numerator);
+        }
+        if (numerator.equals(BigInteger.ONE)) {
+            return absIsPowerOfTen(denominator);
         }
         return false;
-    }
-
-    public String getIntPowerOfTen() {
-        // HACK, figure out better later
-        if (numerator.compareTo(BigInteger.ZERO) < 0) {
-            throw new IllegalArgumentException("Prefix label must be positive: " + this);
-        }
-        if (!numerator.equals(BigInteger.ONE) && !denominator.equals(BigInteger.ONE)) {
-            throw new IllegalArgumentException("Prefix label must be power of 10: " + this);
-        }
-        BigInteger value;
-        int sign;
-        if (numerator.equals(BigInteger.ONE)) {
-            value = denominator;
-            sign = -1;
-        } else {
-            value = numerator;
-            sign = 1;
-        }
-        String str = value.toString();
-        if (!INT_POWER_10.matcher(str).matches()) {
-            throw new IllegalArgumentException("Prefix label must be power of 10: " + this);
-        }
-        int result = str.length() - 1;
-        return String.valueOf(result * sign);
     }
 
     public static final Rational EPSILON = Rational.of(1, 1000000);
@@ -772,5 +801,156 @@ public final class Rational extends Number implements Comparable<Rational> {
     @Override
     public long longValue() {
         return toBigDecimal().longValue();
+    }
+
+    public boolean isFinite() {
+        return denominator.signum() != 0;
+    }
+
+    public boolean isInteger() {
+        return denominator.equals(BigInteger.ONE);
+    }
+
+    /**
+     * Rounds this Rational to the specified number of significant digits using HALF_EVEN rounding.
+     */
+    public Rational roundToSignificant(int significantDigits) {
+        return roundToSignificant(significantDigits, RoundingMode.HALF_EVEN);
+    }
+
+    /**
+     * Rounds this Rational to the specified number of significant digits using the given
+     * RoundingMode. Supports HALF_UP, HALF_DOWN, and HALF_EVEN.
+     */
+    public Rational roundToSignificant(int significantDigits, RoundingMode roundingMode) {
+        if (!isFinite()) {
+            return this;
+        }
+        int firstDigitPosition = firstDigitPosition();
+        Rational increment = getIncrement(firstDigitPosition, significantDigits);
+        return roundByIncrement(increment, roundingMode);
+    }
+
+    /**
+     * The increment is the power of 10 that is just below the last significant digit. So with
+     * 345.67 and 2 significant digits, the value is 1. So with 4 significant digit, the value is
+     * 0.01.
+     */
+    public static Rational getIncrement(int firstDigit, int significantDigits) {
+        return Rational.pow10(firstDigit - significantDigits);
+    }
+
+    public Rational roundByIncrement(Rational increment) {
+        return roundByIncrement(increment, RoundingMode.HALF_EVEN);
+    }
+
+    /**
+     * The rounding basically does a floor(this / increment) * increment. So 23 rounded by increment
+     * 10 rounds to floor(23/10)*10 = 23
+     */
+    public Rational roundByIncrement(Rational increment, RoundingMode roundingMode) {
+        // TODO When increment = pow10(k), scaled numerator/denominator can be computed directly
+        final Rational scaled = divide(increment);
+        if (!scaled.isFinite()) {
+            return scaled;
+        }
+        BigInteger den = scaled.denominator; // den > 0
+        if (den.equals(BigInteger.ONE)) { // there will be no remainder
+            return scaled.multiply(increment);
+        }
+        // at this point there will be a non-zero remainder
+        final BigInteger num = scaled.numerator;
+        final BigInteger absNum = num.abs();
+        final BigInteger[] divRem = absNum.divideAndRemainder(den);
+        final BigInteger q = divRem[0];
+        final BigInteger r = divRem[1];
+
+        boolean roundUp;
+        switch (roundingMode) {
+            case CEILING:
+                roundUp = true;
+                break;
+            case FLOOR:
+                roundUp = false;
+                break;
+            default:
+                // Compare 2*r with den:
+                // comp < 0: strictly closer to q
+                // comp > 0: strictly closer to q + 1
+                // comp == 0: exactly halfway between q and q + 1
+                int comp = r.shiftLeft(1).compareTo(den); // 2 * r - den
+
+                if (comp < 0) {
+                    roundUp = false;
+                } else if (comp > 0) {
+                    roundUp = true;
+                } else {
+                    // Halfway tie-breaking
+                    switch (roundingMode) {
+                        case HALF_UP:
+                            roundUp = true;
+                            break;
+                        case HALF_DOWN:
+                            roundUp = false;
+                            break;
+                        case HALF_EVEN:
+                            roundUp = q.testBit(0); // true if odd, rounding to even neighbor
+                            break;
+                        default:
+                            throw new UnsupportedOperationException(
+                                    "Unsupported rounding mode: " + roundingMode);
+                    }
+                }
+                break;
+        }
+
+        final BigInteger roundedMagnitude = roundUp ? q.add(BigInteger.ONE) : q;
+        final boolean isNegative = num.signum() < 0;
+        final BigInteger roundedInt = isNegative ? roundedMagnitude.negate() : roundedMagnitude;
+
+        return Rational.of(roundedInt).multiply(increment);
+    }
+
+    public int firstDigitPosition() {
+        return orderOfMagnitude() + 1;
+    }
+
+    /**
+     * Returns floor(log10(|x|)), one minus the first digit position, where 10 -> 2, 1 -> 1, ….
+     *
+     * <p>Special cases:
+     * <li>If X is 0, returns 0 (it has the same 'first digit' as 1)
+     * <li>If X is +INF, returns Integer.MAX_VALUE.
+     * <li>Else if !isFinite(), return Integer.MIN_VALUE
+     */
+    public int orderOfMagnitude() {
+        if (this.equals(Rational.ZERO)) {
+            return 0;
+        } else if (!isFinite()) {
+            return numerator.signum() > 0 ? Integer.MAX_VALUE : Integer.MIN_VALUE;
+        }
+
+        BigInteger absNumerator = numerator.abs();
+        if (denominator.equals(BigInteger.ONE)) {
+            return BigIntegerMath.log10(absNumerator, RoundingMode.FLOOR);
+        }
+        // 1. Calculate floor(log10) for numerator and denominator independently
+        int logNum = BigIntegerMath.log10(absNumerator, RoundingMode.FLOOR);
+        int logDen = BigIntegerMath.log10(denominator, RoundingMode.FLOOR);
+        int logDiff = logNum - logDen;
+
+        // 2. Adjust boundary if (num / 10^logNum) < (den / 10^logDen)
+        BigInteger lhs = absNumerator.multiply(BigInteger.TEN.pow(logDen));
+        BigInteger rhs = denominator.multiply(BigInteger.TEN.pow(logNum));
+        if (lhs.compareTo(rhs) < 0) {
+            logDiff--;
+        }
+        return logDiff;
+    }
+
+    public static boolean absIsPowerOfTen(BigInteger n) {
+        n = n.abs();
+        int exponent = BigIntegerMath.log10(n, RoundingMode.FLOOR);
+        return BigInteger.TEN.pow(exponent).equals(n);
     }
 }

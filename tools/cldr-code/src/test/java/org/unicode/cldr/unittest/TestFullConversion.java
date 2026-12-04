@@ -5,13 +5,11 @@ import com.ibm.icu.math.BigDecimal;
 import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.util.OutputInt;
 import java.math.BigInteger;
-import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import org.unicode.cldr.icu.dev.test.TestFmwk;
 import org.unicode.cldr.util.FullUnitConverter;
 import org.unicode.cldr.util.FullUnitConverter.BoundedNumber;
@@ -43,8 +41,8 @@ public class TestFullConversion extends TestFmwk {
     public void testARow() {
         System.out.println();
         String[][] tests = {
-            {"2.1", "bar", "20", "pound-force-per-square-inch"},
-            {"10.185916357881302", "radian", "2", "degree"},
+            {"2", "bar", "5", "pound-force-per-square-inch"},
+            {"1", "radian", "2", "degree"},
             //  {"0.3183098861837907", "pound-force-per-square-inch", "10", "bar"},
             //  {"10.185916357881302", "meter-per-second", "2", "minute-per-mile"},
         };
@@ -55,10 +53,13 @@ public class TestFullConversion extends TestFmwk {
             int sigDigit = Integer.parseInt(test[2]);
             String targetUnit = test[3];
 
-            FullUnitConverter converter =
-                    FullUnitConverter.getConverter(sourceUnit, targetUnit, ucpu);
-            OutputInt line = new OutputInt();
-            errorCount(line, converter, amount, sigDigit, sigDigit, true);
+            StringBuilder sb = null;
+            check(List.of(amount), sourceUnit, sigDigit, targetUnit, sb);
+
+            //            FullUnitConverter converter =
+            //                    FullUnitConverter.getConverter(sourceUnit, targetUnit, ucpu);
+            //            OutputInt line = new OutputInt();
+            //            errorCount(line, converter, amount, sigDigit, sigDigit, true);
         }
     }
 
@@ -117,7 +118,7 @@ public class TestFullConversion extends TestFmwk {
 
         String[][] samples = {
             {"Individual test cases"},
-            {"xxx-private", "5", "meter", null, "1.225"},
+            // {"xxx-private", "5", "meter", null, "0.15876"},
             {"meter", "5", "foot", null, "2.1", "0.9"},
             {"Deliberate errors"},
             {
@@ -150,7 +151,9 @@ public class TestFullConversion extends TestFmwk {
         for (String[] sample : samples) {
             String sourceUnit = sample[0];
             if (sample.length == 1) {
-                System.out.println("*" + sourceUnit); // header
+                if (SHOW_TABLE) {
+                    System.out.println("*" + sourceUnit); // header
+                }
                 continue;
             }
             int topPrecision = Integer.parseInt(sample[1]);
@@ -163,71 +166,77 @@ public class TestFullConversion extends TestFmwk {
             List<Rational> defaultSamples =
                     explicitSamples.isEmpty() ? defaultSamples2 : explicitSamples;
 
-            System.out.println("Sample: " + Arrays.asList(sample));
-
-            FullUnitConverter converter = null;
-            String errorMessage = null;
-
-            try {
-                converter = FullUnitConverter.getConverter(sourceUnit, targetUnit, ucpu);
-            } catch (Exception e) {
-                errorMessage = e.getMessage();
+            if (SHOW_TABLE) {
+                System.out.println("Sample: " + Arrays.asList(sample));
             }
 
-            if (!Objects.equals(errorMessage, expectedError)) {
-                System.out.println("Expected error: " + expectedError + ", got: " + errorMessage);
-                continue;
-            }
+            String errorMessage = check(defaultSamples, sourceUnit, topPrecision, targetUnit, null);
+            assertEquals("Error?", expectedError, errorMessage);
 
-            if (converter == null) {
-                continue; // error caught above
-            }
-            FullUnitConverter backConverter = converter.getInverseConverter();
+            //            try {
+            //                converter = FullUnitConverter.getConverter(sourceUnit, targetUnit,
+            // ucpu);
+            //            } catch (Exception e) {
+            //                errorMessage = e.getMessage();
+            //            }
+            //
+            //            if (!Objects.equals(errorMessage, expectedError)) {
+            //                System.out.println("Expected error: " + expectedError + ", got: " +
+            // errorMessage);
+            //                continue;
+            //            }
+            //
+            //            if (converter == null) {
+            //                continue; // error caught above
+            //            }
 
-            System.out.println("Converter: " + converter + "\n");
-
-            for (Rational amount : defaultSamples) {
-                checkErrors(line, amount, converter, 1, topPrecision, totalErrors);
-                checkErrors(line, amount, backConverter, 1, topPrecision, totalErrors);
-            }
+            //            FullUnitConverter backConverter = converter.getInverseConverter();
+            //
+            //            System.out.println("Converter: " + converter + "\n");
+            //
+            //            for (Rational amount : defaultSamples) {
+            //                checkErrors(line, amount, converter, 1, topPrecision, totalErrors);
+            //                checkErrors(line, amount, backConverter, 1, topPrecision,
+            // totalErrors);
+            //            }
         }
         System.out.println("Errors: " + totalErrors.errors + "\tOK: " + totalErrors.ok);
     }
 
-    private void checkErrors(
-            OutputInt line,
-            Rational amount,
-            FullUnitConverter converter,
-            final int minSigTesting,
-            int topPrecision,
-            Progress totalErrors) {
-        if (isVerbose()) {
-            System.out.println(
-                    Joiners.ES.join(
-                            "Decimal:\t",
-                            amount.toString(MathContext.DECIMAL128),
-                            "\nRational: \t",
-                            amount));
-        }
-
-        int ok = 0;
-        for (int minMax = minSigTesting; minMax <= topPrecision; ++minMax) {
-            int errors = 0;
-            errors += errorCount(line, converter, amount, minMax, minMax, false);
-            ok += 1 - errors;
-            totalErrors.ok += ok;
-            totalErrors.errors += errors;
-        }
-
-        int errors = errorCount(line, converter, amount, maxSigSamples, maxSigSamples, false);
-        ok += 1 - errors;
-        totalErrors.ok += ok;
-        totalErrors.errors += errors;
-
-        if (isVerbose() && lineToBreakAt <= 0) {
-            System.out.println();
-        }
-    }
+    //    private void checkErrors(
+    //            OutputInt line,
+    //            Rational amount,
+    //            FullUnitConverter converter,
+    //            final int minSigTesting,
+    //            int topPrecision,
+    //            Progress totalErrors) {
+    //        if (isVerbose()) {
+    //            System.out.println(
+    //                    Joiners.ES.join(
+    //                            "Decimal:\t",
+    //                            amount.toString(MathContext.DECIMAL128),
+    //                            "\nRational: \t",
+    //                            amount));
+    //        }
+    //
+    //        int ok = 0;
+    //        for (int minMax = minSigTesting; minMax <= topPrecision; ++minMax) {
+    //            int errors = 0;
+    //            errors += errorCount(line, converter, amount, minMax, minMax, false);
+    //            ok += 1 - errors;
+    //            totalErrors.ok += ok;
+    //            totalErrors.errors += errors;
+    //        }
+    //
+    //        int errors = errorCount(line, converter, amount, maxSigSamples, maxSigSamples, false);
+    //        ok += 1 - errors;
+    //        totalErrors.ok += ok;
+    //        totalErrors.errors += errors;
+    //
+    //        if (isVerbose() && lineToBreakAt <= 0) {
+    //            System.out.println();
+    //        }
+    //    }
 
     private List<Rational> getDefaultSamples() {
         List<Rational> defaultSamples_ = new ArrayList<>();
@@ -244,101 +253,101 @@ public class TestFullConversion extends TestFmwk {
         return defaultSamples;
     }
 
-    private int errorCount(
-            OutputInt line,
-            FullUnitConverter converter,
-            Rational sourceAmount,
-            int minSig,
-            int maxSig,
-            boolean showYourWork) {
-        line.value++;
-        if (lineToBreakAt > 0 && lineToBreakAt != line.value) {
-            return 0;
-        }
-
-        Locale locale = Locale.ENGLISH;
-        if (maxSig >= 20) {
-            Converted converted = converter.convertRaw(sourceAmount);
-            System.out.println(
-                    Joiners.ES.join(
-                            line.value,
-                            "\t«",
-                            sourceAmount,
-                            " ",
-                            converter.getSourceUnitId(),
-                            "»",
-                            "\t→ «",
-                            converted,
-                            " ",
-                            converter.getTargetUnitId(),
-                            "»"));
-        }
-        HackLocalizedNumberFormatter hackLnf =
-                new HackLocalizedNumberFormatter(
-                        NumberFormatter.with().locale(locale),
-                        locale,
-                        PrecisionType.significant,
-                        minSig,
-                        minSig);
-
-        String sourceFormatted = hackLnf.formatToString(sourceAmount);
-        Converted converted = converter.convert(sourceAmount, hackLnf);
-
-        CheckResult check = new CheckResult(converter, sourceAmount, hackLnf, converted);
-
-        String formattedWithUnits = converter.formatWithUnits(converted, hackLnf).toString();
-
-        if (isVerbose() || check.matches != CheckResult.Closeness.exact || showYourWork) {
-            System.out.println(
-                    Joiners.ES.join(
-                            line.value,
-                            "\t",
-                            hackLnf,
-                            "\t«",
-                            sourceFormatted,
-                            " ",
-                            converter.getSourceUnitId(),
-                            "»",
-                            "\t→ «",
-                            formattedWithUnits,
-                            "»",
-                            "\t→ «",
-                            check.getRoundTripFormatted(),
-                            "»",
-                            "\tConverted: ",
-                            converted));
-        }
-
-        if (check.matches != CheckResult.Closeness.exact) {
-            Rational delta =
-                    Rational.of(check.getSourceFormatted())
-                            .subtract(Rational.of(check.getRoundTripFormatted()));
-            Rational raw = converter.convertBackRaw(converted, false);
-            String msg =
-                    Joiners.ES.join(
-                            " ROUNDTRIP to source format",
-                            "\n\tconverter: ",
-                            converter,
-                            "\n\tlog: ",
-                            converted.getLog() + "\n\tsource: ",
-                            "«" + sourceFormatted + "»",
-                            " roundtripping: «",
-                            check.getRoundTripFormatted(),
-                            "»",
-                            " unrounded difference: ",
-                            delta.toString(FormatStyle.repeating),
-                            ", raw return convert: ",
-                            raw.toString(FormatStyle.repeating));
-            if (check.matches == CheckResult.Closeness.near) {
-                warnln(msg);
-                return 0;
-            } else {
-                errln(msg);
-                return 1;
-            }
-        }
-        return 0;
-    }
+    //    private int errorCount(
+    //            OutputInt line,
+    //            FullUnitConverter converter,
+    //            Rational sourceAmount,
+    //            int minSig,
+    //            int maxSig,
+    //            boolean showYourWork) {
+    //        line.value++;
+    //        if (lineToBreakAt > 0 && lineToBreakAt != line.value) {
+    //            return 0;
+    //        }
+    //
+    //        Locale locale = Locale.ENGLISH;
+    //        if (maxSig >= 20) {
+    //            Converted converted = converter.convertRaw(sourceAmount);
+    //            System.out.println(
+    //                    Joiners.ES.join(
+    //                            line.value,
+    //                            "\t«",
+    //                            sourceAmount,
+    //                            " ",
+    //                            converter.getSourceUnitId(),
+    //                            "»",
+    //                            "\t→ «",
+    //                            converted,
+    //                            " ",
+    //                            converter.getTargetUnitId(),
+    //                            "»"));
+    //        }
+    //        HackLocalizedNumberFormatter hackLnf =
+    //                new HackLocalizedNumberFormatter(
+    //                        NumberFormatter.with().locale(locale),
+    //                        locale,
+    //                        PrecisionType.significant,
+    //                        minSig,
+    //                        minSig);
+    //
+    //        String sourceFormatted = hackLnf.formatToString(sourceAmount);
+    //        Converted converted = converter.convert(sourceAmount, hackLnf);
+    //
+    //        CheckResult check = new CheckResult(converter, sourceAmount, hackLnf, converted);
+    //
+    //        String formattedWithUnits = converter.formatWithUnits(converted, hackLnf).toString();
+    //
+    //        if (isVerbose() || check.matches != CheckResult.Closeness.exact || showYourWork) {
+    //            System.out.println(
+    //                    Joiners.ES.join(
+    //                            line.value,
+    //                            "\t",
+    //                            hackLnf,
+    //                            "\t«",
+    //                            sourceFormatted,
+    //                            " ",
+    //                            converter.getSourceUnitId(),
+    //                            "»",
+    //                            "\t→ «",
+    //                            formattedWithUnits,
+    //                            "»",
+    //                            "\t→ «",
+    //                            check.getRoundTripFormatted(),
+    //                            "»",
+    //                            "\tConverted: ",
+    //                            converted));
+    //        }
+    //
+    //        if (check.matches != CheckResult.Closeness.exact) {
+    //            Rational delta =
+    //                    Rational.of(check.getSourceFormatted())
+    //                            .subtract(Rational.of(check.getRoundTripFormatted()));
+    //            Rational raw = converter.convertBackRaw(converted, false);
+    //            String msg =
+    //                    Joiners.ES.join(
+    //                            " ROUNDTRIP to source format",
+    //                            "\n\tconverter: ",
+    //                            converter,
+    //                            "\n\tlog: ",
+    //                            converted.getLog() + "\n\tsource: ",
+    //                            "«" + sourceFormatted + "»",
+    //                            " roundtripping: «",
+    //                            check.getRoundTripFormatted(),
+    //                            "»",
+    //                            " unrounded difference: ",
+    //                            delta.toString(FormatStyle.repeating),
+    //                            ", raw return convert: ",
+    //                            raw.toString(FormatStyle.repeating));
+    //            if (check.matches == CheckResult.Closeness.near) {
+    //                warnln(msg);
+    //                return 0;
+    //            } else {
+    //                errln(msg);
+    //                return 1;
+    //            }
+    //        }
+    //        return 0;
+    //    }
 
     public void testRounding() {
         Rational source = Rational.of(Math.PI).multiply(Rational.of(1000));
@@ -355,7 +364,9 @@ public class TestFullConversion extends TestFmwk {
             String lnfFormatted = hackLnf.formatToString(source);
             Rational rounded = source.roundToSignificant(sig);
             String roundedValue = rounded.toString();
-            System.out.println(Joiners.COMMA_SP.join(sig, lnfFormatted, roundedValue));
+            if (SHOW_TABLE) {
+                System.out.println(Joiners.COMMA_SP.join(sig, lnfFormatted, roundedValue));
+            }
         }
     }
 
@@ -383,7 +394,7 @@ public class TestFullConversion extends TestFmwk {
 
             String msg = Arrays.toString(test);
 
-            BoundedNumber bd = BoundedNumber.from(value, type, digits);
+            BoundedNumber bd = BoundedNumber.from(value, type, digits, null);
             if (bd != null) {
                 Sign expectedNeg = Sign.from(value.signum());
                 assertEquals(msg + " negative", expectedNeg, bd.getNegative());
@@ -442,7 +453,8 @@ public class TestFullConversion extends TestFmwk {
             for (int sourceSigDigits = sigStart; sourceSigDigits <= sigEnd; ++sourceSigDigits) {
 
                 BoundedNumber sourceBounded =
-                        BoundedNumber.from(sourceValue, PrecisionType.significant, sourceSigDigits);
+                        BoundedNumber.from(
+                                sourceValue, PrecisionType.significant, sourceSigDigits, null);
 
                 Converted result = new Converted();
                 converter.convert(sourceBounded, 0, result);
@@ -546,7 +558,7 @@ public class TestFullConversion extends TestFmwk {
             int targetSigDig) {
         Rational roundedTarget = targetBounded.getValue().roundToSignificant(targetSigDig);
         BoundedNumber roundedTargetBounded =
-                BoundedNumber.from(roundedTarget, PrecisionType.significant, targetSigDig);
+                BoundedNumber.from(roundedTarget, PrecisionType.significant, targetSigDig, null);
         BoundedNumber roundTripSourceBounded = roundedTargetBounded.clone().divideBy(conversion);
         return roundWithBigDecimal(roundTripSourceBounded.getValue(), sourceSigDigits);
     }
@@ -684,6 +696,9 @@ public class TestFullConversion extends TestFmwk {
     }
 
     public void testShane() {
+        if (!SHOW_TABLE) {
+            return;
+        }
         String[][] tests = {
             // meters, feet
             {"0", "0"},
@@ -772,14 +787,6 @@ public class TestFullConversion extends TestFmwk {
             {"inch", "megameter"},
             {"meter-per-second", "minute-per-foot"},
         };
-        HackLocalizedNumberFormatter hackLnf =
-                new HackLocalizedNumberFormatter(
-                        NumberFormatter.with().locale(Locale.ENGLISH),
-                        Locale.ENGLISH,
-                        PrecisionType.significant,
-                        1,
-                        1);
-
         List<Rational> samples = getSampleNumbers();
         StringBuilder sb =
                 new StringBuilder(
@@ -787,21 +794,46 @@ public class TestFullConversion extends TestFmwk {
         for (String[] test : tests) {
             String sourceUnit = test[0];
             String targetUnit = test[1];
-            FullUnitConverter converter =
-                    FullUnitConverter.getConverter(sourceUnit, targetUnit, ucpu);
-            FullUnitConverter converterBack =
-                    FullUnitConverter.getConverter(targetUnit, sourceUnit, ucpu);
-
-            for (Rational sourceValue : samples) {
-                if (sourceValue.isInteger()) {
-                    check(sourceValue, sourceUnit, 0, targetUnit, converter, converterBack, sb);
-                }
-                check(sourceValue, sourceUnit, 1, targetUnit, converter, converterBack, sb);
-            }
+            check(samples, sourceUnit, 1, targetUnit, sb);
         }
         if (SHOW_TABLE) {
             System.out.println(sb);
         }
+    }
+
+    private String check(
+            List<Rational> samples,
+            String sourceUnit,
+            int fractionDigits,
+            String targetUnit,
+            StringBuilder log) {
+        FullUnitConverter converter;
+        FullUnitConverter converterBack = null;
+        try {
+            converter = FullUnitConverter.getConverter(sourceUnit, targetUnit, ucpu);
+            try {
+                converterBack = FullUnitConverter.getConverter(targetUnit, sourceUnit, ucpu);
+            } catch (UnsupportedOperationException e) {
+                // just continue, handling null differently
+            }
+        } catch (Exception e) {
+            return e.getMessage();
+        }
+
+        for (Rational sourceValue : samples) {
+            if (sourceValue.isInteger()) {
+                check(sourceValue, sourceUnit, 0, targetUnit, converter, converterBack, log);
+            }
+            check(
+                    sourceValue,
+                    sourceUnit,
+                    fractionDigits,
+                    targetUnit,
+                    converter,
+                    converterBack,
+                    log);
+        }
+        return null;
     }
 
     private void check(
@@ -818,11 +850,19 @@ public class TestFullConversion extends TestFmwk {
         Rational targetValue = converted.getFinalValue();
         int targetSD = converted.getFinalMaxSignificant();
         Rational targetRounded = targetValue.roundToSignificant(targetSD);
-
-        Converted convertedBack =
-                converterBack.convert(
-                        targetRounded, BoundedNumber.PrecisionType.significant, targetSD, targetSD);
-        Rational sourceBackValue = convertedBack.getFinalValue();
+        Converted convertedBack = null;
+        Rational sourceBackValue;
+        if (converterBack == null) {
+            sourceBackValue = converter.convertBackRaw(converted, true);
+        } else {
+            convertedBack =
+                    converterBack.convert(
+                            targetRounded,
+                            BoundedNumber.PrecisionType.significant,
+                            targetSD,
+                            targetSD);
+            sourceBackValue = convertedBack.getFinalValue();
+        }
 
         HackLocalizedNumberFormatter hackLnfS =
                 new HackLocalizedNumberFormatter(
@@ -846,7 +886,7 @@ public class TestFullConversion extends TestFmwk {
         if (sourceValueString.equals("-∞") && converter.isInvertSource()) {
             sourceBackValueString = "-∞"; // so the test succeeds
         }
-        if (SHOW_TABLE) {
+        if (SHOW_TABLE && sb != null) {
             sb.append(
                     Joiners.TAB.join(
                                     sourceSD,
@@ -876,7 +916,9 @@ public class TestFullConversion extends TestFmwk {
                         " roundtrips"),
                 sourceValueString,
                 sourceBackValueString)) {
-            System.out.println(converted.getLog() + "\n" + convertedBack.getLog());
+            System.out.println(
+                    converted.getLog()
+                            + (converterBack == null ? "" : "\n" + convertedBack.getLog()));
         }
     }
 

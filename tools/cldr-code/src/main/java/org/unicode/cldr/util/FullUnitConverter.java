@@ -8,6 +8,7 @@ import com.ibm.icu.number.FractionPrecision;
 import com.ibm.icu.number.LocalizedNumberFormatter;
 import com.ibm.icu.number.Precision;
 import com.ibm.icu.util.Output;
+import com.ibm.icu.util.OutputInt;
 import java.math.BigInteger;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -24,8 +25,9 @@ import org.unicode.cldr.util.UnitConverter.ConversionInfo;
 
 /**
  * Code for converting from an unmixed unit to either an unmixed or mixed unit, and back,
- * maintaining exact Rational numbers throughout the pipeline. TODO: extend to mixed/unmixed <-->
- * mixed/unmixed
+ * maintaining exact Rational numbers throughout the pipeline.
+ *
+ * <p>TODO: extend to mixed/unmixed to mixed/unmixed
  */
 public class FullUnitConverter {
 
@@ -34,7 +36,9 @@ public class FullUnitConverter {
 
     private static final UnitConverterPU UNIT_CONVERTER = new UnitConverterPU();
 
-    private static final boolean DOUBLE_CHECK = false;
+    // In deriving significant digits, just base it on first digit positions
+    // Don't try fewer digits
+    private static final boolean ONE_SHOT = true;
 
     private final boolean invertSource;
     private final Rational[] conversionFactors;
@@ -42,18 +46,29 @@ public class FullUnitConverter {
     private final String[] targetUnitIds;
     private final UnitConverterPU unitConverter; // note, this is mutable; TODO add clone
 
+    /** Create a converter from source/target units. */
     public static FullUnitConverter getConverter(final String sourceUnit, final String targetUnit) {
         return getConverter(sourceUnit, targetUnit, UNIT_CONVERTER);
     }
 
+    /** Get a converter for converting from the target to source. */
     public FullUnitConverter getInverseConverter() {
         return getConverter(targetUnitIds[0], sourceUnitId, unitConverter); // for now, just unmixed
     }
 
+    /**
+     * Create a converter from source/target units, plus a UnitConverterPU. The UnitConverterPU is
+     * an extension that allows for private-use units.
+     */
     public static FullUnitConverter getConverter(
             final String sourceUnit, final String targetUnit, UnitConverterPU unitConverter) {
         List<Rational> conversions = new ArrayList<>();
-        List<String> units = Splitter.on("-and-").splitToList(targetUnit);
+        List<String> sourceSubunits = Splitter.on("-and-").splitToList(sourceUnit);
+        if (sourceSubunits.size() > 1) {
+            throw new UnsupportedOperationException(
+                    "Mixed source units not yet supported: " + sourceUnit);
+        }
+        List<String> targetSubunits = Splitter.on("-and-").splitToList(targetUnit);
 
         Output<String> baseUnitId = new Output<>();
         ConversionInfo info = unitConverter.parseUnitId(sourceUnit, baseUnitId, false);
@@ -66,7 +81,7 @@ public class FullUnitConverter {
         String lastUnit = null;
         boolean invertSource = false;
 
-        for (String unit : units) {
+        for (String unit : targetSubunits) {
             info = unitConverter.parseUnitId(unit, baseUnitId, false);
             if (baseUnitId.value == null) {
                 throw new UnitException("Unit not recognized: " + unit);
@@ -98,7 +113,7 @@ public class FullUnitConverter {
 
         List<String> targetUnits = new ArrayList<>();
         targetUnits.add(sourceUnit);
-        targetUnits.addAll(units);
+        targetUnits.addAll(targetSubunits);
 
         for (int i = 1; i < targetUnits.size(); ++i) {
             Rational conversion =
@@ -107,7 +122,8 @@ public class FullUnitConverter {
             conversions.add(conversion); // Keep conversion factor exact as Rational
         }
 
-        return new FullUnitConverter(sourceUnit, invertSource, conversions, units, unitConverter);
+        return new FullUnitConverter(
+                sourceUnit, invertSource, conversions, targetSubunits, unitConverter);
     }
 
     private static String badMixed(
@@ -200,7 +216,10 @@ public class FullUnitConverter {
         this.unitConverter = unitConverter;
     }
 
-    /** Convert formatted numeric strings back to the source unit as a Rational */
+    /**
+     * Convert formatted numeric strings back to the source unit as a Rational (not rounded). For
+     * mixed units, may have fewer numbers than subunits.
+     */
     public Rational convertBack(List<String> numbers) {
         Rational result = Rational.ZERO;
         for (int i = numbers.size() - 1; i >= 0; --i) {
@@ -211,7 +230,11 @@ public class FullUnitConverter {
         return invertSource ? result.reciprocal() : result;
     }
 
-    /** Convert the converted value(s) back to the source unit */
+    /**
+     * Convert the converted value(s) back to the source unit
+     *
+     * @internal for testing only
+     */
     public Rational convertBackRaw(Converted converted, boolean rounding) {
         Rational conversionFactor = conversionFactors[converted.leadingCount];
         Rational finalValue =
@@ -223,10 +246,14 @@ public class FullUnitConverter {
             conversionFactor = conversionFactors[i];
             result = result.add(Rational.of(converted.leadingValues[i])).divide(conversionFactor);
         }
-        return result;
+        return invertSource ? result.reciprocal() : result;
     }
 
-    /** Convert a Rational value, disregarding precision. */
+    /**
+     * Convert a Rational value, disregarding precision.
+     *
+     * @internal for testing only
+     */
     public Converted convertRaw(Rational source) {
         Converted result = new Converted();
         Rational converted = source;
@@ -238,7 +265,7 @@ public class FullUnitConverter {
                         converted,
                         14,
                         14,
-                        BoundedNumber.from(converted, PrecisionType.significant, 1));
+                        BoundedNumber.from(converted, PrecisionType.significant, 1, null));
                 break;
             } else {
                 BigInteger floor = converted.floor();
@@ -252,6 +279,9 @@ public class FullUnitConverter {
     /**
      * Convert a rational source, using the precision from a HackLocalizedNumberFormatter. This
      * converts the input into a BoundRational, and processes from there.
+     *
+     * <p>The only reason for a HackLocalizedNumberFormatter is that NormalizedNumberFormatter and
+     * LocalizedNormalizedNumberFormatter don't allow access to precision.
      */
     public Converted convert(final Rational source, HackLocalizedNumberFormatter rp) {
         return convert(
@@ -262,8 +292,8 @@ public class FullUnitConverter {
     }
 
     /**
-     * Convert a rational source, using the precision from a HackLocalizedNumberFormatter. This
-     * converts the input into a BoundRational, and processes from there.
+     * Convert a rational source, using the source precision information. This converts the input
+     * into a BoundRational, and processes from there.
      */
     public Converted convert(
             final Rational source,
@@ -271,17 +301,13 @@ public class FullUnitConverter {
             int minimumSFDigits,
             int maximumSFDigits) {
         Converted result = new Converted(); // for testing, Converted carries a log with it.
-        BoundedNumber boundedRational = BoundedNumber.from(source, precisionType, maximumSFDigits);
+        BoundedNumber boundedRational =
+                BoundedNumber.from(source, precisionType, maximumSFDigits, result.getLog());
         if (boundedRational.getValue().signum() == 0 && invertSource
                 || !boundedRational
                         .getValue()
                         .isFinite()) { // handles special cases like non-finite or zero
-            Rational target =
-                    !invertSource
-                            ? source
-                            : source.equals(Rational.NEGATIVE_INFINITY)
-                                    ? Rational.NaN
-                                    : source.reciprocal();
+            Rational target = !invertSource ? source : source.reciprocal();
             result.setRational(target, 1, 1, boundedRational);
             return result;
         }
@@ -289,7 +315,10 @@ public class FullUnitConverter {
         return convert(boundedRational, maximumSFDigits - minimumSFDigits, result);
     }
 
-    /** Convert a BoundRational, storing the result in 'result' */
+    /**
+     * Convert a BoundRational source and the converter's source unit to the target value (in the
+     * target unit), modifying the input 'Converted' to contain the result.
+     */
     public Converted convert(BoundedNumber boundedRational, int deltaMaxToMin, Converted result) {
         //        Rational originalLowerBound = boundedRational.getLowerBound();
         //        Rational originalUpperBound = boundedRational.getUpperBound();
@@ -314,39 +343,19 @@ public class FullUnitConverter {
             if (i == last
                     || boundedRational.getValue().compareTo(MAX_LONG_FROM_RATIONAL) > 0
                     || boundedRational.boundsContainInteger()) {
+                BoundedNumber old = boundedRational.clone(); // just for debugging
+                boundedRational.adjustBounds();
+                if (!old.equals(boundedRational)) {
+                    result.log("adj", boundedRational);
+                }
                 int sigDigits = boundedRational.toSignificantDigits(result.getLog());
                 result.log("SD", sigDigits);
 
-                // Note: the following case catches the problem where the rounded item goes out of
-                // bounds.
-                // It has to be within the bounds to accurately reflect the source,
-                // and to round-trip to the source.
-                // We do have the guarantee that lowerBound < upperBound, so there is some room
-                // between them.
+                OutputInt sigDigitsOutput = new OutputInt(sigDigits);
                 Rational rounded =
-                        boundedRational
-                                .getValue()
-                                .roundToSignificant(sigDigits, RoundingMode.HALF_EVEN);
-                // TODO check the math to see whether we might need to add 1 to the sigDigts if we
-                // fail to get between bounds
-                if (rounded.compareTo(boundedRational.lowerBound) < 0) {
-                    rounded =
-                            boundedRational
-                                    .getValue()
-                                    .roundToSignificant(sigDigits, RoundingMode.CEILING);
-                    if (rounded.compareTo(boundedRational.upperBound) > 0) {
-                        throw new IllegalArgumentException();
-                    }
-                } else if (rounded.compareTo(boundedRational.upperBound) > 0) {
-                    rounded =
-                            boundedRational
-                                    .getValue()
-                                    .roundToSignificant(sigDigits, RoundingMode.FLOOR);
-                    if (rounded.compareTo(boundedRational.lowerBound) < 0) {
-                        throw new IllegalArgumentException();
-                    }
-                }
-                result.setRational(rounded, sigDigits - deltaMaxToMin, sigDigits, boundedRational);
+                        getBestRounded(boundedRational, sigDigitsOutput, result.getLog());
+                result.setRational(
+                        rounded, sigDigits - deltaMaxToMin, sigDigitsOutput.value, boundedRational);
                 break;
             } else {
                 long floor = boundedRational.getFloorAndSubtract();
@@ -362,6 +371,78 @@ public class FullUnitConverter {
         return result;
     }
 
+    /**
+     * Produces a rounded value and significant digits from a BoundedNumber
+     *
+     * @param log
+     */
+    private static Rational getBestRounded(
+            BoundedNumber boundedRational, OutputInt sigDigitsOutput, Map<String, String> log) {
+        int startingSigDigits = sigDigitsOutput.value;
+        if (startingSigDigits < 1) {
+            throw new IllegalArgumentException("initial sig digits < 1");
+        }
+
+        // We need to adjust the bounds if they have different magnitudes
+
+        Rational lowerBound = boundedRational.lowerBound;
+        Rational value = boundedRational.value;
+        Rational upperBound = boundedRational.upperBound;
+
+        int lowerBoundDigit1 = lowerBound.firstDigitPosition();
+        int valueDigit1 = value.firstDigitPosition();
+        int upperBoundDigit1 = upperBound.firstDigitPosition();
+        if (upperBoundDigit1 != valueDigit1) {
+            // Set to one higher magnitude
+            // and failure test to be <=
+        }
+
+        // Note: the following case catches the problem where the rounded item goes out of
+        // bounds.
+        // It has to be within the bounds to accurately reflect the source,
+        // and to round-trip to the source.
+        // We do have the guarantee that lowerBound < upperBound, so there is some room
+        // between them.
+        Rational best = null;
+        Rational rounded = null;
+        for (int attemptedSignficantDigits = startingSigDigits;
+                attemptedSignficantDigits > 0;
+                --attemptedSignficantDigits) {
+            rounded = value.roundToSignificant(attemptedSignficantDigits, RoundingMode.HALF_EVEN);
+            // There should be at least one rounded value between the lowerBound and the upperBound
+            // The worst case should be when one of the deltas is zer0
+            // upperBound: 12400
+            // value:      12349
+            // lowerDelta:     0
+            //
+            if (rounded.compareTo(lowerBound) < 0) {
+                rounded = value.roundToSignificant(attemptedSignficantDigits, RoundingMode.CEILING);
+            } else if (rounded.compareTo(upperBound) > 0) {
+                rounded = value.roundToSignificant(attemptedSignficantDigits, RoundingMode.FLOOR);
+            }
+            // verify if ok
+            if (rounded.compareTo(lowerBound) < 0 || rounded.compareTo(upperBound) > 0) {
+                break; // we failed with this attempt, so return the best so far
+            }
+            // record the best so far
+            best = rounded;
+            sigDigitsOutput.value = attemptedSignficantDigits;
+            if (ONE_SHOT) {
+                break;
+            }
+        }
+        if (best == null) {
+            boundedRational.toSignificantDigits(log);
+            throw new UnitException("failed");
+        }
+        return best;
+    }
+
+    /**
+     * produces a basic formatted mixed or unmixed unit amount, for testing.
+     *
+     * @internal
+     */
     public String formatWithUnits(Converted converted, HackLocalizedNumberFormatter sourceNf) {
         List<String> numberStrings = formattedNumbers(converted, sourceNf);
         StringBuilder result = new StringBuilder();
@@ -382,6 +463,11 @@ public class FullUnitConverter {
         return result.toString();
     }
 
+    /**
+     * produces a list of formatted numbers (a singleton list for unmixed units, for testing.
+     *
+     * @internal
+     */
     public List<String> formattedNumbers(
             Converted rountResult, HackLocalizedNumberFormatter sourceNf) {
         List<String> result = new ArrayList<>();
@@ -400,7 +486,9 @@ public class FullUnitConverter {
 
     /**
      * Container for the results of a Rational conversion. It consists of zero or more integer
-     * values followed by a final rational.
+     * values followed by a final rational and related information about that final rational. It
+     * also has a log value. If that is non-null then various information is logged during the
+     * process of conversion.
      */
     public static class Converted {
 
@@ -411,9 +499,8 @@ public class FullUnitConverter {
         private Rational finalValue = Rational.ZERO;
         private int finalMaxSignificant = Integer.MIN_VALUE;
         private int finalMinSignificant = Integer.MIN_VALUE;
-        private Map<String, String> log = new LinkedHashMap<>();
-
         private BoundedNumber finalBoundedNumber;
+        private Map<String, String> log = new LinkedHashMap<>();
 
         public void setRational(
                 Rational finalValue, int minSig, int maxSig, BoundedNumber finalBoundedNumber) {
@@ -421,6 +508,18 @@ public class FullUnitConverter {
             this.finalMinSignificant = minSig < 1 ? 1 : minSig;
             this.finalMaxSignificant = maxSig < minSig ? minSig : maxSig;
             this.finalBoundedNumber = finalBoundedNumber.clone(); // for safety
+        }
+
+        public Converted clone() {
+            Converted result = new Converted();
+            result.leadingValues = leadingValues.clone();
+            result.leadingCount = leadingCount;
+            result.finalValue = finalValue;
+            result.finalMaxSignificant = finalMaxSignificant;
+            result.finalMinSignificant = finalMinSignificant;
+            result.finalBoundedNumber = finalBoundedNumber;
+            // don't clone the log!
+            return result;
         }
 
         public BoundedNumber getFinalBoundedNumber() {
@@ -512,6 +611,7 @@ public class FullUnitConverter {
         }
     }
 
+    /** Utility so that we don't have just a bare boolean */
     public enum Sign {
         positive("+"),
         negative("-");
@@ -532,8 +632,11 @@ public class FullUnitConverter {
     }
 
     /**
-     * A Rational value and its exact upper/lower bounds, with lower < value < upper. It is mutable
-     * so that it can be altered in-place, without having to create new objects.
+     * A Rational value and its exact upper/lower bounds, with lower ≤ value ≤ upper, and lower <
+     * upper. It is mutable so that it can be altered in-place, without having to create new
+     * objects. A negative number is represented by setting a flag, and reversing the polarity of
+     * the value. Note, however, that the lower bounds may be negative. The upperInclusive flag is
+     * set IFF the upper bound is to be exclusive, that is, that value < upper.
      */
     public static class BoundedNumber {
 
@@ -541,6 +644,7 @@ public class FullUnitConverter {
         private Rational lowerBound;
         private Rational value;
         private Rational upperBound;
+        private boolean upperInclusive;
 
         public enum PrecisionType {
             significant,
@@ -560,6 +664,7 @@ public class FullUnitConverter {
             this.lowerBound = lowerBound;
             this.value = value;
             this.upperBound = upperBound;
+            upperInclusive = true;
         }
 
         public static BoundedNumber from(
@@ -572,10 +677,52 @@ public class FullUnitConverter {
         }
 
         /**
+         * Adjust the bounds if they have different magnitudes than the value. Sets them to the This
+         * is important for maintaining round-tripping.
+         *
+         * <p>For example, if we have:
+         * <li>UB: 10234
+         * <li>Value: 9876
+         *
+         *     <p>Then that can be cause problems for round-tripping, as described in the spec.
+         */
+        public void adjustBounds() {
+            if (value.signum() == 0) {
+                return; // 0 doesn't really have a magnitude
+            }
+            int valueOM = value.orderOfMagnitude();
+            // Check the upper bound
+            int upperBoundOM = upperBound.orderOfMagnitude();
+            if (upperBoundOM > valueOM) {
+                upperBound = Rational.pow10(valueOM + 1);
+                upperInclusive = false;
+            }
+            // there is a special case:
+            // The value and upper bound are always non-negative,
+            // but the lower bound might be zero or negative.
+            int lowerBoundOM = lowerBound.orderOfMagnitude();
+            if (lowerBoundOM < valueOM) {
+                int temp = lowerBound.signum();
+                if (temp > 0) {
+                    lowerBound = Rational.pow10(valueOM);
+                } else if (temp < 0) {
+                    lowerBound = Rational.pow10(valueOM).negate();
+                }
+            }
+        }
+
+        public boolean inBounds(Rational otherValue) {
+            if (otherValue.compareTo(lowerBound) <= 0) return false;
+            int otherValueCompareUpper = otherValue.compareTo(upperBound);
+            return upperInclusive ? otherValueCompareUpper <= 0 : otherValueCompareUpper < 0;
+        }
+
+        /**
          * Given a source, precision type, and digits, produce the upper and lower bounds. This can
          * then feed into the lower-level conversion method.
          */
-        public static BoundedNumber from(Rational source, PrecisionType type, int maxDigits) {
+        public static BoundedNumber from(
+                Rational source, PrecisionType type, int maxDigits, Map<String, String> log) {
             if (!source.isFinite()) {
                 return from(Sign.from(source.signum()), source, source, source);
             }
@@ -592,6 +739,9 @@ public class FullUnitConverter {
             // For 1.234 with 2 sig digits, the value is 0.01
             int firstDigitPosition =
                     type == PrecisionType.fraction ? 0 : source.firstDigitPosition();
+            if (log != null && type == PrecisionType.fraction) {
+                log.put("FD:" + maxDigits, "SD:" + (source.firstDigitPosition() + maxDigits));
+            }
             Rational increment = Rational.getIncrement(firstDigitPosition, maxDigits);
 
             source = source.roundByIncrement(increment);
@@ -603,6 +753,10 @@ public class FullUnitConverter {
             return from(negative, lowerBound, source, upperBound);
         }
 
+        /**
+         * Produce the reciprocal of lower/value/upper. Note that the upper and lower bounds are
+         * exchanged before inverting.
+         */
         public BoundedNumber invert() {
             if (value.signum() == 0) {
                 this.lowerBound = Rational.INFINITY;
@@ -617,6 +771,7 @@ public class FullUnitConverter {
             return this;
         }
 
+        /** Multiply lower/value/upper by a value */
         public BoundedNumber multiply(Rational conversionFactor) {
             this.value = value.multiply(conversionFactor);
             this.lowerBound = lowerBound.multiply(conversionFactor);
@@ -624,6 +779,7 @@ public class FullUnitConverter {
             return this;
         }
 
+        /** Divide lower/value/upper by a value */
         public BoundedNumber divideBy(Rational conversionDivisor) {
             this.value = value.divide(conversionDivisor);
             this.lowerBound = lowerBound.divide(conversionDivisor);
@@ -631,17 +787,21 @@ public class FullUnitConverter {
             return this;
         }
 
+        /** Do the bounds contain an integer? */
         public boolean boundsContainInteger() {
             BigInteger lowerBoundCeiling = lowerBound.ceil();
             return lowerBoundCeiling.compareTo(upperBound.floor()) <= 0;
         }
 
+        /** Get the significant digits from the bounds. */
         public int toSignificantDigits(Map<String, String> log) {
+            // The logic is a bit complicated, but also broken out due to logging.
+            // TODO: use inclusive flags
             Rational lowerDiff = value.subtract(lowerBound);
             Rational upperDiff = upperBound.subtract(value);
             boolean deltasSame = lowerDiff.equals(upperDiff);
             if (deltasSame) {
-                log.put("U/LBΔ", lowerDiff.toString(MathContext.DECIMAL32));
+                log.put("BΔ", lowerDiff.toString(MathContext.DECIMAL32));
             } else {
                 log.put("LBΔ", lowerDiff.toString(MathContext.DECIMAL32));
                 log.put("UBΔ", upperDiff.toString(MathContext.DECIMAL32));
@@ -674,6 +834,10 @@ public class FullUnitConverter {
             return result;
         }
 
+        /**
+         * Get the floor of the value (which will be the return value), then subtract it from
+         * lower/value/upper values.
+         */
         public long getFloorAndSubtract() {
             BigInteger floor = value.floor();
             Rational floorRat = Rational.of(floor);
@@ -723,8 +887,7 @@ public class FullUnitConverter {
         }
     }
 
-    // Utilities that probably should be moved to Rational
-
+    /** Display the significant precision, for testing and logging */
     public static String formatPrecision(
             int minimumSignificantDigits, int maximumSignificantDigits) {
         return "⟨"
@@ -847,7 +1010,7 @@ public class FullUnitConverter {
                     lnf.withoutLocale()
                             .locale(locale)
                             .precision(
-                                    precisionType == precisionType.significant
+                                    precisionType == PrecisionType.significant
                                             ? Precision.minMaxSignificantDigits(
                                                     minimumSFDigits, maximumSFDigits)
                                             : Precision.minMaxFraction(

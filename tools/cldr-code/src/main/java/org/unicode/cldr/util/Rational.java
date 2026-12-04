@@ -394,8 +394,8 @@ public final class Rational extends Number implements Comparable<Rational> {
         return toString(FormatStyle.plain);
     }
 
-    private static final BigInteger NUM_OR_DEN_LIMIT = BigInteger.valueOf(10000000);
-    private static final BigInteger NUM_TIMES_DEN_LIMIT = BigInteger.valueOf(10000000);
+    //    private static final BigInteger NUM_OR_DEN_LIMIT = BigInteger.valueOf(10000000);
+    //    private static final BigInteger NUM_TIMES_DEN_LIMIT = BigInteger.valueOf(10000000);
     private static final BigInteger BIG_HIGH = BigInteger.valueOf(10000000);
     private static final double DOUBLE_HIGH = 10000000d;
     private static final double DOUBLE_LOW = 0.001d;
@@ -526,6 +526,7 @@ public final class Rational extends Number implements Comparable<Rational> {
                     .locale(Locale.ENGLISH);
 
     @Override
+    /** Returns -1, 0, 1 */
     public int compareTo(Rational other) {
         return numerator
                 .multiply(other.denominator)
@@ -574,7 +575,6 @@ public final class Rational extends Number implements Comparable<Rational> {
             newDenominator = newDenominator.divide(BI_TWO);
             outNumerator.value = outNumerator.value.divide(BD_TWO);
         }
-        BigInteger outDenominator = newDenominator;
         while (newDenominator.mod(BI_FIVE).equals(BigInteger.ZERO)) {
             newDenominator = newDenominator.divide(BI_FIVE);
             outNumerator.value = outNumerator.value.divide(BD_FIVE);
@@ -778,31 +778,6 @@ public final class Rational extends Number implements Comparable<Rational> {
         return false;
     }
 
-    public String getIntPowerOfTen() {
-        // HACK, figure out better later
-        if (numerator.signum() < 0) {
-            throw new IllegalArgumentException("Prefix label must be positive: " + this);
-        }
-        if (!numerator.equals(BigInteger.ONE) && !denominator.equals(BigInteger.ONE)) {
-            throw new IllegalArgumentException("Prefix label must be power of 10: " + this);
-        }
-        BigInteger value;
-        int sign;
-        if (numerator.equals(BigInteger.ONE)) {
-            value = denominator;
-            sign = -1;
-        } else {
-            value = numerator;
-            sign = 1;
-        }
-        String str = value.toString();
-        if (!absIsPowerOfTen()) {
-            throw new IllegalArgumentException("Prefix label must be power of 10: " + this);
-        }
-        int result = str.length() - 1;
-        return String.valueOf(result * sign);
-    }
-
     public static final Rational EPSILON = Rational.of(1, 1000000);
 
     /** Approximately equal when symmetric difference of a and b < epsilon (default EPSILON) */
@@ -841,9 +816,6 @@ public final class Rational extends Number implements Comparable<Rational> {
      */
     public Rational roundToSignificant(int significantDigits) {
         return roundToSignificant(significantDigits, RoundingMode.HALF_EVEN);
-        //        int firstDigitPosition = firstDigitPosition();
-        //        Rational increment = getIncrement(firstDigitPosition, significantDigits);
-        //        return roundByIncrement(increment);
     }
 
     /**
@@ -851,6 +823,9 @@ public final class Rational extends Number implements Comparable<Rational> {
      * RoundingMode. Supports HALF_UP, HALF_DOWN, and HALF_EVEN.
      */
     public Rational roundToSignificant(int significantDigits, RoundingMode roundingMode) {
+        if (!isFinite()) {
+            return this;
+        }
         int firstDigitPosition = firstDigitPosition();
         Rational increment = getIncrement(firstDigitPosition, significantDigits);
         return roundByIncrement(increment, roundingMode);
@@ -875,82 +850,102 @@ public final class Rational extends Number implements Comparable<Rational> {
      */
     public Rational roundByIncrement(Rational increment, RoundingMode roundingMode) {
         // TODO When increment = pow10(k), scaled numerator/denominator can be computed directly
-        Rational scaled = divide(increment);
+        final Rational scaled = divide(increment);
         if (!scaled.isFinite()) {
             return scaled;
         }
-        BigInteger num = scaled.numerator;
         BigInteger den = scaled.denominator; // den > 0
-
-        if (den.equals(BigInteger.ONE)) {
+        if (den.equals(BigInteger.ONE)) { // there will be no remainder
             return scaled.multiply(increment);
         }
-
-        BigInteger absNum = num.abs();
-        BigInteger[] divRem = absNum.divideAndRemainder(den);
-        BigInteger q = divRem[0];
-        BigInteger r = divRem[1];
-
-        // Compare 2*r with den:
-        // comp < 0: strictly closer to q
-        // comp > 0: strictly closer to q + 1
-        // comp == 0: exactly halfway between q and q + 1
-        int comp = r.shiftLeft(1).compareTo(den); // 2 * r - den
+        // at this point there will be a non-zero remainder
+        final BigInteger num = scaled.numerator;
+        final BigInteger absNum = num.abs();
+        final BigInteger[] divRem = absNum.divideAndRemainder(den);
+        final BigInteger q = divRem[0];
+        final BigInteger r = divRem[1];
 
         boolean roundUp;
-        if (comp < 0) {
-            roundUp = false;
-        } else if (comp > 0) {
-            roundUp = true;
-        } else {
-            // Halfway tie-breaking
-            switch (roundingMode) {
-                case HALF_UP:
-                    roundUp = true;
-                    break;
-                case HALF_DOWN:
+        switch (roundingMode) {
+            case CEILING:
+                roundUp = true;
+                break;
+            case FLOOR:
+                roundUp = false;
+                break;
+            default:
+                // Compare 2*r with den:
+                // comp < 0: strictly closer to q
+                // comp > 0: strictly closer to q + 1
+                // comp == 0: exactly halfway between q and q + 1
+                int comp = r.shiftLeft(1).compareTo(den); // 2 * r - den
+
+                if (comp < 0) {
                     roundUp = false;
-                    break;
-                case HALF_EVEN:
-                    roundUp = q.testBit(0); // true if odd, rounding to even neighbor
-                    break;
-                default:
-                    throw new UnsupportedOperationException(
-                            "Unsupported rounding mode: " + roundingMode);
-            }
+                } else if (comp > 0) {
+                    roundUp = true;
+                } else {
+                    // Halfway tie-breaking
+                    switch (roundingMode) {
+                        case HALF_UP:
+                            roundUp = true;
+                            break;
+                        case HALF_DOWN:
+                            roundUp = false;
+                            break;
+                        case HALF_EVEN:
+                            roundUp = q.testBit(0); // true if odd, rounding to even neighbor
+                            break;
+                        default:
+                            throw new UnsupportedOperationException(
+                                    "Unsupported rounding mode: " + roundingMode);
+                    }
+                }
+                break;
         }
 
-        BigInteger roundedMagnitude = roundUp ? q.add(BigInteger.ONE) : q;
-        BigInteger roundedInt = (num.signum() < 0) ? roundedMagnitude.negate() : roundedMagnitude;
+        final BigInteger roundedMagnitude = roundUp ? q.add(BigInteger.ONE) : q;
+        final boolean isNegative = num.signum() < 0;
+        final BigInteger roundedInt = isNegative ? roundedMagnitude.negate() : roundedMagnitude;
 
         return Rational.of(roundedInt).multiply(increment);
     }
 
     public int firstDigitPosition() {
+        return orderOfMagnitude() + 1;
+    }
+
+    /**
+     * Returns floor(log10(|x|)), one minus the first digit position, where 10 -> 2, 1 -> 1, ….
+     *
+     * <p>Special cases:
+     * <li>If X is 0, returns 0 (it has the same 'first digit' as 1)
+     * <li>If X is +INF, returns Integer.MAX_VALUE.
+     * <li>Else if !isFinite(), return Integer.MIN_VALUE
+     */
+    public int orderOfMagnitude() {
         if (this.equals(Rational.ZERO)) {
-            return 1;
-        } else if (!isFinite()) {
             return 0;
+        } else if (!isFinite()) {
+            return numerator.signum() > 0 ? Integer.MAX_VALUE : Integer.MIN_VALUE;
         }
 
-        BigInteger num = numerator.abs();
+        BigInteger absNumerator = numerator.abs();
         if (denominator.equals(BigInteger.ONE)) {
-            return BigIntegerMath.log10(num, RoundingMode.FLOOR) + 1;
+            return BigIntegerMath.log10(absNumerator, RoundingMode.FLOOR);
         }
-        BigInteger den = denominator;
-
         // 1. Calculate floor(log10) for numerator and denominator independently
-        int logNum = BigIntegerMath.log10(num, RoundingMode.FLOOR);
-        int logDen = BigIntegerMath.log10(den, RoundingMode.FLOOR);
+        int logNum = BigIntegerMath.log10(absNumerator, RoundingMode.FLOOR);
+        int logDen = BigIntegerMath.log10(denominator, RoundingMode.FLOOR);
         int logDiff = logNum - logDen;
 
         // 2. Adjust boundary if (num / 10^logNum) < (den / 10^logDen)
-        BigInteger lhs = num.multiply(BigInteger.TEN.pow(logDen));
-        BigInteger rhs = den.multiply(BigInteger.TEN.pow(logNum));
+        BigInteger lhs = absNumerator.multiply(BigInteger.TEN.pow(logDen));
+        BigInteger rhs = denominator.multiply(BigInteger.TEN.pow(logNum));
         if (lhs.compareTo(rhs) < 0) {
             logDiff--;
         }
-        return logDiff + 1;
+        return logDiff;
     }
 
     public static boolean absIsPowerOfTen(BigInteger n) {

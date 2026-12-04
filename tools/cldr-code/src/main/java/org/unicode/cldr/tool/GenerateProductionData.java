@@ -51,6 +51,7 @@ import org.unicode.cldr.util.GlossonymConstructor;
 import org.unicode.cldr.util.InternalCldrException;
 import org.unicode.cldr.util.Level;
 import org.unicode.cldr.util.LocaleIDParser;
+import org.unicode.cldr.util.LocaleInheritanceInfo;
 import org.unicode.cldr.util.LocaleNames;
 import org.unicode.cldr.util.LogicalGrouping;
 import org.unicode.cldr.util.ProgressTracker;
@@ -168,9 +169,8 @@ public class GenerateProductionData {
         VERBOSE = MyOptions.verbose.option.doesOccur();
         DEBUG = MyOptions.Debug.option.doesOccur();
         String fileMatch = MyOptions.fileMatch.option.getValue();
-        if (fileMatch != null) {
-            FILE_MATCH = Pattern.compile(fileMatch).matcher("");
-        }
+        FILE_MATCH = (fileMatch != null) ? Pattern.compile(fileMatch).matcher("") : null;
+        skippedPreBasicLocales.clear();
 
         // controls for minimization
         ADD_LOGICAL_GROUPS = MyOptions.logicalGroups.option.getBooleanValue();
@@ -509,6 +509,7 @@ public class GenerateProductionData {
         Set<String> toRemove = new TreeSet<>(); // TreeSet just makes debugging easier
         Set<String> toRetain = new TreeSet<>();
         Set<String> toRetainSpecial = new TreeSet<>();
+        Map<String, String> toMaterialize = new TreeMap<>();
         Output<String> pathWhereFound = new Output<>();
         Output<String> localeWhereFound = new Output<>();
         RedundantPluralChecker redundantPlurals =
@@ -521,21 +522,37 @@ public class GenerateProductionData {
                 ImmutableSortedSet.copyOf(cldrFileUnresolved); // sort for debugging
 
         boolean gotOne = false;
+        boolean hasIntervalFormatItem = false;
         for (String xpath : sortedPaths) {
+            if (isIntervalFormatItemPath(xpath)) {
+                hasIntervalFormatItem = true;
+            }
             if (!pathShouldBeSkipped(
                     localeId,
                     xpath,
+                    factory,
                     cldrFileUnresolved,
                     cldrFileResolved,
                     toRemove,
                     toRetain,
                     toRetainSpecial,
+                    toMaterialize,
                     specialPathsAreRequired,
                     pathWhereFound,
                     localeWhereFound,
                     redundantPlurals)) {
                 gotOne = true; // past the gauntlet
             }
+        }
+        if (hasIntervalFormatItem
+                && addAntiShadowingAliasOverrides(
+                        localeId,
+                        factory,
+                        cldrFileUnresolved,
+                        cldrFileResolved,
+                        toRemove,
+                        toMaterialize)) {
+            gotOne = true;
         }
         if (specialPathsAreRequired) {
             addSpecialPathsIfMissing(toRetainSpecial);
@@ -550,6 +567,7 @@ public class GenerateProductionData {
                             toRemove,
                             toRetain,
                             toRetainSpecial,
+                            toMaterialize,
                             cldrFileResolved,
                             redundantPlurals,
                             pw);
@@ -572,11 +590,13 @@ public class GenerateProductionData {
     private static boolean pathShouldBeSkipped(
             String localeId,
             String xpath,
+            Factory factory,
             CLDRFile cldrFileUnresolved,
             CLDRFile cldrFileResolved,
             Set<String> toRemove,
             Set<String> toRetain,
             Set<String> toRetainSpecial,
+            Map<String, String> toMaterialize,
             boolean specialPathsAreRequired,
             Output<String> pathWhereFound,
             Output<String> localeWhereFound,
@@ -585,7 +605,22 @@ public class GenerateProductionData {
             return true;
         }
         String value = cldrFileUnresolved.getStringValue(xpath);
-        if (value == null || CldrUtility.INHERITANCE_MARKER.equals(value)) {
+        if (value == null) {
+            toRemove.add(xpath);
+            return true;
+        }
+        if (CldrUtility.INHERITANCE_MARKER.equals(value)) {
+            if (shouldMaterializeRootIntervalFormat(
+                    localeId,
+                    xpath,
+                    factory,
+                    cldrFileUnresolved,
+                    cldrFileResolved,
+                    pathWhereFound,
+                    localeWhereFound,
+                    toMaterialize)) {
+                return false;
+            }
             toRemove.add(xpath);
             return true;
         }
@@ -666,6 +701,7 @@ public class GenerateProductionData {
             Set<String> toRemove,
             Set<String> toRetain,
             Set<String> toRetainSpecial,
+            Map<String, String> toMaterialize,
             CLDRFile cldrFileResolved,
             RedundantPluralChecker redundantPlurals,
             PrintWriter pw) {
@@ -680,6 +716,7 @@ public class GenerateProductionData {
             showIfNonZero(localeId, "removing", toRemove);
             showIfNonZero(localeId, "retaining", toRetain);
             showIfNonZero(localeId, "retaining for special paths", toRetainSpecial);
+            showIfNonZero(localeId, "materializing", toMaterialize.keySet());
         }
         if (CONSTRAINED_RESTORATION) {
             toRetain.retainAll(toRemove); // only add paths that were there already
@@ -731,6 +768,19 @@ public class GenerateProductionData {
                 }
                 outCldrFile.add(xpath, value);
             }
+        }
+
+        // Materialize explicitly vetted ↑↑↑ intervalFormatItem paths whose Bailey value comes
+        // from root (and any descendant anti-shadowing overrides), preserving full XPath attributes
+        // such as draft.
+        for (Entry<String, String> entry : toMaterialize.entrySet()) {
+            String fullPath = entry.getKey();
+            String value = entry.getValue();
+            if (DEBUG) {
+                System.out.println(
+                        "Materializing root intervalFormatItem: ⇒ «" + value + "»\t" + fullPath);
+            }
+            outCldrFile.add(fullPath, value);
         }
 
         // double-check results
@@ -1067,6 +1117,276 @@ public class GenerateProductionData {
     private static boolean isDateTimePath(String xpath) {
         return xpath.startsWith("//ldml/dates/calendars/calendar")
                 && xpath.contains("FormatLength[@type=");
+    }
+
+    private static final Pattern INTERVAL_FORMAT_ITEM_PATTERN =
+            Pattern.compile(
+                    "//ldml/dates/calendars/calendar\\[@type=\"[^\"]+\"\\](?:\\[[^\\]]+\\])*/dateTimeFormats/intervalFormats(?:\\[[^\\]]+\\])*/intervalFormatItem\\[[^\\]]+\\](?:\\[[^\\]]+\\])*/greatestDifference(?:\\[[^\\]]+\\])+");
+
+    private static boolean isIntervalFormatItemPath(String xpath) {
+        return xpath.contains("/intervalFormatItem[")
+                && INTERVAL_FORMAT_ITEM_PATTERN.matcher(xpath).matches();
+    }
+
+    /**
+     * Checks whether an explicit {@code ↑↑↑} ({@link CldrUtility#INHERITANCE_MARKER}) on an {@code
+     * intervalFormatItem} path should be materialized to its root Bailey value in production XML.
+     *
+     * <p>Per UTS #35 Part 4, {@code intervalFormatItem} entries do not inherit from {@code root}
+     * for non-root locales, so stripping an explicitly vetted {@code ↑↑↑} whose Bailey value comes
+     * from {@code root} would make it indistinguishable from an absent (unvetted) path. To avoid
+     * redundant copies across child locales and aliased calendars, materialization is skipped when
+     * a non-root ancestor or lateral alias target in the inheritance chain already provides a
+     * surviving value (explicit or {@code ↑↑↑}) with at least the same draft status and coverage
+     * inclusion.
+     */
+    private static boolean shouldMaterializeRootIntervalFormat(
+            String localeId,
+            String xpath,
+            Factory factory,
+            CLDRFile cldrFileUnresolved,
+            CLDRFile cldrFileResolved,
+            Output<String> pathWhereFound,
+            Output<String> localeWhereFound,
+            Map<String, String> toMaterialize) {
+        String bailey =
+                getMaterializedRootIntervalFormatValue(
+                        localeId,
+                        xpath,
+                        factory,
+                        cldrFileUnresolved,
+                        cldrFileResolved,
+                        pathWhereFound,
+                        localeWhereFound);
+        if (bailey == null) {
+            return false;
+        }
+        toMaterialize.put(cldrFileUnresolved.getFullXPath(xpath), bailey);
+        return true;
+    }
+
+    private static String getMaterializedRootIntervalFormatValue(
+            String localeId,
+            String xpath,
+            Factory factory,
+            CLDRFile cldrFileUnresolved,
+            CLDRFile cldrFileResolved,
+            Output<String> pathWhereFound,
+            Output<String> localeWhereFound) {
+        if (!ADD_ROOT || localeId.equals(LocaleNames.ROOT) || !isIntervalFormatItemPath(xpath)) {
+            return null;
+        }
+        if (!INCLUDE_COMPREHENSIVE
+                && SDI.getCoverageLevel(xpath, localeId) == Level.COMPREHENSIVE) {
+            return null;
+        }
+        String bailey = cldrFileResolved.getBaileyValue(xpath, pathWhereFound, localeWhereFound);
+        if (bailey == null
+                || CldrUtility.INHERITANCE_MARKER.equals(bailey)
+                || CldrUtility.NO_INHERITANCE_MARKER.equals(bailey)) {
+            return null;
+        }
+        CLDRFile.DraftStatus currentDraft =
+                CLDRFile.DraftStatus.forXpath(cldrFileUnresolved.getFullXPath(xpath));
+        if (Objects.equals(XMLSource.ROOT_ID, localeWhereFound.value)) {
+            if (isCoveredByNonRootInheritanceMarker(
+                    localeId, xpath, currentDraft, factory, cldrFileUnresolved, cldrFileResolved)) {
+                return null;
+            }
+            return bailey;
+        }
+        // Bailey came from a non-root explicit value: if that cover survives production filtering
+        // at >= currentDraft, no materialization is needed.
+        String coverLocale = localeWhereFound.value;
+        String coverPath = pathWhereFound.value;
+        if (coverLocale == null
+                || coverPath == null
+                || XMLSource.CODE_FALLBACK_ID.equals(coverLocale)
+                || isSurvivingCover(
+                        coverLocale, coverPath, currentDraft, factory, cldrFileUnresolved)) {
+            return null;
+        }
+        // The explicit cover is weaker-draft (or dropped by pre-basic/comprehensive filtering).
+        // Resolve at currentDraft to check whether the entry falls back to root at that draft
+        // threshold without altering unconfirmed resolution.
+        CLDRFile atCurrentDraft = factory.make(localeId, true, currentDraft);
+        Output<String> draftPathWhereFound = new Output<>();
+        Output<String> draftLocaleWhereFound = new Output<>();
+        String draftBailey =
+                atCurrentDraft.getBaileyValue(xpath, draftPathWhereFound, draftLocaleWhereFound);
+        if (draftBailey == null
+                || CldrUtility.INHERITANCE_MARKER.equals(draftBailey)
+                || CldrUtility.NO_INHERITANCE_MARKER.equals(draftBailey)
+                || !Objects.equals(XMLSource.ROOT_ID, draftLocaleWhereFound.value)
+                || !bailey.equals(draftBailey)) {
+            return null;
+        }
+        if (isCoveredByNonRootInheritanceMarker(
+                localeId, xpath, currentDraft, factory, cldrFileUnresolved, atCurrentDraft)) {
+            return null;
+        }
+        pathWhereFound.value = draftPathWhereFound.value;
+        localeWhereFound.value = draftLocaleWhereFound.value;
+        return draftBailey;
+    }
+
+    private static boolean isSurvivingCover(
+            String coverLocale,
+            String coverPath,
+            CLDRFile.DraftStatus currentDraft,
+            Factory factory,
+            CLDRFile cldrFileUnresolved) {
+        if (!KEEP_PRE_BASIC && localeIsPreBasicNonIcu(coverLocale)) {
+            return false;
+        }
+        if (!INCLUDE_COMPREHENSIVE
+                && SDI.getCoverageLevel(coverPath, coverLocale) == Level.COMPREHENSIVE) {
+            return false;
+        }
+        CLDRFile coverUnresolved =
+                cldrFileUnresolved.getLocaleID().equals(coverLocale)
+                        ? cldrFileUnresolved
+                        : factory.make(coverLocale, false);
+        if (coverUnresolved.getStringValue(coverPath) == null) {
+            return false;
+        }
+        CLDRFile.DraftStatus coverDraft =
+                CLDRFile.DraftStatus.forXpath(coverUnresolved.getFullXPath(coverPath));
+        return coverDraft.compareTo(currentDraft) >= 0;
+    }
+
+    private static boolean isCoveredByNonRootInheritanceMarker(
+            String localeId,
+            String xpath,
+            CLDRFile.DraftStatus currentDraft,
+            Factory factory,
+            CLDRFile cldrFileUnresolved,
+            CLDRFile cldrFileResolved) {
+        List<LocaleInheritanceInfo> inheritanceChain = new ArrayList<>();
+        cldrFileResolved.getSourceLocaleIdExtended(
+                xpath, null, true /* skipInheritanceMarker */, inheritanceChain);
+        for (LocaleInheritanceInfo info : inheritanceChain) {
+            LocaleInheritanceInfo.Reason reason = info.getReason();
+            if (reason == LocaleInheritanceInfo.Reason.none
+                    || reason == LocaleInheritanceInfo.Reason.alias) {
+                continue;
+            }
+            if (reason != LocaleInheritanceInfo.Reason.inheritanceMarker) {
+                break;
+            }
+            String coverLocale = info.getLocale();
+            String coverPath = info.getPath();
+            if (coverLocale == null
+                    || coverPath == null
+                    || XMLSource.ROOT_ID.equals(coverLocale)
+                    || !isIntervalFormatItemPath(coverPath)
+                    || (localeId.equals(coverLocale) && xpath.equals(coverPath))) {
+                continue;
+            }
+            CLDRFile coverUnresolved =
+                    localeId.equals(coverLocale)
+                            ? cldrFileUnresolved
+                            : factory.make(coverLocale, false);
+            if (!CldrUtility.INHERITANCE_MARKER.equals(coverUnresolved.getStringValue(coverPath))) {
+                continue;
+            }
+            if (isSurvivingCover(
+                    coverLocale, coverPath, currentDraft, factory, cldrFileUnresolved)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Prevents a materialized {@code intervalFormatItem} on an aliased calendar in an ancestor
+     * locale (e.g., {@code buddhist} in {@code nl}) from shadowing a child locale's override on the
+     * alias target (e.g., {@code generic} in {@code nl_BE}). Because vertical locale inheritance
+     * precedes lateral alias resolution, materializing the aliased path in the parent would block
+     * the child from reaching its own alias target unless the child's resolved override is also
+     * emitted on the aliased path.
+     */
+    private static boolean addAntiShadowingAliasOverrides(
+            String localeId,
+            Factory factory,
+            CLDRFile cldrFileUnresolved,
+            CLDRFile cldrFileResolved,
+            Set<String> toRemove,
+            Map<String, String> toMaterialize) {
+        if (!ADD_ROOT || localeId.equals(LocaleNames.ROOT)) {
+            return false;
+        }
+        boolean addedAny = false;
+        Set<String> available = factory.getAvailable();
+        Output<String> ancPathWhereFound = new Output<>();
+        Output<String> ancLocaleWhereFound = new Output<>();
+        CLDRFile.Status status = new CLDRFile.Status();
+        for (String ancestor = LocaleIDParser.getParent(localeId);
+                ancestor != null && !XMLSource.ROOT_ID.equals(ancestor);
+                ancestor = LocaleIDParser.getParent(ancestor)) {
+            if (!available.contains(ancestor)
+                    || (!KEEP_PRE_BASIC && localeIsPreBasicNonIcu(ancestor))) {
+                continue;
+            }
+            CLDRFile ancUnresolved = factory.make(ancestor, false);
+            CLDRFile ancResolved = factory.make(ancestor, true);
+            for (String ancPath : ancUnresolved) {
+                if (!isIntervalFormatItemPath(ancPath)
+                        || !CldrUtility.INHERITANCE_MARKER.equals(
+                                ancUnresolved.getStringValue(ancPath))) {
+                    continue;
+                }
+                if (!INCLUDE_COMPREHENSIVE
+                        && SDI.getCoverageLevel(ancPath, localeId) == Level.COMPREHENSIVE) {
+                    continue;
+                }
+                String ancMaterialized =
+                        getMaterializedRootIntervalFormatValue(
+                                ancestor,
+                                ancPath,
+                                factory,
+                                ancUnresolved,
+                                ancResolved,
+                                ancPathWhereFound,
+                                ancLocaleWhereFound);
+                if (ancMaterialized == null || ancPath.equals(ancPathWhereFound.value)) {
+                    continue;
+                }
+                // Ancestor materializes an aliased intervalFormatItem path. Check whether this
+                // child resolves ancPath to a different value via its own alias target.
+                String existing = cldrFileUnresolved.getStringValue(ancPath);
+                if (existing != null
+                        && !CldrUtility.INHERITANCE_MARKER.equals(existing)
+                        && !toRemove.contains(ancPath)) {
+                    continue;
+                }
+                String srcLocale = cldrFileResolved.getSourceLocaleID(ancPath, status);
+                if (!localeId.equals(srcLocale)
+                        || status.pathWhereFound == null
+                        || ancPath.equals(status.pathWhereFound)
+                        || toRemove.contains(status.pathWhereFound)) {
+                    continue;
+                }
+                String resolvedVal = cldrFileResolved.getStringValue(ancPath);
+                if (resolvedVal == null
+                        || CldrUtility.INHERITANCE_MARKER.equals(resolvedVal)
+                        || CldrUtility.NO_INHERITANCE_MARKER.equals(resolvedVal)
+                        || resolvedVal.equals(ancMaterialized)) {
+                    continue;
+                }
+                CLDRFile.DraftStatus overrideDraft =
+                        CLDRFile.DraftStatus.forXpath(
+                                cldrFileUnresolved.getFullXPath(status.pathWhereFound));
+                if (existing != null) {
+                    // Ensure any pre-existing ↑↑↑ entry (and its stale fullPath/draft) is removed
+                    // before toMaterialize writes the clean override path.
+                    toRemove.add(ancPath);
+                }
+                toMaterialize.put(ancPath + overrideDraft.asXpath(), resolvedVal);
+                addedAny = true;
+            }
+        }
+        return addedAny;
     }
 
     /**

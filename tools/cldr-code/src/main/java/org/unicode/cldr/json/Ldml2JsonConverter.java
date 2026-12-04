@@ -584,6 +584,24 @@ public class Ldml2JsonConverter {
                 status.pathWhereFound.equals(GlossonymConstructor.PSEUDO_PATH);
     }
 
+    /**
+     * Per UTS #35 Part 4, {@code intervalFormatItem} elements do not inherit from {@code root} for
+     * non-root locales. Uses {@code skipInheritanceMarker = false} so that an explicit {@code ↑↑↑}
+     * vetted in a non-root locale is treated as sourced from that locale rather than {@code root}.
+     */
+    public static boolean isExcludedRootInheritance(CLDRFile file, String path) {
+        if (!file.isResolved()
+                || XMLSource.ROOT_ID.equals(file.getLocaleID())
+                || !path.contains("/intervalFormatItem[")) {
+            return false;
+        }
+        if (!LdmlConvertRules.INTERVAL_FORMAT_ITEM_PATTERN.matcher(path).matches()) {
+            return false;
+        }
+        return XMLSource.ROOT_ID.equals(
+                file.getSourceLocaleIdExtended(path, null, false /* skipInheritanceMarker */));
+    }
+
     /** Read all paths in the file, and assign each to a JSONSection. Return the map. */
     private Map<JSONSection, List<CldrItem>> mapPathsToSections(
             AtomicInteger readCount,
@@ -613,6 +631,9 @@ public class Ldml2JsonConverter {
 
             // Check for code-fallback and constructed first, even before fullpath and value
             if (!includeRedundant && isFallbackValue(file, path)) {
+                continue;
+            }
+            if (isExcludedRootInheritance(file, path)) {
                 continue;
             }
 

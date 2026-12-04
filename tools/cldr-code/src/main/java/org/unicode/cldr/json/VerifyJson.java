@@ -316,6 +316,7 @@ public class VerifyJson {
 
             if (xpath.endsWith("/alias")) continue;
             if (Ldml2JsonConverter.isFallbackValue(f, xpath)) continue;
+            if (Ldml2JsonConverter.isExcludedRootInheritance(f, xpath)) continue;
             final String v = f.getStringValue(xpath);
 
             // Handle the no inheritance marker.

@@ -446,6 +446,11 @@ class LdmlConvertRules {
      */
     public static final Pattern VERSION_PATTERN = Pattern.compile("//ldml/identity/version.*");
 
+    /** Interval format items do not inherit from root for non-root locales (UTS #35 Part 4). */
+    public static final Pattern INTERVAL_FORMAT_ITEM_PATTERN =
+            Pattern.compile(
+                    "//ldml/dates/calendars/calendar\\[@type=\"[^\"]+\"\\](?:\\[[^\\]]+\\])*/dateTimeFormats/intervalFormats(?:\\[[^\\]]+\\])*/intervalFormatItem\\[[^\\]]+\\](?:\\[[^\\]]+\\])*/greatestDifference(?:\\[[^\\]]+\\])+");
+
     /** A simple class to hold the specification of a path transformation. */
     public static class PathTransformSpec {
 

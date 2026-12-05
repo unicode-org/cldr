@@ -4486,7 +4486,15 @@ XXX Code for transations where no currency is involved
               <era type="1" start="1912-01-01" code="roc"/>
           </eras>
         </calendar>
-
+        <calendar type="myanmar">
+          <calendarSystem type="lunisolar" />
+          <eras>
+              <era type="0" start="640-01-01" end="1853-04-13" code="my1"/> <!-- pre-colonial, Metonic cycle,  -->
+              <era type="1" start="1853-04-14" end="1950-04-16" code="my2"/> <!-- colonial, modified Metonic cycle, from new year 1215 -->
+              <era type="2" end="1950-04-17" code="my3"/> <!-- modern, from new year 1312 -->
+          </eras>
+        </calendar>
+		
     </calendarData>
 
     <calendarPreferenceData>

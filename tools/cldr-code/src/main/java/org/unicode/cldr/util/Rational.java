@@ -31,8 +31,16 @@ import java.util.Objects;
  * <li>1/0 == INF
  * <li>-1/0 => -INF
  *
+ *     <p>Invariants:
+ * <li>The internal fraction is always the reduced form; that is, gcd(numerator, denominator) = 1
+ * <li>If the denominator is 0, then the numerator is one of (-1, 0, 1)
+ * <li>If the numerator is 0, then the denominator is one of (0, 1) — we may allow -0 = 0/-1 so that
+ *     -INF inverts properly
+ *
  *     <p>There is little attempt to optimize, since it will just be used for testing and data
- *     production within CLDR. * @author markdavis
+ *     production within CLDR.
+ *
+ * @author markdavis
  */
 public final class Rational extends Number implements Comparable<Rational> {
     private static final long serialVersionUID = 1L;
@@ -58,12 +66,13 @@ public final class Rational extends Number implements Comparable<Rational> {
     // NOTE, the constructor doesn't do any checking, so everything other than these goes
     // through Rational.of(...), except where explicitly marked as safe.
 
-    public static final Rational ONE = new Rational(BigInteger.ONE, BigInteger.ONE);
     public static final Rational ZERO = new Rational(BigInteger.ZERO, BigInteger.ONE);
+    public static final Rational ONE = new Rational(BigInteger.ONE, BigInteger.ONE);
     public static final Rational NaN = new Rational(BigInteger.ZERO, BigInteger.ZERO);
     public static final Rational INFINITY = new Rational(BigInteger.ONE, BigInteger.ZERO);
 
     public static final Rational NEGATIVE_ONE = ONE.negate();
+    public static final Rational NEGATIVE_ZERO = ZERO.negate(); // following double
     public static final Rational NEGATIVE_INFINITY = INFINITY.negate();
 
     public static final Rational TWO = new Rational(BI_TWO, BigInteger.ONE);
@@ -303,9 +312,14 @@ public final class Rational extends Number implements Comparable<Rational> {
         return Rational.of(denominator, numerator);
     }
 
+    /** Negate a value */
     public Rational negate() {
         // ** NOTE: is already reduced, so safe to use constructor
-        return new Rational(numerator.negate(), denominator);
+        return
+        // If we decide to support -0 as the inversion of -INF
+        // we would uncomment the following line (and make other changes!)
+        // numerator.signum() == 0 ? new Rational(numerator, denominator.negate()) :
+        new Rational(numerator.negate(), denominator);
     }
 
     public BigDecimal toBigDecimal(MathContext mathContext) {
@@ -526,14 +540,38 @@ public final class Rational extends Number implements Comparable<Rational> {
                     .locale(Locale.ENGLISH);
 
     @Override
-    /** Returns -1, 0, 1 */
+    /** Returns -1, 0, 1. Note that unlike double, NaN == NaN. Like Java double, NaN > INF. */
     public int compareTo(Rational other) {
+        if (this == other) return 0;
+
+        boolean thisNonFinite = this.denominator.signum() == 0;
+        boolean otherNonFinite = other.denominator.signum() == 0;
+
+        if (thisNonFinite || otherNonFinite) {
+            if (thisNonFinite && otherNonFinite) {
+                // Both non-finite: order as -INF (0) < +INF (1) < NaN (2)
+                int r1 = this.numerator.signum() < 0 ? 0 : (this.numerator.signum() > 0 ? 1 : 2);
+                int r2 = other.numerator.signum() < 0 ? 0 : (other.numerator.signum() > 0 ? 1 : 2);
+                return Integer.compare(r1, r2);
+            }
+            // -INF < finite < +INF < NaN
+            if (thisNonFinite) {
+                // -INF (-1) < finite < +INF (1) < NaN (0)
+                return this.numerator.signum() < 0 ? -1 : 1;
+            } else {
+                // -INF (-1) < finite < +INF (1), finite < NaN (0)
+                return other.numerator.signum() < 0 ? 1 : -1;
+            }
+        }
+
+        // Both are finite: fast primitive sign check + cross-multiplication
         return numerator
                 .multiply(other.denominator)
                 .compareTo(other.numerator.multiply(denominator));
     }
 
     @Override
+    /** Regular equality, but note that unlike double, NaN == NaN */
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof Rational)) return false;
@@ -541,6 +579,7 @@ public final class Rational extends Number implements Comparable<Rational> {
         return numerator.equals(that.numerator) && denominator.equals(that.denominator);
     }
 
+    /** Regular equality, but note that unlike double, NaN == NaN */
     public boolean equals(Rational that) {
         if (this == that) return true;
         if (that == null) return false;
@@ -700,9 +739,13 @@ public final class Rational extends Number implements Comparable<Rational> {
         return quotient;
     }
 
-    /** If NaN (0/0) returns Integer.MIN_VALUE, otherwise returns regular signum (-1, 0, 1). */
+    /** If NaN (0/0) returns Integer.MAX_VALUE, otherwise returns regular signum (-1, 0, 1). */
     public int signum() {
-        return denominator.signum() == 0 ? Integer.MIN_VALUE : numerator.signum();
+        int nSig = numerator.signum();
+        if (nSig == 0 && denominator.signum() == 0) {
+            return Integer.MAX_VALUE;
+        }
+        return nSig;
     }
 
     /** The symmetric difference of a and b is 2 * abs(a - b) / (a + b) */
@@ -860,6 +903,7 @@ public final class Rational extends Number implements Comparable<Rational> {
         }
         // at this point there will be a non-zero remainder
         final BigInteger num = scaled.numerator;
+        final boolean isNegative = num.signum() < 0;
         final BigInteger absNum = num.abs();
         final BigInteger[] divRem = absNum.divideAndRemainder(den);
         final BigInteger q = divRem[0];
@@ -868,10 +912,10 @@ public final class Rational extends Number implements Comparable<Rational> {
         boolean roundUp;
         switch (roundingMode) {
             case CEILING:
-                roundUp = true;
+                roundUp = !isNegative; // For negative numbers, do not increase magnitude
                 break;
             case FLOOR:
-                roundUp = false;
+                roundUp = isNegative; // For negative numbers, increase magnitude
                 break;
             default:
                 // Compare 2*r with den:
@@ -905,7 +949,6 @@ public final class Rational extends Number implements Comparable<Rational> {
         }
 
         final BigInteger roundedMagnitude = roundUp ? q.add(BigInteger.ONE) : q;
-        final boolean isNegative = num.signum() < 0;
         final BigInteger roundedInt = isNegative ? roundedMagnitude.negate() : roundedMagnitude;
 
         return Rational.of(roundedInt).multiply(increment);
@@ -949,6 +992,9 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     public static boolean absIsPowerOfTen(BigInteger n) {
+        if (n == null || n.signum() == 0) {
+            return false;
+        }
         n = n.abs();
         int exponent = BigIntegerMath.log10(n, RoundingMode.FLOOR);
         return BigInteger.TEN.pow(exponent).equals(n);

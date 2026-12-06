@@ -14,7 +14,6 @@ import java.math.BigInteger;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -258,67 +257,6 @@ public class FullUnitConverter {
     }
 
     /**
-     * Convert formatted numeric strings back to the source unit as a Rational (not rounded). For
-     * mixed units, may have fewer numbers than subunits.
-     */
-    public Rational convertBack(List<String> numbers) {
-        Rational result = Rational.ZERO;
-        for (int i = numbers.size() - 1; i >= 0; --i) {
-            Rational parsed = Rational.of(numbers.get(i));
-            Rational conversionFactor = toTargetFactors.get(i);
-            result = result.add(parsed).divide(conversionFactor);
-        }
-        return invertSource ? result.reciprocal() : result;
-    }
-
-    /**
-     * Convert the converted value(s) back to the source unit
-     *
-     * @internal for testing only
-     */
-    public Rational convertBackRaw(Converted converted, boolean rounding) {
-        Rational conversionFactor = toTargetFactors.get(converted.leadingCount);
-        Rational finalValue =
-                !rounding
-                        ? converted.finalRoundedValue
-                        : converted.finalRoundedValue.roundToSignificant(
-                                converted.finalMaxSignificant);
-        Rational result = finalValue.divide(conversionFactor);
-        for (int i = converted.leadingCount - 1; i >= 0; --i) {
-            conversionFactor = toTargetFactors.get(i);
-            result = result.add(Rational.of(converted.leadingValues[i])).divide(conversionFactor);
-        }
-        return invertSource ? result.reciprocal() : result;
-    }
-
-    /**
-     * Convert a Rational value, disregarding precision.
-     *
-     * @internal for testing only
-     */
-    public Converted convertRaw(Rational source) {
-        Converted result = new Converted();
-        Rational converted = source;
-        int last = toTargetFactors.size() - 1;
-        for (int i = 0; i <= last; ++i) {
-            converted = converted.multiply(toTargetFactors.get(i));
-            if (i == last) {
-                result.setFinal(
-                        converted,
-                        14,
-                        14,
-                        BoundedNumber.from(converted, PrecisionType.significant, 1, null));
-                break;
-            } else {
-                BigInteger floor = converted.floor();
-                result.addLong(floor.longValueExact());
-                converted = converted.subtract(Rational.of(floor));
-            }
-        }
-        return result;
-    }
-
-    /**
      * Convert a rational source, using the precision from a HackLocalizedNumberFormatter. This
      * converts the input into a BoundRational, and processes from there.
      *
@@ -425,9 +363,9 @@ public class FullUnitConverter {
                 result.log("Ex", boundedRational);
                 break;
             } else {
-                long floor = boundedRational.getFloorAndSubtract();
+                Rational floor = boundedRational.getFloorAndSubtract();
                 result.log("OUT⌊x⌋", floor);
-                result.addLong(floor);
+                result.addToLeading(floor);
                 result.log("rem", boundedRational);
             }
         }
@@ -537,10 +475,10 @@ public class FullUnitConverter {
     public List<String> formattedNumbers(
             Converted rountResult, HackLocalizedNumberFormatter sourceNf) {
         List<String> result = new ArrayList<>();
-        if (rountResult.leadingCount != 0) {
+        if (!rountResult.leadingValues.isEmpty()) {
             LocalizedNumberFormatter dfInteger = sourceNf.precision(Precision.integer());
-            for (int i = 0; i < rountResult.leadingCount; ++i) {
-                result.add(dfInteger.format(rountResult.leadingValues[i]).toString());
+            for (int i = 0; i < rountResult.leadingValues.size(); ++i) {
+                result.add(dfInteger.format(rountResult.leadingValues.get(i)).toString());
             }
         }
         HackLocalizedNumberFormatter dfFinal =
@@ -560,8 +498,7 @@ public class FullUnitConverter {
 
         private static final int MAX_MIXED_UNITS = 4;
 
-        private long[] leadingValues = null;
-        private int leadingCount = 0;
+        private List<Rational> leadingValues = new ArrayList<>();
         private Rational finalRoundedValue = Rational.ZERO;
         private int finalMaxSignificant = Integer.MIN_VALUE;
         private int finalMinSignificant = Integer.MIN_VALUE;
@@ -578,8 +515,7 @@ public class FullUnitConverter {
 
         public Converted clone() {
             Converted result = new Converted();
-            result.leadingValues = leadingValues.clone();
-            result.leadingCount = leadingCount;
+            result.leadingValues = new ArrayList<>(leadingValues);
             result.finalRoundedValue = finalRoundedValue;
             result.finalMaxSignificant = finalMaxSignificant;
             result.finalMinSignificant = finalMinSignificant;
@@ -589,21 +525,13 @@ public class FullUnitConverter {
         }
 
         public List<Rational> getResults() {
-            ArrayList<Rational> results = new ArrayList<>();
-            if (leadingCount > 0) {
-                Arrays.stream(leadingValues)
-                        .limit(leadingCount)
-                        .forEach(x -> results.add(Rational.of(x)));
-            }
+            ArrayList<Rational> results = new ArrayList<>(leadingValues);
             results.add(finalRoundedValue);
             return results;
         }
 
         public List<Rational> getRawResults() {
-            ArrayList<Rational> results = new ArrayList<>();
-            if (leadingCount > 0) {
-                Arrays.stream(leadingValues).forEach(x -> results.add(Rational.of(x)));
-            }
+            ArrayList<Rational> results = new ArrayList<>(leadingValues);
             results.add(finalBoundedNumber.value);
             return results;
         }
@@ -637,16 +565,13 @@ public class FullUnitConverter {
             this.finalMaxSignificant++;
         }
 
-        public void addLong(long source) {
-            if (leadingValues == null) {
-                leadingValues = new long[MAX_MIXED_UNITS];
-            }
-            leadingValues[leadingCount++] = source;
+        public void addToLeading(Rational source) {
+            leadingValues.add(source);
         }
 
         public void negate() {
-            if (leadingValues != null) {
-                leadingValues[0] = -leadingValues[0];
+            if (!leadingValues.isEmpty()) {
+                leadingValues.set(0, leadingValues.get(0).negate());
             } else if (finalRoundedValue != null) {
                 finalRoundedValue = finalRoundedValue.negate();
             }
@@ -655,11 +580,11 @@ public class FullUnitConverter {
         @Override
         public String toString() {
             StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < leadingCount; ++i) {
+            for (int i = 0; i < leadingValues.size(); ++i) {
                 if (sb.length() != 0) {
                     sb.append(" : ");
                 }
-                sb.append(leadingValues[i]);
+                sb.append(leadingValues.get(i));
             }
             if (sb.length() != 0) {
                 sb.append(" : ");
@@ -679,8 +604,7 @@ public class FullUnitConverter {
         public boolean equals(Object obj) {
             if (!(obj instanceof Converted)) return false;
             Converted other = (Converted) obj;
-            return leadingCount == other.leadingCount
-                    && Arrays.equals(leadingValues, other.leadingValues)
+            return leadingValues.equals(other.leadingValues)
                     && Objects.equals(finalRoundedValue, other.finalRoundedValue)
                     && finalMaxSignificant == other.finalMaxSignificant
                     && finalMinSignificant == other.finalMinSignificant;
@@ -689,11 +613,7 @@ public class FullUnitConverter {
         @Override
         public int hashCode() {
             return Objects.hash(
-                    leadingCount,
-                    leadingValues,
-                    finalRoundedValue,
-                    finalMaxSignificant,
-                    finalMinSignificant);
+                    leadingValues, finalRoundedValue, finalMaxSignificant, finalMinSignificant);
         }
 
         public String logToStringWith(String separator) {
@@ -957,13 +877,13 @@ public class FullUnitConverter {
          * Get the floor of the value (which will be the return value), then subtract it from
          * lower/value/upper values.
          */
-        public long getFloorAndSubtract() {
+        public Rational getFloorAndSubtract() {
             BigInteger floor = value.floor();
             Rational floorRat = Rational.of(floor);
             this.value = value.subtract(floorRat);
             this.lowerBound = lowerBound.subtract(floorRat);
             this.upperBound = upperBound.subtract(floorRat);
-            return floor.longValueExact();
+            return floorRat;
         }
 
         public Rational getUpperBound() {

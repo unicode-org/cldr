@@ -30,12 +30,13 @@ import java.util.Objects;
  * <li>0/0 == NaN
  * <li>1/0 == INF
  * <li>-1/0 => -INF
+ * <li>0/1 => 0
+ * <li>0/-1 => -0 // as with double
  *
  *     <p>Invariants:
  * <li>The internal fraction is always the reduced form; that is, gcd(numerator, denominator) = 1
  * <li>If the denominator is 0, then the numerator is one of (-1, 0, 1)
- * <li>If the numerator is 0, then the denominator is one of (0, 1) — we may allow -0 = 0/-1 so that
- *     -INF inverts properly
+ * <li>If the numerator is 0, then the denominator is one of (-1, 0, 1).
  *
  *     <p>There is little attempt to optimize, since it will just be used for testing and data
  *     production within CLDR.
@@ -43,6 +44,7 @@ import java.util.Objects;
  * @author markdavis
  */
 public final class Rational extends Number implements Comparable<Rational> {
+
     private static final long serialVersionUID = 1L;
 
     public final BigInteger numerator;
@@ -55,6 +57,8 @@ public final class Rational extends Number implements Comparable<Rational> {
 
     static final BigDecimal BD_TWO = BigDecimal.valueOf(2);
     static final BigDecimal BD_FIVE = BigDecimal.valueOf(5);
+
+    static final Double DOUBLE_NEGATIVE_ZERO = Double.valueOf(-0d);
 
     // Constraints:
     //   always stored in normalized form.
@@ -247,7 +251,11 @@ public final class Rational extends Number implements Comparable<Rational> {
         if (dComparison == 0) {
             int nComparison = numerator.signum();
             return nComparison < 0 ? NEGATIVE_INFINITY : nComparison > 0 ? INFINITY : NaN;
-        } else if (dComparison < 0) {
+        }
+        if (numerator.signum() == 0) {
+            return dComparison < 0 ? NEGATIVE_ZERO : ZERO;
+        }
+        if (dComparison < 0) {
             numerator = numerator.negate();
             denominator = denominator.negate();
         }
@@ -268,6 +276,35 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     public Rational add(Rational other) {
+        boolean finite = isFinite();
+        boolean otherFinite = other.isFinite();
+        if (!finite || !otherFinite) {
+            if (isNaN() || other.isNaN()) {
+                return NaN;
+            }
+            if (finite == otherFinite) { // ∞ + -∞, or vice versa
+                if (signum() != other.signum()) {
+                    return NaN;
+                } else {
+                    return this;
+                }
+            } else if (finite) {
+                return other;
+            } else {
+                return this;
+            }
+        }
+        if (numerator.signum() == 0 && other.numerator.signum() == 0) { // handle -0 + 0
+            // could only have denominators 1 or -1. To match double, only 0/-1 + 0/-1 return 0/-1
+            if (denominator.signum() == -1 && other.denominator.signum() == -1) {
+                return NEGATIVE_ZERO;
+            } else {
+                return ZERO;
+            }
+        }
+        if (denominator.equals(other.denominator)) {
+            return Rational.of(numerator.add(other.numerator), denominator);
+        }
         BigInteger newNumerator =
                 numerator.multiply(other.denominator).add(other.numerator.multiply(denominator));
         BigInteger newDenominator = denominator.multiply(other.denominator);
@@ -275,29 +312,29 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     public Rational subtract(Rational other) {
-        BigInteger newNumerator =
-                numerator
-                        .multiply(other.denominator)
-                        .subtract(other.numerator.multiply(denominator));
-        BigInteger newDenominator = denominator.multiply(other.denominator);
-        return Rational.of(newNumerator, newDenominator);
+        return add(other.negate()); // for simplicity; could optimize
     }
 
     public Rational multiply(Rational other) {
-        if (other.equals(Rational.ONE)) {
-            return this;
-        } else if (this.equals(Rational.ONE)) {
-            return other;
+        boolean thisNeg = (this.numerator.signum() < 0) ^ (this.denominator.signum() < 0);
+        boolean otherNeg = (other.numerator.signum() < 0) ^ (other.denominator.signum() < 0);
+        boolean resultNegative = thisNeg ^ otherNeg;
+
+        BigInteger newNum = numerator.multiply(other.numerator);
+        BigInteger newDen = denominator.multiply(other.denominator);
+
+        if (newNum.signum() == 0 && newDen.signum() != 0) {
+            return resultNegative ? NEGATIVE_ZERO : ZERO;
         }
+
         BigInteger newNumerator = numerator.multiply(other.numerator);
         BigInteger newDenominator = denominator.multiply(other.denominator);
         return Rational.of(newNumerator, newDenominator);
     }
 
     public Rational divide(Rational other) {
-        BigInteger newNumerator = numerator.multiply(other.denominator);
-        BigInteger newDenominator = denominator.multiply(other.numerator);
-        return Rational.of(newNumerator, newDenominator);
+        // could be optimized
+        return multiply(other.reciprocal());
     }
 
     public Rational pow(int i) {
@@ -315,11 +352,10 @@ public final class Rational extends Number implements Comparable<Rational> {
     /** Negate a value */
     public Rational negate() {
         // ** NOTE: is already reduced, so safe to use constructor
-        return
-        // If we decide to support -0 as the inversion of -INF
-        // we would uncomment the following line (and make other changes!)
-        // numerator.signum() == 0 ? new Rational(numerator, denominator.negate()) :
-        new Rational(numerator.negate(), denominator);
+        if (numerator.signum() == 0 && denominator.signum() != 0) {
+            return new Rational(numerator, denominator.negate()); // toggles 0/1 <-> 0/-1
+        }
+        return new Rational(numerator.negate(), denominator);
     }
 
     public BigDecimal toBigDecimal(MathContext mathContext) {
@@ -336,16 +372,36 @@ public final class Rational extends Number implements Comparable<Rational> {
 
     @Override
     public double doubleValue() {
-        if (denominator.equals(BigInteger.ZERO) && numerator.equals(BigInteger.ZERO)) {
-            return Double.NaN;
+        if (!isFinite()) {
+            switch (numerator.signum()) {
+                case -1:
+                    return Double.NEGATIVE_INFINITY;
+                case 0:
+                    return Double.NaN;
+                case 1:
+                    return Double.POSITIVE_INFINITY;
+            }
+        }
+        if (equals(NEGATIVE_ZERO)) {
+            return -0.0d;
         }
         return toBigDecimal(MathContext.DECIMAL64).doubleValue();
     }
 
     @Override
     public float floatValue() {
-        if (denominator.equals(BigInteger.ZERO) && numerator.equals(BigInteger.ZERO)) {
-            return Float.NaN;
+        if (!isFinite()) {
+            switch (numerator.signum()) {
+                case -1:
+                    return Float.NEGATIVE_INFINITY;
+                case 0:
+                    return Float.NaN;
+                case 1:
+                    return Float.POSITIVE_INFINITY;
+            }
+        }
+        if (equals(NEGATIVE_ZERO)) {
+            return -0.0f;
         }
         return toBigDecimal(MathContext.DECIMAL32).floatValue();
     }
@@ -370,6 +426,11 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     public static Rational of(double doubleValue) {
+        if (!Double.isFinite(doubleValue)) {
+            if (Double.isNaN(doubleValue)) return Rational.NaN;
+            return doubleValue < 0 ? Rational.NEGATIVE_INFINITY : Rational.INFINITY;
+        }
+        if (DOUBLE_NEGATIVE_ZERO.equals(doubleValue)) return Rational.NEGATIVE_ZERO;
         return of(new BigDecimal(doubleValue));
     }
 
@@ -428,6 +489,9 @@ public final class Rational extends Number implements Comparable<Rational> {
                     return "-∞";
             }
         }
+        if (equals(NEGATIVE_ZERO)) {
+            return "-0";
+        }
         return toBigDecimal(mathContext).toString();
     }
 
@@ -441,6 +505,9 @@ public final class Rational extends Number implements Comparable<Rational> {
                 case -1:
                     return "-∞";
             }
+        }
+        if (equals(NEGATIVE_ZERO)) {
+            return "-0";
         }
 
         boolean denIsOne = denominator.equals(BigInteger.ONE);
@@ -540,43 +607,54 @@ public final class Rational extends Number implements Comparable<Rational> {
                     .locale(Locale.ENGLISH);
 
     @Override
-    /** Returns -1, 0, 1. Note that unlike double, NaN == NaN. Like Java double, NaN > INF. */
+    /**
+     * Compares two Rational numbers following java.lang.Double.compareTo semantics: -INF < negative
+     * finite < -0 < +0 < positive finite < +INF < NaN
+     *
+     * <p>Note that: 1. -0 is strictly less than +0 (returns -1). 2. NaN is equal to NaN (returns
+     * 0). 3. NaN is strictly greater than +INF (returns 1).
+     */
     public int compareTo(Rational other) {
         if (this == other) return 0;
 
-        boolean thisNonFinite = this.denominator.signum() == 0;
-        boolean otherNonFinite = other.denominator.signum() == 0;
+        int c1 = category(this);
+        int c2 = category(other);
 
-        if (thisNonFinite || otherNonFinite) {
-            if (thisNonFinite && otherNonFinite) {
-                // Both non-finite: order as -INF (0) < +INF (1) < NaN (2)
-                int r1 = this.numerator.signum() < 0 ? 0 : (this.numerator.signum() > 0 ? 1 : 2);
-                int r2 = other.numerator.signum() < 0 ? 0 : (other.numerator.signum() > 0 ? 1 : 2);
-                return Integer.compare(r1, r2);
-            }
-            // -INF < finite < +INF < NaN
-            if (thisNonFinite) {
-                // -INF (-1) < finite < +INF (1) < NaN (0)
-                return this.numerator.signum() < 0 ? -1 : 1;
-            } else {
-                // -INF (-1) < finite < +INF (1), finite < NaN (0)
-                return other.numerator.signum() < 0 ? 1 : -1;
-            }
+        if (c1 != c2) {
+            return Integer.compare(c1, c2);
         }
 
-        // Both are finite: fast primitive sign check + cross-multiplication
-        return numerator
+        // Categories 0 (-INF), 2 (-0), 3 (+0), 5 (+INF), and 6 (NaN) have unique canonical
+        // representations.
+        // If c1 == c2 for these categories, the two values are identical.
+        if (c1 != 1 && c1 != 4) {
+            return 0;
+        }
+
+        // Both numbers are finite non-zero with positive denominators (c1 == 1: negative, c1 == 4:
+        // positive).
+        return this.numerator
                 .multiply(other.denominator)
-                .compareTo(other.numerator.multiply(denominator));
+                .compareTo(other.numerator.multiply(this.denominator));
+    }
+
+    private static int category(Rational r) {
+        if (r.denominator.signum() == 0) {
+            int s = r.numerator.signum();
+            return s < 0 ? 0 : s > 0 ? 5 : 6; // -INF (0), +INF (5), NaN (6)
+        }
+        if (r.numerator.signum() == 0) {
+            return r.denominator.signum() < 0 ? 2 : 3; // -0 (2), +0 (3)
+        }
+        return r.numerator.signum() < 0 ? 1 : 4; // negative finite (1), positive finite (4)
     }
 
     @Override
     /** Regular equality, but note that unlike double, NaN == NaN */
     public boolean equals(Object obj) {
-        if (this == obj) return true;
         if (!(obj instanceof Rational)) return false;
-        Rational that = (Rational) obj;
-        return numerator.equals(that.numerator) && denominator.equals(that.denominator);
+        Rational other = (Rational) obj;
+        return this.numerator.equals(other.numerator) && this.denominator.equals(other.denominator);
     }
 
     /** Regular equality, but note that unlike double, NaN == NaN */
@@ -592,7 +670,7 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     public Rational abs() {
-        return numerator.signum() >= 0 ? this : this.negate();
+        return (numerator.signum() < 0 || denominator.signum() < 0) ? this.negate() : this;
     }
 
     /**
@@ -636,7 +714,8 @@ public final class Rational extends Number implements Comparable<Rational> {
         public ContinuedFraction(Rational source) {
             List<BigInteger> _sequence = new ArrayList<>();
             while (true) {
-                BigInteger floor = source.floor();
+                Rational floorRat = source.floor();
+                BigInteger floor = floorRat.numerator;
                 if (floor.signum() < 0) {
                     floor = floor.subtract(BigInteger.ONE);
                 }
@@ -708,9 +787,9 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     /** Standard math floor(), largest integer less than or equal to this */
-    public BigInteger floor() {
+    public Rational floor() {
         if (!isFinite()) {
-            throw new ArithmeticException("Infinite value or NaN");
+            return this;
         }
         BigInteger[] divRem = numerator.divideAndRemainder(denominator);
         BigInteger quotient = divRem[0];
@@ -718,13 +797,13 @@ public final class Rational extends Number implements Comparable<Rational> {
 
         // If remainder != 0 && negative, round down
         if (remainder.signum() != 0 && numerator.signum() < 0) {
-            return quotient.subtract(BigInteger.ONE);
+            quotient = quotient.subtract(BigInteger.ONE);
         }
-        return quotient;
+        return Rational.of(quotient, BigInteger.ONE);
     }
 
     /** Standard math ceil(), smallest integer greater than or equal to this */
-    public BigInteger ceil() {
+    public Rational ceil() {
         if (!isFinite()) {
             throw new ArithmeticException("Infinite value or NaN");
         }
@@ -734,16 +813,23 @@ public final class Rational extends Number implements Comparable<Rational> {
 
         // If remainder != 0 && positive round up
         if (remainder.signum() != 0 && numerator.signum() > 0) {
-            return quotient.add(BigInteger.ONE);
+            quotient = quotient.add(BigInteger.ONE);
         }
-        return quotient;
+        return Rational.of(quotient, BigInteger.ONE);
     }
 
     /** If NaN (0/0) returns Integer.MAX_VALUE, otherwise returns regular signum (-1, 0, 1). */
     public int signum() {
         int nSig = numerator.signum();
-        if (nSig == 0 && denominator.signum() == 0) {
-            return Integer.MAX_VALUE;
+        if (nSig == 0) {
+            switch (denominator.signum()) {
+                case -1:
+                    return -1;
+                case 1:
+                    return 1;
+                case 0:
+                    return Integer.MAX_VALUE;
+            }
         }
         return nSig;
     }
@@ -851,7 +937,16 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     public boolean isInteger() {
-        return denominator.equals(BigInteger.ONE);
+        return denominator.abs().equals(BigInteger.ONE);
+    }
+
+    public boolean isNaN() {
+        return numerator.signum() == 0 && denominator.signum() == 0;
+    }
+
+    /** Numbers that need special handling in certain circumstances: -∞, -0, 0, ∞, NaN */
+    public boolean isSpecial() {
+        return numerator.signum() == 0 || denominator.signum() == 0;
     }
 
     /**
@@ -967,7 +1062,7 @@ public final class Rational extends Number implements Comparable<Rational> {
      * <li>Else if !isFinite(), return Integer.MIN_VALUE
      */
     public int orderOfMagnitude() {
-        if (this.equals(Rational.ZERO)) {
+        if (this.equals(Rational.ZERO) || this.equals(Rational.NEGATIVE_ZERO)) {
             return 0;
         } else if (!isFinite()) {
             return numerator.signum() > 0 ? Integer.MAX_VALUE : Integer.MIN_VALUE;
@@ -998,5 +1093,10 @@ public final class Rational extends Number implements Comparable<Rational> {
         n = n.abs();
         int exponent = BigIntegerMath.log10(n, RoundingMode.FLOOR);
         return BigInteger.TEN.pow(exponent).equals(n);
+    }
+
+    /** matches zero or minus zero */
+    public boolean hasZeroValue() {
+        return numerator.signum() == 0 && denominator.signum() != 0;
     }
 }

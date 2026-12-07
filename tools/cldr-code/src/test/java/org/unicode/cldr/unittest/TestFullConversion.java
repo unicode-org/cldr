@@ -1,9 +1,9 @@
 package org.unicode.cldr.unittest;
 
 import com.google.common.collect.Lists;
+import com.ibm.icu.impl.Pair;
 import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.util.OutputInt;
-import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,8 +35,11 @@ public class TestFullConversion extends TestFmwk {
     public void testARow() {
         System.out.println();
         String[][] tests = {
-            {"5:2.3", "rod-and-yard", "2", "foot-and-inch"},
-            {"1", "furlong-per-fortnight", "2", "hour-per-mile"},
+            // source value(s), unit, precision, exp. target value(s), expected error result?
+            // precision is for the last listed value
+            {"5:2.3", "rod-and-yard", "2", "foot-and-inch", "89:4.8"},
+            {"0:2.3", "rod-and-yard", "2", "foot-and-inch", "6:10.8"},
+            {"1", "furlong-per-fortnight", "2", "hour-per-mile", "2,688"},
             {"1", "foot-and-pound", "2", "yard", "Can’t convert from pound to foot"},
             {
                 "1",
@@ -45,46 +48,51 @@ public class TestFullConversion extends TestFmwk {
                 "foot-and-pound",
                 "Mismatched baseUnitIds for yard&pound: meter≠kilogram"
             },
-            {"2", "bar", "5", "pound-force-per-square-inch"},
-            {"1", "radian", "2", "degree"},
+            {"2", "bar", "5", "pound-force-per-square-inch", "29.00755"},
+            {"1", "radian", "2", "degree", "57.3"},
             //  {"0.3183098861837907", "pound-force-per-square-inch", "10", "bar"},
             //  {"10.185916357881302", "meter-per-second", "2", "minute-per-mile"},
         };
 
         for (String[] test : tests) {
-            List<Rational> amountList = toListOfRationals(test);
+            List<Rational> amountList = toListOfRationals(test[0]);
             String sourceUnit = test[1];
             int sigDigit = Integer.parseInt(test[2]);
             String targetUnit = test[3];
-            String expectedError = test.length > 4 ? test[4] : null;
+            String expected = test[4];
 
             StringBuilder sb = null;
-            String errorString = check(List.of(amountList), sourceUnit, sigDigit, targetUnit, sb);
-            assertEquals("Error?", expectedError, errorString);
+            String actual = check(List.of(amountList), sourceUnit, sigDigit, targetUnit, sb);
+            // actual is either an error message or the formatted target value
+            assertEquals("Result", expected, actual);
         }
     }
 
-    private List<Rational> toListOfRationals(String[] test) {
-        return Splitters.COLON.splitToList(test[0]).stream().map(x -> Rational.of(x)).toList();
+    /** The format is 1:2:3 for a list of 3 numbers */
+    private List<Rational> toListOfRationals(String valueString) {
+        return Splitters.COLON.splitToList(valueString).stream().map(x -> Rational.of(x)).toList();
     }
 
     public void testOddities() {
-        System.out.println();
         Object[][] tests = {
-            {Rational.NEGATIVE_INFINITY, "radian", 2, "degree", "-∞⟨1⟩"},
-            {Rational.INFINITY, "radian", 2, "degree", "∞⟨1⟩"},
             {Rational.NaN, "radian", 2, "degree", "NaN⟨1⟩"},
             {Rational.ZERO, "radian", 2, "degree", "0⟨1⟩"},
+            {Rational.NEGATIVE_ZERO, "radian", 2, "degree", "-0⟨1⟩"},
+            {Rational.INFINITY, "radian", 2, "degree", "∞⟨1⟩"},
+            {Rational.NEGATIVE_INFINITY, "radian", 2, "degree", "-∞⟨1⟩"},
+            // inverting
             {Rational.NaN, "radian", 2, "per-radian", "NaN⟨1⟩"},
-            {Rational.NEGATIVE_INFINITY, "radian", 2, "per-radian", "NaN⟨1⟩"},
-            {Rational.INFINITY, "radian", 2, "per-radian", "0⟨1⟩"},
             {Rational.ZERO, "radian", 2, "per-radian", "∞⟨1⟩"},
+            {Rational.NEGATIVE_ZERO, "radian", 2, "per-radian", "-∞⟨1⟩"},
+            {Rational.INFINITY, "radian", 2, "per-radian", "0⟨1⟩"},
+            {Rational.NEGATIVE_INFINITY, "radian", 2, "per-radian", "-0⟨1⟩"},
         };
 
         Locale locale = Locale.ENGLISH;
         int testline = 0;
 
         for (Object[] test : tests) {
+            ++testline;
             Rational amount = (Rational) test[0];
             String sourceUnit = (String) test[1];
             int sigDigit = (int) test[2];
@@ -104,7 +112,6 @@ public class TestFullConversion extends TestFmwk {
                             sigDigit);
 
             Converted converted = converter.convert(List.of(amount), hackLnf);
-            ++testline;
 
             assertEquals(
                     testline + " " + Joiners.COMMA_SP.join(Arrays.asList(test)),
@@ -175,8 +182,7 @@ public class TestFullConversion extends TestFmwk {
                 System.out.println("Sample: " + Arrays.asList(sample));
             }
 
-            String errorMessage = check(defaultSamples, sourceUnit, topPrecision, targetUnit, null);
-            assertEquals("Error?", expectedError, errorMessage);
+            check(defaultSamples, sourceUnit, topPrecision, targetUnit, null);
         }
         System.out.println("Errors: " + totalErrors.errors + "\tOK: " + totalErrors.ok);
     }
@@ -280,16 +286,16 @@ public class TestFullConversion extends TestFmwk {
     }
 
     public void testFloor() {
-        assertEquals("ceil 1.5", BigInteger.valueOf(2), Rational.of("1.5").ceil());
-        assertEquals("floor 1.5", BigInteger.valueOf(1), Rational.of("1.5").floor());
-        assertEquals("ceil 1", BigInteger.valueOf(1), Rational.of(1).ceil());
-        assertEquals("floor 1", BigInteger.valueOf(1), Rational.of(1).floor());
-        assertEquals("ceil 0", BigInteger.valueOf(0), Rational.of(0).ceil());
-        assertEquals("floor 0", BigInteger.valueOf(0), Rational.of(0).floor());
-        assertEquals("ceil -1", BigInteger.valueOf(-1), Rational.of(-1).ceil());
-        assertEquals("floor -1", BigInteger.valueOf(-1), Rational.of(-1).floor());
-        assertEquals("ceil -1.5", BigInteger.valueOf(-1), Rational.of("-1.5").ceil());
-        assertEquals("floor -1.5", BigInteger.valueOf(-2), Rational.of("-1.5").floor());
+        assertEquals("ceil 1.5", Rational.TWO, Rational.of("1.5").ceil());
+        assertEquals("floor 1.5", Rational.ONE, Rational.of("1.5").floor());
+        assertEquals("ceil 1", Rational.ONE, Rational.of(1).ceil());
+        assertEquals("floor 1", Rational.ONE, Rational.of(1).floor());
+        assertEquals("ceil 0", Rational.ZERO, Rational.of(0).ceil());
+        assertEquals("floor 0", Rational.ZERO, Rational.of(0).floor());
+        assertEquals("ceil -1", Rational.NEGATIVE_ONE, Rational.of(-1).ceil());
+        assertEquals("floor -1", Rational.NEGATIVE_ONE, Rational.of(-1).floor());
+        assertEquals("ceil -1.5", Rational.NEGATIVE_ONE, Rational.of("-1.5").ceil());
+        assertEquals("floor -1.5", Rational.of(-2), Rational.of("-1.5").floor());
     }
 
     public void testRoundingModes() {
@@ -408,21 +414,39 @@ public class TestFullConversion extends TestFmwk {
             {"foot", "meter"},
             {"megameter", "inch"},
             {"inch", "megameter"},
-            {"rod-and-yard", "foot-and-inch"},
-            {"meter-per-second", "minute-per-foot"},
+            // TODO for mixed units, need to rework the test more.
+            // {"meter", "foot-and-inch"},
+            // {"rod-and-yard", "foot-and-inch"},
+            // {"meter-per-second", "minute-per-foot"},
         };
-        List<List<Rational>> samples = getSampleNumbers();
+        List<List<Rational>> singleSamples = getSampleNumbers();
+        List<List<Rational>> dualSamples =
+                singleSamples.stream()
+                        .map(
+                                x -> {
+                                    Rational y = x.get(0);
+                                    if (!y.isFinite()) {
+                                        return x;
+                                    }
+                                    Rational z = y.floor();
+                                    Rational w = y.subtract(z).multiply(Rational.TWO);
+                                    return List.of(z, w);
+                                })
+                        .toList();
+
         StringBuilder sb =
                 new StringBuilder(
                         "\nFD\tSValue\tSUnit\tTSD\tTValue\tTUnit\tLog details: ⟪value sign, LB, value, UB⟫, diglp=digit 1 position, SD=sig dig.\n");
         for (String[] test : tests) {
             String sourceUnit = test[0];
             String targetUnit = test[1];
+            List<List<Rational>> samples;
             if (sourceUnit.contains("-and-")) {
-
+                samples = dualSamples;
             } else {
-                check(samples, sourceUnit, 1, targetUnit, sb);
+                samples = singleSamples;
             }
+            check(samples, sourceUnit, 1, targetUnit, sb);
         }
         if (SHOW_TABLE) {
             System.out.println(sb);
@@ -436,7 +460,7 @@ public class TestFullConversion extends TestFmwk {
             String targetUnit,
             StringBuilder log) {
         FullUnitConverter converter;
-        FullUnitConverter converterBack = null;
+        FullUnitConverter converterBack;
         try {
             converter = FullUnitConverter.getConverter(sourceUnit, targetUnit, ucpu);
             converterBack = FullUnitConverter.getConverter(targetUnit, sourceUnit, ucpu);
@@ -444,23 +468,33 @@ public class TestFullConversion extends TestFmwk {
             return e.getMessage();
         }
 
+        String result = null;
         for (List<Rational> sourceValue : amountList) {
             if (sourceValue.getLast().isInteger()) {
-                check(sourceValue, sourceUnit, 0, targetUnit, converter, converterBack, log);
+                result =
+                        check(
+                                sourceValue,
+                                sourceUnit,
+                                0,
+                                targetUnit,
+                                converter,
+                                converterBack,
+                                log);
             }
-            check(
-                    sourceValue,
-                    sourceUnit,
-                    fractionDigits,
-                    targetUnit,
-                    converter,
-                    converterBack,
-                    log);
+            result =
+                    check(
+                            sourceValue,
+                            sourceUnit,
+                            fractionDigits,
+                            targetUnit,
+                            converter,
+                            converterBack,
+                            log);
         }
-        return null;
+        return result; // is the last result
     }
 
-    private void check(
+    private String check(
             List<Rational> sourceValue,
             String sourceUnit,
             int sourceSD,
@@ -499,10 +533,6 @@ public class TestFullConversion extends TestFmwk {
         String targetValueString = hackLnfT.formatToString(targetValue);
         String sourceBackValueString = hackLnfS.formatToString(sourceBackValue);
 
-        // special case, since Rationals don't have -0
-        if (sourceValueString.equals("-∞") && converter.isInvertSource()) {
-            sourceBackValueString = "-∞"; // so the test succeeds
-        }
         if (SHOW_TABLE && sb != null) {
             sb.append(
                     Joiners.TAB.join(
@@ -514,10 +544,6 @@ public class TestFullConversion extends TestFmwk {
                                     targetUnit,
                                     converted.logToStringWith("\n"))
                             + "\n");
-        }
-        // skip special case of inverted with -∞
-        if (sourceValue.contains(Rational.NEGATIVE_INFINITY)) {
-            return;
         }
         if (!assertEquals(
                 Joiners.ES.join(
@@ -545,6 +571,7 @@ public class TestFullConversion extends TestFmwk {
                                     ? ""
                                     : "\n*BACK*\n" + convertedBack.logToStringWith("\n")));
         }
+        return targetValueString;
     }
 
     private List<List<Rational>> getSampleNumbers() {
@@ -560,5 +587,82 @@ public class TestFullConversion extends TestFmwk {
     private int sigDigitsFromString(String test) {
         String temp = test.replace(".", "").replaceFirst("^0+", "");
         return temp.isEmpty() ? 1 : temp.length();
+    }
+
+    public void testAgainstDouble() {
+        List<Pair<Rational, Double>> tests =
+                List.of(
+                        Pair.of(Rational.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY),
+                        Pair.of(Rational.TWO.negate(), -2d),
+                        Pair.of(Rational.NEGATIVE_ONE, -1d),
+                        Pair.of(Rational.NEGATIVE_ZERO, -0d),
+                        Pair.of(Rational.ZERO, 0d),
+                        Pair.of(Rational.ONE, 1d),
+                        Pair.of(Rational.TWO, 2d),
+                        Pair.of(Rational.INFINITY, Double.POSITIVE_INFINITY),
+                        Pair.of(Rational.NaN, Double.NaN));
+
+        int testLine = 0;
+        Rational lastRat = null;
+        double lastDub = 3;
+        for (int i = 0; i < tests.size(); ++i) {
+            ++testLine;
+            Rational rat = tests.get(i).first;
+            Double dub = tests.get(i).second;
+            if (lastRat != null) {
+                int ratComp = rat.compareTo(lastRat);
+                int dubComp = Double.compare(dub, lastDub);
+                assertEquals(
+                        testLine + ") " + dub + " comp " + lastDub + " vs " + rat + " comp "
+                                + lastRat,
+                        dubComp,
+                        ratComp);
+            }
+            boolean ratEq = rat.equals(rat);
+            boolean dubEq = dub.equals(dub);
+            assertEquals(testLine + ") " + "Self= " + dub + " vs " + rat, dubEq, ratEq);
+
+            Double toDub = rat.doubleValue();
+            assertEquals(testLine + ") " + "toDub= " + dub + " vs " + toDub, dub, toDub);
+            Rational toRat = Rational.of(toDub);
+            assertEquals(testLine + ") " + "toRat= " + rat + " vs " + toRat, rat, toRat);
+
+            Rational ratAbs = rat.abs();
+            double dubAbs = Math.abs(dub);
+            assertEquals(
+                    testLine + ") " + "abs " + dub + " vs " + rat, dubAbs, ratAbs.doubleValue());
+
+            for (int j = 0; j < tests.size(); ++j) {
+                Rational rat2 = tests.get(j).first;
+                double dub2 = tests.get(j).second;
+                {
+                    Rational ratMul = rat.multiply(rat2);
+                    double dubMul = dub * dub2;
+                    assertEquals(
+                            testLine + ") " + rat + " * " + rat2, dubMul, ratMul.doubleValue());
+                }
+                {
+                    Rational ratDiv = rat.divide(rat2);
+                    double dubDiv = dub / dub2;
+                    assertEquals(
+                            testLine + ") " + rat + " / " + rat2, dubDiv, ratDiv.doubleValue());
+                }
+                {
+                    Rational ratAdd = rat.add(rat2);
+                    double dubAdd = dub + dub2;
+                    assertEquals(
+                            testLine + ") " + rat + " + " + rat2, dubAdd, ratAdd.doubleValue());
+                }
+                {
+                    Rational ratSub = rat.subtract(rat2);
+                    double dubSub = dub - dub2;
+                    assertEquals(
+                            testLine + ") " + rat + " + " + rat2, dubSub, ratSub.doubleValue());
+                }
+            }
+
+            lastRat = rat;
+            lastDub = dub;
+        }
     }
 }

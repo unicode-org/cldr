@@ -274,6 +274,11 @@ public class FullUnitConverter {
     /**
      * Convert a rational source, using the source precision information. This converts the input
      * into a BoundRational, and processes from there.
+     *
+     * @param sourceAmounts When the source unit is unmixed, this will have exactly 1 value. When it
+     *     is mixed (such as foot-and-inch), then it will have 1 or more values. Trailing 0 values
+     *     may be omitted, so for 1 feet 0 inches either (1, 0) or (1) works. However leading zeros
+     *     are <b>not</b> omitted, so for 0 feet 1 inch, the values (0, 1) must be present.
      */
     public Converted convert(
             List<Rational> sourceAmounts,
@@ -302,7 +307,10 @@ public class FullUnitConverter {
 
         // 2. Fold higher source subunits into boundedRational (from right to left)
         for (int i = lastIdx - 1; i >= 0; --i) {
-            Rational sourceConvFactor = fromSourceFactors.get(lastIdx - 1 - i);
+            // Index factor based on absolute position in sourceUnitIds (sourceUnitIds.size() - 2 -
+            // i)
+            // This is because the number of supplied values may be fewer than the factors.
+            Rational sourceConvFactor = fromSourceFactors.get(sourceUnitIds.size() - 2 - i);
             boundedRational.multiply(sourceConvFactor);
             result.log("×", sourceConvFactor);
             result.log("BN", boundedRational);
@@ -321,19 +329,17 @@ public class FullUnitConverter {
     private Converted convert(BoundedNumber boundedRational, int deltaMaxToMin, Converted result) {
         //        Rational originalLowerBound = boundedRational.getLowerBound();
         //        Rational originalUpperBound = boundedRational.getUpperBound();
-
-        if (!boundedRational.getValue().isFinite() && !invertSource) {
-            result.setFinal(boundedRational.getValue(), 1, 1, boundedRational);
-            return result;
-        }
+        BoundedNumber original = boundedRational.clone();
         if (invertSource) {
-            if (boundedRational.getValue().equals(Rational.NEGATIVE_INFINITY)) {
-                result.log("1/-∞", boundedRational);
-                result.setFinal(Rational.NaN, 1, 1, boundedRational);
-                return result;
-            }
             boundedRational.invert();
             result.log("1/x", boundedRational);
+        }
+        if (!boundedRational.getValue().isFinite() || boundedRational.getValue().hasZeroValue()) {
+            result.setFinal(boundedRational.getValue(), 1, 1, boundedRational);
+            if (boundedRational.getNegative() == Sign.negative) {
+                result.negate();
+            }
+            return result;
         }
 
         int last = toTargetFactors.size() - 1;
@@ -754,16 +760,12 @@ public class FullUnitConverter {
          */
         public static BoundedNumber from(
                 Rational source, PrecisionType type, int maxDigits, Log log) {
-            if (!source.isFinite()) {
-                return from(Sign.from(source.signum()), source, source, source);
+            Sign sign = Sign.from(source.signum());
+            if (sign == Sign.negative) {
+                source = source.negate();
             }
-
-            Sign negative;
-            if (source.signum() < 0) {
-                negative = Sign.negative;
-                source = source.abs();
-            } else {
-                negative = Sign.positive;
+            if (!source.isFinite()) {
+                return from(sign, source, source, source);
             }
 
             // So for 1234, with 2 sig digits, the value is 10;
@@ -781,7 +783,7 @@ public class FullUnitConverter {
             Rational lowerBound = source.absIsPowerOfTen() ? source : source.subtract(delta);
             Rational upperBound = source.add(delta);
 
-            return from(negative, lowerBound, source, upperBound);
+            return from(sign, lowerBound, source, upperBound);
         }
 
         /**
@@ -789,11 +791,19 @@ public class FullUnitConverter {
          * exchanged before inverting.
          */
         public BoundedNumber invert() {
-            if (value.signum() == 0) {
-                this.lowerBound = Rational.INFINITY;
-                this.value = Rational.INFINITY;
-                this.upperBound = Rational.INFINITY;
-                return this;
+            if (value.hasZeroValue()) {
+                if (value.equals(Rational.ZERO)) {
+                    this.lowerBound = Rational.INFINITY;
+                    this.value = Rational.INFINITY;
+                    this.upperBound = Rational.INFINITY;
+                    return this;
+                }
+                if (value.equals(Rational.NEGATIVE_ZERO)) {
+                    this.lowerBound = Rational.NEGATIVE_INFINITY;
+                    this.value = Rational.NEGATIVE_INFINITY;
+                    this.upperBound = Rational.NEGATIVE_INFINITY;
+                    return this;
+                }
             }
             Rational temp = lowerBound;
             this.lowerBound = upperBound.reciprocal();
@@ -828,7 +838,7 @@ public class FullUnitConverter {
 
         /** Do the bounds contain an integer? */
         public boolean boundsContainInteger() {
-            BigInteger lowerBoundCeiling = lowerBound.ceil();
+            Rational lowerBoundCeiling = lowerBound.ceil();
             return lowerBoundCeiling.compareTo(upperBound.floor()) <= 0;
         }
 
@@ -878,8 +888,7 @@ public class FullUnitConverter {
          * lower/value/upper values.
          */
         public Rational getFloorAndSubtract() {
-            BigInteger floor = value.floor();
-            Rational floorRat = Rational.of(floor);
+            Rational floorRat = value.floor();
             this.value = value.subtract(floorRat);
             this.lowerBound = lowerBound.subtract(floorRat);
             this.upperBound = upperBound.subtract(floorRat);
@@ -1126,10 +1135,13 @@ public class FullUnitConverter {
 
         /** Locale-sensitive formatting */
         public String formatToString(Rational finalValue) {
-            if (finalValue.denominator == BigInteger.ZERO) {
+            if (finalValue.denominator.signum() == 0) {
                 return finalValue == Rational.INFINITY
                         ? "∞"
                         : finalValue == Rational.NEGATIVE_INFINITY ? "-∞" : "NaN";
+            }
+            if (finalValue.equals(Rational.NEGATIVE_ZERO)) {
+                return "-0";
             }
             return lnf.format(finalValue.toBigDecimal(MathContext.DECIMAL32)).toString();
         }
@@ -1137,11 +1149,15 @@ public class FullUnitConverter {
         /** format all but the final value without precision, and the final with precision */
         public String formatToString(List<Rational> values) {
             Rational finalValue = values.get(values.size() - 1);
-            if (finalValue.denominator == BigInteger.ZERO) {
-                return finalValue == Rational.INFINITY
+            if (finalValue.denominator.signum() == 0) {
+                return finalValue.equals(Rational.INFINITY)
                         ? "∞"
-                        : finalValue == Rational.NEGATIVE_INFINITY ? "-∞" : "NaN";
+                        : finalValue.equals(Rational.NEGATIVE_INFINITY) ? "-∞" : "NaN";
             }
+            if (finalValue.equals(Rational.NEGATIVE_ZERO)) {
+                return "-0";
+            }
+
             String finalFormatted =
                     lnf.format(finalValue.toBigDecimal(MathContext.DECIMAL32)).toString();
             if (values.size() == 1) {

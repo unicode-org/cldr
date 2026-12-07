@@ -1,4 +1,4 @@
-package org.unicode.cldr.unittest;
+package org.unicode.cldr.tool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -10,7 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
-import org.unicode.cldr.tool.GenerateDecimalFormatTestData;
 import org.unicode.cldr.tool.GenerateDecimalFormatTestData.Dimensions;
 import org.unicode.cldr.util.CLDRPaths;
 

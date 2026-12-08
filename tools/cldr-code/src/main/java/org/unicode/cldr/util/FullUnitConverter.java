@@ -300,10 +300,10 @@ public class FullUnitConverter {
         // 1. Create BoundedNumber from the smallest (last) source subunit value with precision
         int lastIdx = sourceAmounts.size() - 1;
         Rational smallestSource = sourceAmounts.get(lastIdx);
-        result.log("×", smallestSource);
+        result.log("SRC", smallestSource);
         BoundedNumber boundedRational =
                 BoundedNumber.from(smallestSource, precisionType, maximumSFDigits, result.getLog());
-        result.log("BN", boundedRational);
+        result.log("BN", boundedRational.clone());
 
         // 2. Fold higher source subunits into boundedRational (from right to left)
         for (int i = lastIdx - 1; i >= 0; --i) {
@@ -313,73 +313,67 @@ public class FullUnitConverter {
             Rational sourceConvFactor = fromSourceFactors.get(sourceUnitIds.size() - 2 - i);
             boundedRational.multiply(sourceConvFactor);
             result.log("×", sourceConvFactor);
-            result.log("BN", boundedRational);
+            result.log("BN", boundedRational.clone());
             result.log("+", sourceAmounts.get(i));
             boundedRational.add(sourceAmounts.get(i));
-            result.log("BN", boundedRational);
+            result.log("BN", boundedRational.clone());
         }
         // We now have a clean BoundedNumber for the highest source unit
-        return convert(boundedRational, maximumSFDigits - minimumSFDigits, result);
-    }
+        // Convert a BoundRational source and the converter's source unit to the target value
+        // (in the target unit), modifying the input 'Converted' to contain the result.
 
-    /**
-     * Convert a BoundRational source and the converter's source unit to the target value (in the
-     * target unit), modifying the input 'Converted' to contain the result.
-     */
-    private Converted convert(BoundedNumber boundedRational, int deltaMaxToMin, Converted result) {
-        //        Rational originalLowerBound = boundedRational.getLowerBound();
-        //        Rational originalUpperBound = boundedRational.getUpperBound();
-        BoundedNumber original = boundedRational.clone();
-        if (invertSource) {
-            boundedRational.invert();
-            result.log("1/x", boundedRational);
-        }
-        if (!boundedRational.getValue().isFinite() || boundedRational.getValue().hasZeroValue()) {
-            result.setFinal(boundedRational.getValue(), 1, 1, boundedRational);
-            if (boundedRational.getNegative() == Sign.negative) {
-                result.negate();
-            }
-            return result;
-        }
-
-        int last = toTargetFactors.size() - 1;
-        for (int i = 0; i <= last; ++i) {
-            Rational conversionFactor = toTargetFactors.get(i);
-            result.log("×", conversionFactor);
-            boundedRational.multiply(conversionFactor);
-            result.log("BN", boundedRational);
-
-            if (i == last
-                    || boundedRational.getValue().compareTo(MAX_LONG_FROM_RATIONAL) > 0
-                    || boundedRational.boundsContainInteger()) {
-                BoundedNumber old = boundedRational.clone(); // just for debugging
-                boundedRational.adjustBounds();
-                if (!old.equals(boundedRational)) {
-                    result.log("adjBN", boundedRational);
-                }
-                int sigDigits = boundedRational.toSignificantDigits(result.getLog());
-                result.log("SD", sigDigits);
-
-                OutputInt sigDigitsOutput = new OutputInt(sigDigits);
-                Rational rounded =
-                        getBestRounded(boundedRational, sigDigitsOutput, result.getLog());
-                result.log("RND", rounded);
-                result.setFinal(
-                        rounded, sigDigits - deltaMaxToMin, sigDigitsOutput.value, boundedRational);
-                result.log("Ex", boundedRational);
-                break;
-            } else {
-                Rational floor = boundedRational.getFloorAndSubtract();
-                result.log("OUT⌊x⌋", floor);
-                result.addToLeading(floor);
-                result.log("rem", boundedRational);
-            }
-        }
-
-        if (boundedRational.getNegative() == Sign.negative) {
-            result.negate();
-        }
-        return result;
+		BoundedNumber original = boundedRational.clone(); // for debugging
+		
+		if (invertSource) {
+		    boundedRational.invert();
+		    result.log("1/x", boundedRational.clone());
+		}
+		if (!boundedRational.getValue().isFinite() || boundedRational.getValue().hasZeroValue()) {
+		    result.setFinal(boundedRational.getValue(), 1, 1, boundedRational);
+		    if (boundedRational.getNegative() == Sign.negative) {
+		        result.negate();
+		    }
+		    return result;
+		}
+		
+		int last = toTargetFactors.size() - 1;
+		for (int i = 0; i <= last; ++i) {
+		    Rational conversionFactor = toTargetFactors.get(i);
+		    result.log("×", conversionFactor);
+		    boundedRational.multiply(conversionFactor);
+		    result.log("BN", boundedRational.clone());
+		
+		    if (i == last
+		            || boundedRational.getValue().compareTo(MAX_LONG_FROM_RATIONAL) > 0
+		            || boundedRational.boundsContainInteger()) {
+		        BoundedNumber old = boundedRational.clone(); // just for debugging
+		        boundedRational.adjustBounds();
+		        if (!old.equals(boundedRational)) {
+		            result.log("adjBN", boundedRational.clone());
+		        }
+		        int sigDigits = boundedRational.toSignificantDigits(result.getLog());
+		        result.log("SD", sigDigits);
+		
+		        result.log("RAW", boundedRational);
+		        OutputInt sigDigitsOutput = new OutputInt(sigDigits);
+		        Rational rounded =
+		                getBestRounded(boundedRational, sigDigitsOutput, result.getLog());
+		        result.setFinal(
+		                rounded, sigDigits - (maximumSFDigits - minimumSFDigits), sigDigitsOutput.value, boundedRational);
+		        result.log("TRG", result);
+		        break;
+		    } else {
+		        Rational floor = boundedRational.getFloorAndSubtract();
+		        result.log("⌊x⌋", floor);
+		        result.addToLeading(floor);
+		        result.log("rem", boundedRational);
+		    }
+		}
+		
+		if (boundedRational.getNegative() == Sign.negative) {
+		    result.negate();
+		}
+		return result;
     }
 
     /**
@@ -439,6 +433,8 @@ public class FullUnitConverter {
             sigDigitsOutput.value = attemptedSignficantDigits;
             if (ONE_SHOT) {
                 break;
+            } else {
+            	int debug = 0;
             }
         }
         if (best == null) {
@@ -595,13 +591,13 @@ public class FullUnitConverter {
             if (sb.length() != 0) {
                 sb.append(" : ");
             }
-            String plainString = finalRoundedValue.toString();
-            sb.append(plainString);
+            //            String plainString = finalRoundedValue.toString();
+            //            sb.append(plainString);
             String decimalString = finalRoundedValue.toString(MathContext.DECIMAL32);
-            if (!plainString.equals(decimalString)) {
-                sb.append("≅");
-                sb.append(decimalString);
-            }
+            //            if (!plainString.equals(decimalString)) {
+            //                sb.append("≅");
+            sb.append(decimalString);
+            //            }
             sb.append(formatPrecision(finalMinSignificant, finalMaxSignificant));
             return sb.toString();
         }

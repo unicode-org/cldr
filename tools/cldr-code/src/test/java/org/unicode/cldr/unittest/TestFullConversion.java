@@ -126,7 +126,7 @@ public class TestFullConversion extends TestFmwk {
     }
 
     public void testSamples() {
-        System.out.println();
+        if (SHOW_TABLE) System.out.println();
 
         String[][] samples = {
             {"Individual test cases"},
@@ -414,10 +414,10 @@ public class TestFullConversion extends TestFmwk {
             {"foot", "meter"},
             {"megameter", "inch"},
             {"inch", "megameter"},
+            {"meter-per-second", "minute-per-foot"},
             // TODO for mixed units, need to rework the test more.
             // {"meter", "foot-and-inch"},
             // {"rod-and-yard", "foot-and-inch"},
-            // {"meter-per-second", "minute-per-foot"},
         };
         List<List<Rational>> singleSamples = getSampleNumbers();
         List<List<Rational>> dualSamples =
@@ -436,7 +436,7 @@ public class TestFullConversion extends TestFmwk {
 
         StringBuilder sb =
                 new StringBuilder(
-                        "\nFD\tSValue\tSUnit\tTSD\tTValue\tTUnit\tLog details: ⟪value sign, LB, value, UB⟫, diglp=digit 1 position, SD=sig dig.\n");
+                        "\nFD\tSValue\tSUnit\tTSD\tTValue\tTUnit\tLog details: SRC=source, FD= frac. dig. SD=sig dig. BN=value with bounds: ⟪value-sign, LB, value, UB⟫, diglp=digit 1 position, BΔ=value-bounds delta, LBΔ=value-LB value, RAW= bounded final value, TRG=target bounded value\n");
         for (String[] test : tests) {
             String sourceUnit = test[0];
             String targetUnit = test[1];
@@ -542,7 +542,7 @@ public class TestFullConversion extends TestFmwk {
                                     targetSD,
                                     targetValueString,
                                     targetUnit,
-                                    converted.logToStringWith("\n"))
+                                    converted.logToStringWith(" "))
                             + "\n");
         }
         if (!assertEquals(

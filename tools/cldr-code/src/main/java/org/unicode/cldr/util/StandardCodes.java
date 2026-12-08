@@ -32,6 +32,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.unicode.cldr.draft.ScriptMetadata;
 import org.unicode.cldr.draft.ScriptMetadata.IdUsage;
 import org.unicode.cldr.util.Iso639Data.Type;
@@ -420,6 +421,27 @@ public class StandardCodes {
     public Level getLocaleCoverageLevel(Organization organization, String desiredLocale) {
         return getLocaleCoverageLevel(
                 organization, desiredLocale, new Output<LocaleCoverageType>());
+    }
+
+    /** return all organizations that have this locale */
+    public Set<Organization> getOrganizationsForLocale(String locale) {
+        final LocalesTxtReader platformLocaleStatus = loadPlatformLocaleStatus();
+        return platformLocaleStatus.platform_locale_level.entrySet().stream()
+                .filter(e -> e.getValue().keySet().contains(locale))
+                .map(e -> e.getKey())
+                .filter(e -> e != Organization.cldr) // non-org
+                .filter(
+                        o -> {
+                            final Output<LocaleCoverageType> t = new Output<>();
+                            final Level l = getLocaleCoverageLevel(o, locale, t);
+                            // exit if level is missing
+                            if (l == null) return false;
+                            // skip catch-alls
+                            if (t.value == LocaleCoverageType.star
+                                    || t.value == LocaleCoverageType.undetermined) return false;
+                            return true;
+                        })
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     public enum LocaleCoverageType {

@@ -985,7 +985,8 @@ In environments where the rendering system and font can't be trusted to handle U
 
 In formatting currencies, the currency number format is used with the appropriate symbol from `<currencies>`, according to the currency code. The `<currencies>` list can contain codes that are no longer in current use, such as PTE. The `choice` attribute has been deprecated.
 
-If a currency has no narrow symbol, the symbol is used. If it has no symbol, the ISO 4217 code is used. When formatting with the ISO 4217 code, the `<currencyFormat>` pattern is used.
+* **Symbol fallback:** If a currency has no narrow symbol, the symbol is used. If it has no symbol, the ISO 4217 code is used.
+* **ISO code formatting:** When formatting with the ISO 4217 code, the `<currencyFormat>` pattern is used.
 
 ### Formatting Currency Display Names (`unitPattern`)
 

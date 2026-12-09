@@ -579,8 +579,6 @@ In addition to a standard currency format, in which negative currency amounts mi
 
 The `alt="alphaNextToNumber"` pattern, if available, should be used instead of the standard pattern when the currency symbol character closest to the numeric value has Unicode General Category L (letter). The `alt="alphaNextToNumber"` pattern is typically provided when the standard currency pattern does not have a space between currency symbol and numeric value; the alphaNextToNumber variant adds a non-breaking space if appropriate for the locale.
 
-> NOTE: When formatting a currency using its ISO 4217 code, both the leading and trailing characters are letters, so the `alt="alphaNextToNumber"` form is used.
-
 ##### The `alt="noCurrency"` Pattern Variant
 
 The `alt="noCurrency"` pattern can be used when a currency-style format is desired but without the currency symbol. This sort of display may be used when formatting a large column of values all in the same currency, for example. For compact currency formats (`<currencyFormatLength type="short">`), the compact decimal format (`<decimalFormatLength type="short">`) should be used if no `alt="noCurrency"` pattern is present (so the `alt="noCurrency"` pattern is typically not needed for compact currency formats).
@@ -986,6 +984,8 @@ In environments where the rendering system and font can't be trusted to handle U
 ```
 
 In formatting currencies, the currency number format is used with the appropriate symbol from `<currencies>`, according to the currency code. The `<currencies>` list can contain codes that are no longer in current use, such as PTE. The `choice` attribute has been deprecated.
+
+If a currency has no narrow symbol, the symbol is used. If it has no symbol, the ISO 4217 code is used. When formatting with the ISO 4217 code, the `<currencyFormat>` pattern is used.
 
 ### Formatting Currency Display Names (`unitPattern`)
 

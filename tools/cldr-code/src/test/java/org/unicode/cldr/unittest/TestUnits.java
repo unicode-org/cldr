@@ -41,7 +41,6 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.math.MathContext;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -1990,12 +1989,10 @@ public class TestUnits extends TestFmwkPlus {
                 formattedUnit.append(TEST_SEP);
             }
             if (remaining != 0) {
-                BigInteger floor = sample.floor();
+                Rational floor = sample.floor();
                 formattedUnit.append(floor + TEST_SEP + unit);
                 // convert back to base unit
-                sampleBaseValue =
-                        converter.convert(
-                                sample.subtract(Rational.of(floor)), unit, baseUnit, false);
+                sampleBaseValue = converter.convert(sample.subtract(floor), unit, baseUnit, false);
             } else {
                 formattedUnit.append(sample + TEST_SEP + sample.doubleValue() + TEST_SEP + unit);
             }
@@ -2041,7 +2038,7 @@ public class TestUnits extends TestFmwkPlus {
             }
             seen.put(data.source + "⟹" + data.target, data);
 
-            if (externalResult.isPowerOfTen()) {
+            if (externalResult.absIsPowerOfTen()) {
                 couldAdd.add(data);
             }
 

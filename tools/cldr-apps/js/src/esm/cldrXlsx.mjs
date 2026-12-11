@@ -24,4 +24,28 @@ function getSurveyUrl(locale, strid, page) {
   return `https://st.unicode.org/cldr-apps/v#/${locale}/${page || ""}/${strid}`;
 }
 
-export { getSurveyUrl, pushComment };
+/**
+ * Given an ArrayOfObjects, try to calculate the headers
+ */
+function autoHeadersFromArray(aoo) {
+  const headerSet = new Set();
+  aoo.forEach((r) =>
+    Object.keys(r).forEach((c) => {
+      if (c) headerSet.add(c);
+    })
+  );
+  let headers = Array.from(headerSet);
+  headers.sort();
+  return headers;
+}
+
+function autoRowsFromArray(headers, aoo, fn) {
+  if (!fn) {
+    // default
+    fn = (v, h, r) => v || "";
+  }
+  const out = aoo.map((r) => headers.map((c) => fn(r[c], c, r)));
+  return out;
+}
+
+export { getSurveyUrl, pushComment, autoHeadersFromArray, autoRowsFromArray };

@@ -29,6 +29,7 @@ import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponses;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.unicode.cldr.tool.CheckLocaleStatus;
 import org.unicode.cldr.util.LocaleNormalizer;
 import org.unicode.cldr.util.LocaleSet;
 import org.unicode.cldr.util.Organization;
@@ -402,5 +403,44 @@ public class LocaleList {
 
     public static class FixInvalidLocalesRequest {
         public Integer count;
+    }
+
+    @Path("/lookup")
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Lookup a list of Locales", description = "Return locale info")
+    @APIResponses(
+            value = {
+                @APIResponse(
+                        responseCode = "200",
+                        description = "Normalized response",
+                        content =
+                                @Content(
+                                        mediaType = "application/json",
+                                        schema =
+                                                @Schema(
+                                                        type = SchemaType.ARRAY,
+                                                        implementation =
+                                                                CheckLocaleStatus.LocaleInfo
+                                                                        .class)))
+            })
+    public Response lookup(
+            @Parameter(
+                            description = "Space-separated list of locales",
+                            required = true,
+                            example = "jgo vec kjj",
+                            schema = @Schema(type = SchemaType.STRING))
+                    @QueryParam("locs")
+                    String locs) {
+
+        Set<String> locList = new TreeSet<>();
+        for (final String s : locs.trim().split("[ \u0009]+")) {
+            if (!s.isBlank()) {
+                locList.add(s);
+            }
+        }
+        if (locList.isEmpty()) return Response.noContent().build();
+
+        return Response.ok().entity(new CheckLocaleStatus().analyze(locList).values()).build();
     }
 }

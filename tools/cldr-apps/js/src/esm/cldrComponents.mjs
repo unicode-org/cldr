@@ -49,6 +49,15 @@ import {
   UploadDragger,
 } from "ant-design-vue";
 
+import {
+  CheckCircleOutlined,
+  SyncOutlined,
+  CloseCircleOutlined,
+  ExclamationCircleOutlined,
+  ClockCircleOutlined,
+  MinusCircleOutlined,
+} from "@ant-design/icons-vue";
+
 import VueVirtualScroller from "vue-virtual-scroller";
 // Note: 'notification' is a function and is imported as a function in cldrVue.mjs,
 // or within a specific app.
@@ -100,6 +109,12 @@ function setup(app) {
   app.component("a-timeline", Timeline);
   app.component("a-tooltip", Tooltip);
   app.component("a-upload-dragger", UploadDragger);
+  app.component("icon-check-circle-outlined", CheckCircleOutlined);
+  app.component("icon-sync-outlined", SyncOutlined);
+  app.component("icon-close-circle-outlined", CloseCircleOutlined);
+  app.component("icon-exclamation-circle-outlined", ExclamationCircleOutlined);
+  app.component("icon-clock-circle-outlined", ClockCircleOutlined);
+  app.component("icon-minus-circle-outlined", MinusCircleOutlined);
   app.component("cldr-error", CldrError);
   app.component("cldr-loginbutton", LoginButton);
   app.component("cldr-overall-errors", OverallErrors);

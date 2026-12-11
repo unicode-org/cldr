@@ -48,6 +48,7 @@ Special thanks to the following people for their continuing overall contribution
 * Rich Gillam for work on Person Names.
 * Alex Kolisnychenko for work on Person Names.
 * Mike McKenna for work on Person Names.
+* Younies Mahmoud for work on currency formatting.
 
 * * *
 

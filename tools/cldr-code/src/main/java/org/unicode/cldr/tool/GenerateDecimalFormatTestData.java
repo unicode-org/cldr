@@ -220,6 +220,30 @@ public class GenerateDecimalFormatTestData {
             return results;
         }
 
+        /**
+         * Returns the test numbers for the compact formats: one number for each power of 10 that
+         * has a compact pattern, one number above the largest pattern, and numbers that select the
+         * plural forms of the patterns.
+         *
+         * @return a sorted set of test numbers for the compact formats
+         */
+        public static Set<Double> getCompactNumbers() {
+            Set<Double> results = new TreeSet<>();
+            // CLDR has a compact pattern for each power of 10 from 10^3 to 10^14.
+            // 10^15 is above the largest pattern.
+            for (int i = 3; i <= 15; i++) {
+                results.add(Math.pow(10, i));
+            }
+            // Together with 1 and 10 above, the counts 2, 3, 6 and 21 select every plural
+            // category that the modern locales have for the whole numbers below 100.
+            for (double unit : new double[] {1e3, 1e6}) {
+                for (int count : new int[] {2, 3, 6, 21}) {
+                    results.add(count * unit);
+                }
+            }
+            return results;
+        }
+
         private Dimensions() {
             // Prevent instantiation
         }
@@ -407,6 +431,27 @@ public class GenerateDecimalFormatTestData {
         List<TestCase> extendedNumbersCases =
                 generateTestCases(coreLocales, allStyles, extendedNumbers, combo -> true);
         writeTsv(extendedNumbersCases, "decimals_extended_numbers.tsv");
+
+        // 4. Core and Extended Modern Locales, Compact Numbers, compact styles
+        // -> decimals_compact_numbers.tsv
+        Set<String> allLocales = new TreeSet<>(coreLocales);
+        allLocales.addAll(extendedModernLocales);
+        Set<NumberFormatWithLength> compactStyles =
+                ImmutableSet.of(
+                        new NumberFormatWithLength(
+                                Dimensions.NumberFormat.DECIMAL, Dimensions.FormatLength.SHORT),
+                        new NumberFormatWithLength(
+                                Dimensions.NumberFormat.DECIMAL, Dimensions.FormatLength.LONG));
+        List<TestCase> compactNumbersCases =
+                generateTestCases(
+                        allLocales,
+                        compactStyles,
+                        Dimensions.getCompactNumbers(),
+                        // decimals_extended_numbers.tsv already has these rows.
+                        combo ->
+                                !(coreLocales.contains(combo.locale)
+                                        && extendedNumbers.contains(combo.number)));
+        writeTsv(compactNumbersCases, "decimals_compact_numbers.tsv");
 
         System.out.println("Decimal format test data generation completed.");
     }

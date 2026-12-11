@@ -1,0 +1,4231 @@
+locale	number_format	format_length	input	expected
+af	decimal	short	1000.0	1 k
+af	decimal	short	2000.0	2 k
+af	decimal	short	3000.0	3 k
+af	decimal	short	6000.0	6 k
+af	decimal	short	10000.0	10 k
+af	decimal	short	21000.0	21 k
+af	decimal	short	100000.0	100 k
+af	decimal	short	1000000.0	1 m.
+af	decimal	short	2000000.0	2 m.
+af	decimal	short	3000000.0	3 m.
+af	decimal	short	6000000.0	6 m.
+af	decimal	short	1.0E7	10 m.
+af	decimal	short	2.1E7	21 m.
+af	decimal	short	1.0E8	100 m.
+af	decimal	short	1.0E9	1 mjd.
+af	decimal	short	1.0E10	10 mjd.
+af	decimal	short	1.0E11	100 mjd.
+af	decimal	short	1.0E12	1 bn.
+af	decimal	short	1.0E13	10 bn.
+af	decimal	short	1.0E14	100 bn.
+af	decimal	short	1.0E15	1000 bn.
+af	decimal	long	1000.0	1 duisend
+af	decimal	long	2000.0	2 duisend
+af	decimal	long	3000.0	3 duisend
+af	decimal	long	6000.0	6 duisend
+af	decimal	long	10000.0	10 duisend
+af	decimal	long	21000.0	21 duisend
+af	decimal	long	100000.0	100 duisend
+af	decimal	long	1000000.0	1 miljoen
+af	decimal	long	2000000.0	2 miljoen
+af	decimal	long	3000000.0	3 miljoen
+af	decimal	long	6000000.0	6 miljoen
+af	decimal	long	1.0E7	10 miljoen
+af	decimal	long	2.1E7	21 miljoen
+af	decimal	long	1.0E8	100 miljoen
+af	decimal	long	1.0E9	1 miljard
+af	decimal	long	1.0E10	10 miljard
+af	decimal	long	1.0E11	100 miljard
+af	decimal	long	1.0E12	1 biljoen
+af	decimal	long	1.0E13	10 biljoen
+af	decimal	long	1.0E14	100 biljoen
+af	decimal	long	1.0E15	1000 biljoen
+am	decimal	short	1000.0	1 ሺ
+am	decimal	short	2000.0	2 ሺ
+am	decimal	short	3000.0	3 ሺ
+am	decimal	short	6000.0	6 ሺ
+am	decimal	short	10000.0	10 ሺ
+am	decimal	short	21000.0	21 ሺ
+am	decimal	short	100000.0	100 ሺ
+am	decimal	short	1000000.0	1 ሚ
+am	decimal	short	2000000.0	2 ሚ
+am	decimal	short	3000000.0	3 ሚ
+am	decimal	short	6000000.0	6 ሚ
+am	decimal	short	1.0E7	10 ሚ
+am	decimal	short	2.1E7	21 ሚ
+am	decimal	short	1.0E8	100 ሚ
+am	decimal	short	1.0E9	1 ቢ
+am	decimal	short	1.0E10	10 ቢ
+am	decimal	short	1.0E11	100 ቢ
+am	decimal	short	1.0E12	1 ት
+am	decimal	short	1.0E13	10 ት
+am	decimal	short	1.0E14	100 ት
+am	decimal	short	1.0E15	1000 ት
+am	decimal	long	1000.0	1 ሺ
+am	decimal	long	2000.0	2 ሺ
+am	decimal	long	3000.0	3 ሺ
+am	decimal	long	6000.0	6 ሺ
+am	decimal	long	10000.0	10 ሺ
+am	decimal	long	21000.0	21 ሺ
+am	decimal	long	100000.0	100 ሺ
+am	decimal	long	1000000.0	1 ሚሊዮን
+am	decimal	long	2000000.0	2 ሚሊዮን
+am	decimal	long	3000000.0	3 ሚሊዮን
+am	decimal	long	6000000.0	6 ሚሊዮን
+am	decimal	long	1.0E7	10 ሚሊዮን
+am	decimal	long	2.1E7	21 ሚሊዮን
+am	decimal	long	1.0E8	100 ሚሊዮን
+am	decimal	long	1.0E9	1 ቢሊዮን
+am	decimal	long	1.0E10	10 ቢሊዮን
+am	decimal	long	1.0E11	100 ቢሊዮን
+am	decimal	long	1.0E12	1 ትሪሊዮን
+am	decimal	long	1.0E13	10 ትሪሊዮን
+am	decimal	long	1.0E14	100 ትሪሊዮን
+am	decimal	long	1.0E15	1000 ትሪሊዮን
+ar	decimal	short	2000.0	2 ألف
+ar	decimal	short	3000.0	3 آلاف
+ar	decimal	short	6000.0	6 آلاف
+ar	decimal	short	21000.0	21 ألف
+ar	decimal	short	2000000.0	2 مليون
+ar	decimal	short	3000000.0	3 مليون
+ar	decimal	short	6000000.0	6 مليون
+ar	decimal	short	2.1E7	21 مليون
+ar	decimal	short	1.0E13	10 ترليون
+ar	decimal	short	1.0E14	100 ترليون
+ar	decimal	short	1.0E15	1000 ترليون
+ar	decimal	long	2000.0	2 ألف
+ar	decimal	long	3000.0	3 آلاف
+ar	decimal	long	6000.0	6 آلاف
+ar	decimal	long	21000.0	21 ألف
+ar	decimal	long	2000000.0	2 مليون
+ar	decimal	long	3000000.0	3 ملايين
+ar	decimal	long	6000000.0	6 ملايين
+ar	decimal	long	2.1E7	21 مليون
+ar	decimal	long	1.0E13	10 ترليون
+ar	decimal	long	1.0E14	100 ترليون
+ar	decimal	long	1.0E15	1000 ترليون
+ar_EG	decimal	short	2000.0	٢ ألف
+ar_EG	decimal	short	3000.0	٣ آلاف
+ar_EG	decimal	short	6000.0	٦ آلاف
+ar_EG	decimal	short	21000.0	٢١ ألف
+ar_EG	decimal	short	2000000.0	٢ مليون
+ar_EG	decimal	short	3000000.0	٣ مليون
+ar_EG	decimal	short	6000000.0	٦ مليون
+ar_EG	decimal	short	2.1E7	٢١ مليون
+ar_EG	decimal	short	1.0E13	١٠ ترليون
+ar_EG	decimal	short	1.0E14	١٠٠ ترليون
+ar_EG	decimal	short	1.0E15	١٠٠٠ ترليون
+ar_EG	decimal	long	2000.0	٢ ألف
+ar_EG	decimal	long	3000.0	٣ آلاف
+ar_EG	decimal	long	6000.0	٦ آلاف
+ar_EG	decimal	long	21000.0	٢١ ألف
+ar_EG	decimal	long	2000000.0	٢ مليون
+ar_EG	decimal	long	3000000.0	٣ ملايين
+ar_EG	decimal	long	6000000.0	٦ ملايين
+ar_EG	decimal	long	2.1E7	٢١ مليون
+ar_EG	decimal	long	1.0E13	١٠ ترليون
+ar_EG	decimal	long	1.0E14	١٠٠ ترليون
+ar_EG	decimal	long	1.0E15	١٠٠٠ ترليون
+as	decimal	short	1000.0	১ হাজাৰ
+as	decimal	short	2000.0	২ হাজাৰ
+as	decimal	short	3000.0	৩ হাজাৰ
+as	decimal	short	6000.0	৬ হাজাৰ
+as	decimal	short	10000.0	১০ হাজাৰ
+as	decimal	short	21000.0	২১ হাজাৰ
+as	decimal	short	100000.0	১ লাখ
+as	decimal	short	1000000.0	১ নিযুত
+as	decimal	short	2000000.0	২ নিযুত
+as	decimal	short	3000000.0	৩ নিযুত
+as	decimal	short	6000000.0	৬ নিযুত
+as	decimal	short	1.0E7	১০ নিযুত
+as	decimal	short	2.1E7	২১ নিযুত
+as	decimal	short	1.0E8	১ নিঃ
+as	decimal	short	1.0E9	১ শঃকোঃ
+as	decimal	short	1.0E10	১০ শঃ কোঃ
+as	decimal	short	1.0E11	১০০ শঃ কঃ
+as	decimal	short	1.0E12	১ শঃ পঃ
+as	decimal	short	1.0E13	১০ শঃ পঃ
+as	decimal	short	1.0E14	১০০ শঃ পঃ
+as	decimal	short	1.0E15	১০০০ শঃ পঃ
+as	decimal	long	1000.0	১ হাজাৰ
+as	decimal	long	2000.0	২ হাজাৰ
+as	decimal	long	3000.0	৩ হাজাৰ
+as	decimal	long	6000.0	৬ হাজাৰ
+as	decimal	long	10000.0	১০ হাজাৰ
+as	decimal	long	21000.0	২১ হাজাৰ
+as	decimal	long	100000.0	১ লাখ
+as	decimal	long	1000000.0	১ নিযুত
+as	decimal	long	2000000.0	২ নিযুত
+as	decimal	long	3000000.0	৩ নিযুত
+as	decimal	long	6000000.0	৬ নিযুত
+as	decimal	long	1.0E7	১০ নিযুত
+as	decimal	long	2.1E7	২১ নিযুত
+as	decimal	long	1.0E8	১০০ নিযুত
+as	decimal	long	1.0E9	১ শত কোটি
+as	decimal	long	1.0E10	১০ শত কোটি
+as	decimal	long	1.0E11	১০০ শত কোটি
+as	decimal	long	1.0E12	১ শত পৰাৰ্দ্ধ
+as	decimal	long	1.0E13	১০ শত পৰাৰ্দ্ধ
+as	decimal	long	1.0E14	১০০ শত পৰাৰ্দ্ধ
+as	decimal	long	1.0E15	১০০০ শত পৰাৰ্দ্ধ
+az	decimal	short	1000.0	1K
+az	decimal	short	2000.0	2K
+az	decimal	short	3000.0	3K
+az	decimal	short	6000.0	6K
+az	decimal	short	10000.0	10K
+az	decimal	short	21000.0	21K
+az	decimal	short	100000.0	100K
+az	decimal	short	1000000.0	1 mln
+az	decimal	short	2000000.0	2 mln
+az	decimal	short	3000000.0	3 mln
+az	decimal	short	6000000.0	6 mln
+az	decimal	short	1.0E7	10 mln
+az	decimal	short	2.1E7	21 mln
+az	decimal	short	1.0E8	100 mln
+az	decimal	short	1.0E9	1 mlrd
+az	decimal	short	1.0E10	10 mlrd
+az	decimal	short	1.0E11	100 mlrd
+az	decimal	short	1.0E12	1 trln
+az	decimal	short	1.0E13	10 trln
+az	decimal	short	1.0E14	100 trln
+az	decimal	short	1.0E15	1000 trln
+az	decimal	long	1000.0	1 min
+az	decimal	long	2000.0	2 min
+az	decimal	long	3000.0	3 min
+az	decimal	long	6000.0	6 min
+az	decimal	long	10000.0	10 min
+az	decimal	long	21000.0	21 min
+az	decimal	long	100000.0	100 min
+az	decimal	long	1000000.0	1 milyon
+az	decimal	long	2000000.0	2 milyon
+az	decimal	long	3000000.0	3 milyon
+az	decimal	long	6000000.0	6 milyon
+az	decimal	long	1.0E7	10 milyon
+az	decimal	long	2.1E7	21 milyon
+az	decimal	long	1.0E8	100 milyon
+az	decimal	long	1.0E9	1 milyard
+az	decimal	long	1.0E10	10 milyard
+az	decimal	long	1.0E11	100 milyard
+az	decimal	long	1.0E12	1 trilyon
+az	decimal	long	1.0E13	10 trilyon
+az	decimal	long	1.0E14	100 trilyon
+az	decimal	long	1.0E15	1000 trilyon
+be	decimal	short	1000.0	1 тыс.
+be	decimal	short	2000.0	2 тыс.
+be	decimal	short	3000.0	3 тыс.
+be	decimal	short	6000.0	6 тыс.
+be	decimal	short	10000.0	10 тыс.
+be	decimal	short	21000.0	21 тыс.
+be	decimal	short	100000.0	100 тыс.
+be	decimal	short	1000000.0	1 млн
+be	decimal	short	2000000.0	2 млн
+be	decimal	short	3000000.0	3 млн
+be	decimal	short	6000000.0	6 млн
+be	decimal	short	1.0E7	10 млн
+be	decimal	short	2.1E7	21 млн
+be	decimal	short	1.0E8	100 млн
+be	decimal	short	1.0E9	1 млрд
+be	decimal	short	1.0E10	10 млрд
+be	decimal	short	1.0E11	100 млрд
+be	decimal	short	1.0E12	1 трлн
+be	decimal	short	1.0E13	10 трлн
+be	decimal	short	1.0E14	100 трлн
+be	decimal	short	1.0E15	1000 трлн
+be	decimal	long	1000.0	1 тысяча
+be	decimal	long	2000.0	2 тысячы
+be	decimal	long	3000.0	3 тысячы
+be	decimal	long	6000.0	6 тысяч
+be	decimal	long	10000.0	10 тысяч
+be	decimal	long	21000.0	21 тысяча
+be	decimal	long	100000.0	100 тысяч
+be	decimal	long	1000000.0	1 мільён
+be	decimal	long	2000000.0	2 мільёны
+be	decimal	long	3000000.0	3 мільёны
+be	decimal	long	6000000.0	6 мільёнаў
+be	decimal	long	1.0E7	10 мільёнаў
+be	decimal	long	2.1E7	21 мільён
+be	decimal	long	1.0E8	100 мільёнаў
+be	decimal	long	1.0E9	1 мільярд
+be	decimal	long	1.0E10	10 мільярдаў
+be	decimal	long	1.0E11	100 мільярдаў
+be	decimal	long	1.0E12	1 трыльён
+be	decimal	long	1.0E13	10 трыльёнаў
+be	decimal	long	1.0E14	100 трыльёнаў
+be	decimal	long	1.0E15	1000 трыльёнаў
+bg	decimal	short	1000.0	1 хил.
+bg	decimal	short	2000.0	2 хил.
+bg	decimal	short	3000.0	3 хил.
+bg	decimal	short	6000.0	6 хил.
+bg	decimal	short	10000.0	10 хил.
+bg	decimal	short	21000.0	21 хил.
+bg	decimal	short	100000.0	100 хил.
+bg	decimal	short	1000000.0	1 млн.
+bg	decimal	short	2000000.0	2 млн.
+bg	decimal	short	3000000.0	3 млн.
+bg	decimal	short	6000000.0	6 млн.
+bg	decimal	short	1.0E7	10 млн.
+bg	decimal	short	2.1E7	21 млн.
+bg	decimal	short	1.0E8	100 млн.
+bg	decimal	short	1.0E9	1 млрд.
+bg	decimal	short	1.0E10	10 млрд.
+bg	decimal	short	1.0E11	100 млрд.
+bg	decimal	short	1.0E12	1 трлн.
+bg	decimal	short	1.0E13	10 трлн.
+bg	decimal	short	1.0E14	100 трлн.
+bg	decimal	short	1.0E15	1000 трлн.
+bg	decimal	long	1000.0	1 хил.
+bg	decimal	long	2000.0	2 хиляди
+bg	decimal	long	3000.0	3 хиляди
+bg	decimal	long	6000.0	6 хиляди
+bg	decimal	long	10000.0	10 хиляди
+bg	decimal	long	21000.0	21 хиляди
+bg	decimal	long	100000.0	100 хиляди
+bg	decimal	long	1000000.0	1 милион
+bg	decimal	long	2000000.0	2 милиона
+bg	decimal	long	3000000.0	3 милиона
+bg	decimal	long	6000000.0	6 милиона
+bg	decimal	long	1.0E7	10 милиона
+bg	decimal	long	2.1E7	21 милиона
+bg	decimal	long	1.0E8	100 милиона
+bg	decimal	long	1.0E9	1 милиард
+bg	decimal	long	1.0E10	10 милиарда
+bg	decimal	long	1.0E11	100 милиарда
+bg	decimal	long	1.0E12	1 трилион
+bg	decimal	long	1.0E13	10 трилиона
+bg	decimal	long	1.0E14	100 трилиона
+bg	decimal	long	1.0E15	1000 трилиона
+bn	decimal	short	2000.0	২ হা
+bn	decimal	short	3000.0	৩ হা
+bn	decimal	short	6000.0	৬ হা
+bn	decimal	short	21000.0	২১ হা
+bn	decimal	short	2000000.0	২০ লা
+bn	decimal	short	3000000.0	৩০ লা
+bn	decimal	short	6000000.0	৬০ লা
+bn	decimal	short	2.1E7	২.১ কো
+bn	decimal	short	1.0E13	১০ লা.কো.
+bn	decimal	short	1.0E14	১০০ লা.কো.
+bn	decimal	short	1.0E15	১০০০ লা.কো.
+bn	decimal	long	2000.0	২ হাজার
+bn	decimal	long	3000.0	৩ হাজার
+bn	decimal	long	6000.0	৬ হাজার
+bn	decimal	long	21000.0	২১ হাজার
+bn	decimal	long	2000000.0	২০ লাখ
+bn	decimal	long	3000000.0	৩০ লাখ
+bn	decimal	long	6000000.0	৬০ লাখ
+bn	decimal	long	2.1E7	২.১ কোটি
+bn	decimal	long	1.0E13	১০ লাখ কোটি
+bn	decimal	long	1.0E14	১০০ লাখ কোটি
+bn	decimal	long	1.0E15	১০০০ লাখ কোটি
+bs	decimal	short	1000.0	1 hilj.
+bs	decimal	short	2000.0	2 hilj.
+bs	decimal	short	3000.0	3 hilj.
+bs	decimal	short	6000.0	6 hilj.
+bs	decimal	short	10000.0	10 hilj.
+bs	decimal	short	21000.0	21 hilj.
+bs	decimal	short	100000.0	100 hilj.
+bs	decimal	short	1000000.0	1 mil.
+bs	decimal	short	2000000.0	2 mil.
+bs	decimal	short	3000000.0	3 mil.
+bs	decimal	short	6000000.0	6 mil.
+bs	decimal	short	1.0E7	10 mil.
+bs	decimal	short	2.1E7	21 mil.
+bs	decimal	short	1.0E8	100 mil.
+bs	decimal	short	1.0E9	1 mlrd.
+bs	decimal	short	1.0E10	10 mlrd.
+bs	decimal	short	1.0E11	100 mlrd.
+bs	decimal	short	1.0E12	1 bil.
+bs	decimal	short	1.0E13	10 bil.
+bs	decimal	short	1.0E14	100 bil.
+bs	decimal	short	1.0E15	1000 bil.
+bs	decimal	long	1000.0	1 hiljada
+bs	decimal	long	2000.0	2 hiljade
+bs	decimal	long	3000.0	3 hiljade
+bs	decimal	long	6000.0	6 hiljada
+bs	decimal	long	10000.0	10 hiljada
+bs	decimal	long	21000.0	21 hiljada
+bs	decimal	long	100000.0	100 hiljada
+bs	decimal	long	1000000.0	1 milion
+bs	decimal	long	2000000.0	2 miliona
+bs	decimal	long	3000000.0	3 miliona
+bs	decimal	long	6000000.0	6 miliona
+bs	decimal	long	1.0E7	10 miliona
+bs	decimal	long	2.1E7	21 milion
+bs	decimal	long	1.0E8	100 miliona
+bs	decimal	long	1.0E9	1 milijarda
+bs	decimal	long	1.0E10	10 milijardi
+bs	decimal	long	1.0E11	100 milijardi
+bs	decimal	long	1.0E12	1 bilion
+bs	decimal	long	1.0E13	10 biliona
+bs	decimal	long	1.0E14	100 biliona
+bs	decimal	long	1.0E15	1000 biliona
+ca	decimal	short	1000.0	1 k
+ca	decimal	short	2000.0	2 k
+ca	decimal	short	3000.0	3 k
+ca	decimal	short	6000.0	6 k
+ca	decimal	short	10000.0	10 k
+ca	decimal	short	21000.0	21 k
+ca	decimal	short	100000.0	100 k
+ca	decimal	short	1000000.0	1 M
+ca	decimal	short	2000000.0	2 M
+ca	decimal	short	3000000.0	3 M
+ca	decimal	short	6000000.0	6 M
+ca	decimal	short	1.0E7	10 M
+ca	decimal	short	2.1E7	21 M
+ca	decimal	short	1.0E8	100 M
+ca	decimal	short	1.0E9	1000 M
+ca	decimal	short	1.0E10	10 kM
+ca	decimal	short	1.0E11	100 kM
+ca	decimal	short	1.0E12	1 B
+ca	decimal	short	1.0E13	10 B
+ca	decimal	short	1.0E14	100 B
+ca	decimal	short	1.0E15	1000 B
+ca	decimal	long	1000.0	1 miler
+ca	decimal	long	2000.0	2 milers
+ca	decimal	long	3000.0	3 milers
+ca	decimal	long	6000.0	6 milers
+ca	decimal	long	10000.0	10 milers
+ca	decimal	long	21000.0	21 milers
+ca	decimal	long	100000.0	100 milers
+ca	decimal	long	1000000.0	1 milió
+ca	decimal	long	2000000.0	2 milions
+ca	decimal	long	3000000.0	3 milions
+ca	decimal	long	6000000.0	6 milions
+ca	decimal	long	1.0E7	10 milions
+ca	decimal	long	2.1E7	21 milions
+ca	decimal	long	1.0E8	100 milions
+ca	decimal	long	1.0E9	1 miler de milions
+ca	decimal	long	1.0E10	10 milers de milions
+ca	decimal	long	1.0E11	100 milers de milions
+ca	decimal	long	1.0E12	1 bilió
+ca	decimal	long	1.0E13	10 bilions
+ca	decimal	long	1.0E14	100 bilions
+ca	decimal	long	1.0E15	1000 bilions
+cs	decimal	short	1000.0	1 tis.
+cs	decimal	short	2000.0	2 tis.
+cs	decimal	short	3000.0	3 tis.
+cs	decimal	short	6000.0	6 tis.
+cs	decimal	short	10000.0	10 tis.
+cs	decimal	short	21000.0	21 tis.
+cs	decimal	short	100000.0	100 tis.
+cs	decimal	short	1000000.0	1 mil.
+cs	decimal	short	2000000.0	2 mil.
+cs	decimal	short	3000000.0	3 mil.
+cs	decimal	short	6000000.0	6 mil.
+cs	decimal	short	1.0E7	10 mil.
+cs	decimal	short	2.1E7	21 mil.
+cs	decimal	short	1.0E8	100 mil.
+cs	decimal	short	1.0E9	1 mld.
+cs	decimal	short	1.0E10	10 mld.
+cs	decimal	short	1.0E11	100 mld.
+cs	decimal	short	1.0E12	1 bil.
+cs	decimal	short	1.0E13	10 bil.
+cs	decimal	short	1.0E14	100 bil.
+cs	decimal	short	1.0E15	1000 bil.
+cs	decimal	long	1000.0	1 tisíc
+cs	decimal	long	2000.0	2 tisíce
+cs	decimal	long	3000.0	3 tisíce
+cs	decimal	long	6000.0	6 tisíc
+cs	decimal	long	10000.0	10 tisíc
+cs	decimal	long	21000.0	21 tisíc
+cs	decimal	long	100000.0	100 tisíc
+cs	decimal	long	1000000.0	1 milion
+cs	decimal	long	2000000.0	2 miliony
+cs	decimal	long	3000000.0	3 miliony
+cs	decimal	long	6000000.0	6 milionů
+cs	decimal	long	1.0E7	10 milionů
+cs	decimal	long	2.1E7	21 milionů
+cs	decimal	long	1.0E8	100 milionů
+cs	decimal	long	1.0E9	1 miliarda
+cs	decimal	long	1.0E10	10 miliard
+cs	decimal	long	1.0E11	100 miliard
+cs	decimal	long	1.0E12	1 bilion
+cs	decimal	long	1.0E13	10 bilionů
+cs	decimal	long	1.0E14	100 bilionů
+cs	decimal	long	1.0E15	1000 bilionů
+cy	decimal	short	1000.0	1K
+cy	decimal	short	2000.0	2K
+cy	decimal	short	3000.0	3K
+cy	decimal	short	6000.0	6K
+cy	decimal	short	10000.0	10K
+cy	decimal	short	21000.0	21K
+cy	decimal	short	100000.0	100K
+cy	decimal	short	1000000.0	1M
+cy	decimal	short	2000000.0	2M
+cy	decimal	short	3000000.0	3M
+cy	decimal	short	6000000.0	6M
+cy	decimal	short	1.0E7	10M
+cy	decimal	short	2.1E7	21M
+cy	decimal	short	1.0E8	100M
+cy	decimal	short	1.0E9	1B
+cy	decimal	short	1.0E10	10B
+cy	decimal	short	1.0E11	100B
+cy	decimal	short	1.0E12	1T
+cy	decimal	short	1.0E13	10T
+cy	decimal	short	1.0E14	100T
+cy	decimal	short	1.0E15	1000T
+cy	decimal	long	1000.0	1 mil
+cy	decimal	long	2000.0	2K
+cy	decimal	long	3000.0	3K
+cy	decimal	long	6000.0	6K
+cy	decimal	long	10000.0	10 mil
+cy	decimal	long	21000.0	21 mil
+cy	decimal	long	100000.0	100 mil
+cy	decimal	long	1000000.0	1 miliwn
+cy	decimal	long	2000000.0	2M
+cy	decimal	long	3000000.0	3M
+cy	decimal	long	6000000.0	6M
+cy	decimal	long	1.0E7	10 miliwn
+cy	decimal	long	2.1E7	21 miliwn
+cy	decimal	long	1.0E8	100 miliwn
+cy	decimal	long	1.0E9	1 biliwn
+cy	decimal	long	1.0E10	10 biliwn
+cy	decimal	long	1.0E11	100 biliwn
+cy	decimal	long	1.0E12	1 triliwn
+cy	decimal	long	1.0E13	10 triliwn
+cy	decimal	long	1.0E14	100 triliwn
+cy	decimal	long	1.0E15	1000 triliwn
+da	decimal	short	1000.0	1 t
+da	decimal	short	2000.0	2 t
+da	decimal	short	3000.0	3 t
+da	decimal	short	6000.0	6 t
+da	decimal	short	10000.0	10 t
+da	decimal	short	21000.0	21 t
+da	decimal	short	100000.0	100 t
+da	decimal	short	1000000.0	1 mio.
+da	decimal	short	2000000.0	2 mio.
+da	decimal	short	3000000.0	3 mio.
+da	decimal	short	6000000.0	6 mio.
+da	decimal	short	1.0E7	10 mio.
+da	decimal	short	2.1E7	21 mio.
+da	decimal	short	1.0E8	100 mio.
+da	decimal	short	1.0E9	1 mia.
+da	decimal	short	1.0E10	10 mia.
+da	decimal	short	1.0E11	100 mia.
+da	decimal	short	1.0E12	1 bio.
+da	decimal	short	1.0E13	10 bio.
+da	decimal	short	1.0E14	100 bio.
+da	decimal	short	1.0E15	1000 bio.
+da	decimal	long	1000.0	1 tusind
+da	decimal	long	2000.0	2 tusind
+da	decimal	long	3000.0	3 tusind
+da	decimal	long	6000.0	6 tusind
+da	decimal	long	10000.0	10 tusind
+da	decimal	long	21000.0	21 tusind
+da	decimal	long	100000.0	100 tusind
+da	decimal	long	1000000.0	1 million
+da	decimal	long	2000000.0	2 millioner
+da	decimal	long	3000000.0	3 millioner
+da	decimal	long	6000000.0	6 millioner
+da	decimal	long	1.0E7	10 millioner
+da	decimal	long	2.1E7	21 millioner
+da	decimal	long	1.0E8	100 millioner
+da	decimal	long	1.0E9	1 milliard
+da	decimal	long	1.0E10	10 milliarder
+da	decimal	long	1.0E11	100 milliarder
+da	decimal	long	1.0E12	1 billion
+da	decimal	long	1.0E13	10 billioner
+da	decimal	long	1.0E14	100 billioner
+da	decimal	long	1.0E15	1000 billioner
+de	decimal	short	2000.0	2000
+de	decimal	short	3000.0	3000
+de	decimal	short	6000.0	6000
+de	decimal	short	21000.0	21.000
+de	decimal	short	2000000.0	2 Mio.
+de	decimal	short	3000000.0	3 Mio.
+de	decimal	short	6000000.0	6 Mio.
+de	decimal	short	2.1E7	21 Mio.
+de	decimal	short	1.0E13	10 Bio.
+de	decimal	short	1.0E14	100 Bio.
+de	decimal	short	1.0E15	1000 Bio.
+de	decimal	long	2000.0	2 Tausend
+de	decimal	long	3000.0	3 Tausend
+de	decimal	long	6000.0	6 Tausend
+de	decimal	long	21000.0	21 Tausend
+de	decimal	long	2000000.0	2 Millionen
+de	decimal	long	3000000.0	3 Millionen
+de	decimal	long	6000000.0	6 Millionen
+de	decimal	long	2.1E7	21 Millionen
+de	decimal	long	1.0E13	10 Billionen
+de	decimal	long	1.0E14	100 Billionen
+de	decimal	long	1.0E15	1000 Billionen
+de_CH	decimal	short	2000.0	2000
+de_CH	decimal	short	3000.0	3000
+de_CH	decimal	short	6000.0	6000
+de_CH	decimal	short	21000.0	21'000
+de_CH	decimal	short	2000000.0	2 Mio.
+de_CH	decimal	short	3000000.0	3 Mio.
+de_CH	decimal	short	6000000.0	6 Mio.
+de_CH	decimal	short	2.1E7	21 Mio.
+de_CH	decimal	short	1.0E13	10 Bio.
+de_CH	decimal	short	1.0E14	100 Bio.
+de_CH	decimal	short	1.0E15	1000 Bio.
+de_CH	decimal	long	2000.0	2 Tausend
+de_CH	decimal	long	3000.0	3 Tausend
+de_CH	decimal	long	6000.0	6 Tausend
+de_CH	decimal	long	21000.0	21 Tausend
+de_CH	decimal	long	2000000.0	2 Millionen
+de_CH	decimal	long	3000000.0	3 Millionen
+de_CH	decimal	long	6000000.0	6 Millionen
+de_CH	decimal	long	2.1E7	21 Millionen
+de_CH	decimal	long	1.0E13	10 Billionen
+de_CH	decimal	long	1.0E14	100 Billionen
+de_CH	decimal	long	1.0E15	1000 Billionen
+el	decimal	short	1000.0	1 χιλ.
+el	decimal	short	2000.0	2 χιλ.
+el	decimal	short	3000.0	3 χιλ.
+el	decimal	short	6000.0	6 χιλ.
+el	decimal	short	10000.0	10 χιλ.
+el	decimal	short	21000.0	21 χιλ.
+el	decimal	short	100000.0	100 χιλ.
+el	decimal	short	1000000.0	1 εκ.
+el	decimal	short	2000000.0	2 εκ.
+el	decimal	short	3000000.0	3 εκ.
+el	decimal	short	6000000.0	6 εκ.
+el	decimal	short	1.0E7	10 εκ.
+el	decimal	short	2.1E7	21 εκ.
+el	decimal	short	1.0E8	100 εκ.
+el	decimal	short	1.0E9	1 δισ.
+el	decimal	short	1.0E10	10 δισ.
+el	decimal	short	1.0E11	100 δισ.
+el	decimal	short	1.0E12	1 τρισ.
+el	decimal	short	1.0E13	10 τρισ.
+el	decimal	short	1.0E14	100 τρισ.
+el	decimal	short	1.0E15	1000 τρισ.
+el	decimal	long	1000.0	1 χιλιάδα
+el	decimal	long	2000.0	2 χιλιάδες
+el	decimal	long	3000.0	3 χιλιάδες
+el	decimal	long	6000.0	6 χιλιάδες
+el	decimal	long	10000.0	10 χιλιάδες
+el	decimal	long	21000.0	21 χιλιάδες
+el	decimal	long	100000.0	100 χιλιάδες
+el	decimal	long	1000000.0	1 εκατομμύριο
+el	decimal	long	2000000.0	2 εκατομμύρια
+el	decimal	long	3000000.0	3 εκατομμύρια
+el	decimal	long	6000000.0	6 εκατομμύρια
+el	decimal	long	1.0E7	10 εκατομμύρια
+el	decimal	long	2.1E7	21 εκατομμύρια
+el	decimal	long	1.0E8	100 εκατομμύρια
+el	decimal	long	1.0E9	1 δισεκατομμύριο
+el	decimal	long	1.0E10	10 δισεκατομμύρια
+el	decimal	long	1.0E11	100 δισεκατομμύρια
+el	decimal	long	1.0E12	1 τρισεκατομμύριο
+el	decimal	long	1.0E13	10 τρισεκατομμύρια
+el	decimal	long	1.0E14	100 τρισεκατομμύρια
+el	decimal	long	1.0E15	1000 τρισεκατομμύρια
+en	decimal	short	2000.0	2K
+en	decimal	short	3000.0	3K
+en	decimal	short	6000.0	6K
+en	decimal	short	21000.0	21K
+en	decimal	short	2000000.0	2M
+en	decimal	short	3000000.0	3M
+en	decimal	short	6000000.0	6M
+en	decimal	short	2.1E7	21M
+en	decimal	short	1.0E13	10T
+en	decimal	short	1.0E14	100T
+en	decimal	short	1.0E15	1000T
+en	decimal	long	2000.0	2 thousand
+en	decimal	long	3000.0	3 thousand
+en	decimal	long	6000.0	6 thousand
+en	decimal	long	21000.0	21 thousand
+en	decimal	long	2000000.0	2 million
+en	decimal	long	3000000.0	3 million
+en	decimal	long	6000000.0	6 million
+en	decimal	long	2.1E7	21 million
+en	decimal	long	1.0E13	10 trillion
+en	decimal	long	1.0E14	100 trillion
+en	decimal	long	1.0E15	1000 trillion
+en_AU	decimal	short	1000.0	1K
+en_AU	decimal	short	2000.0	2K
+en_AU	decimal	short	3000.0	3K
+en_AU	decimal	short	6000.0	6K
+en_AU	decimal	short	10000.0	10K
+en_AU	decimal	short	21000.0	21K
+en_AU	decimal	short	100000.0	100K
+en_AU	decimal	short	1000000.0	1M
+en_AU	decimal	short	2000000.0	2M
+en_AU	decimal	short	3000000.0	3M
+en_AU	decimal	short	6000000.0	6M
+en_AU	decimal	short	1.0E7	10M
+en_AU	decimal	short	2.1E7	21M
+en_AU	decimal	short	1.0E8	100M
+en_AU	decimal	short	1.0E9	1B
+en_AU	decimal	short	1.0E10	10B
+en_AU	decimal	short	1.0E11	100B
+en_AU	decimal	short	1.0E12	1T
+en_AU	decimal	short	1.0E13	10T
+en_AU	decimal	short	1.0E14	100T
+en_AU	decimal	short	1.0E15	1000T
+en_AU	decimal	long	1000.0	1 thousand
+en_AU	decimal	long	2000.0	2 thousand
+en_AU	decimal	long	3000.0	3 thousand
+en_AU	decimal	long	6000.0	6 thousand
+en_AU	decimal	long	10000.0	10 thousand
+en_AU	decimal	long	21000.0	21 thousand
+en_AU	decimal	long	100000.0	100 thousand
+en_AU	decimal	long	1000000.0	1 million
+en_AU	decimal	long	2000000.0	2 million
+en_AU	decimal	long	3000000.0	3 million
+en_AU	decimal	long	6000000.0	6 million
+en_AU	decimal	long	1.0E7	10 million
+en_AU	decimal	long	2.1E7	21 million
+en_AU	decimal	long	1.0E8	100 million
+en_AU	decimal	long	1.0E9	1 billion
+en_AU	decimal	long	1.0E10	10 billion
+en_AU	decimal	long	1.0E11	100 billion
+en_AU	decimal	long	1.0E12	1 trillion
+en_AU	decimal	long	1.0E13	10 trillion
+en_AU	decimal	long	1.0E14	100 trillion
+en_AU	decimal	long	1.0E15	1000 trillion
+en_CA	decimal	short	1000.0	1K
+en_CA	decimal	short	2000.0	2K
+en_CA	decimal	short	3000.0	3K
+en_CA	decimal	short	6000.0	6K
+en_CA	decimal	short	10000.0	10K
+en_CA	decimal	short	21000.0	21K
+en_CA	decimal	short	100000.0	100K
+en_CA	decimal	short	1000000.0	1M
+en_CA	decimal	short	2000000.0	2M
+en_CA	decimal	short	3000000.0	3M
+en_CA	decimal	short	6000000.0	6M
+en_CA	decimal	short	1.0E7	10M
+en_CA	decimal	short	2.1E7	21M
+en_CA	decimal	short	1.0E8	100M
+en_CA	decimal	short	1.0E9	1B
+en_CA	decimal	short	1.0E10	10B
+en_CA	decimal	short	1.0E11	100B
+en_CA	decimal	short	1.0E12	1T
+en_CA	decimal	short	1.0E13	10T
+en_CA	decimal	short	1.0E14	100T
+en_CA	decimal	short	1.0E15	1000T
+en_CA	decimal	long	1000.0	1 thousand
+en_CA	decimal	long	2000.0	2 thousand
+en_CA	decimal	long	3000.0	3 thousand
+en_CA	decimal	long	6000.0	6 thousand
+en_CA	decimal	long	10000.0	10 thousand
+en_CA	decimal	long	21000.0	21 thousand
+en_CA	decimal	long	100000.0	100 thousand
+en_CA	decimal	long	1000000.0	1 million
+en_CA	decimal	long	2000000.0	2 million
+en_CA	decimal	long	3000000.0	3 million
+en_CA	decimal	long	6000000.0	6 million
+en_CA	decimal	long	1.0E7	10 million
+en_CA	decimal	long	2.1E7	21 million
+en_CA	decimal	long	1.0E8	100 million
+en_CA	decimal	long	1.0E9	1 billion
+en_CA	decimal	long	1.0E10	10 billion
+en_CA	decimal	long	1.0E11	100 billion
+en_CA	decimal	long	1.0E12	1 trillion
+en_CA	decimal	long	1.0E13	10 trillion
+en_CA	decimal	long	1.0E14	100 trillion
+en_CA	decimal	long	1.0E15	1000 trillion
+en_GB	decimal	short	1000.0	1k
+en_GB	decimal	short	2000.0	2k
+en_GB	decimal	short	3000.0	3k
+en_GB	decimal	short	6000.0	6k
+en_GB	decimal	short	10000.0	10k
+en_GB	decimal	short	21000.0	21k
+en_GB	decimal	short	100000.0	100k
+en_GB	decimal	short	1000000.0	1m
+en_GB	decimal	short	2000000.0	2m
+en_GB	decimal	short	3000000.0	3m
+en_GB	decimal	short	6000000.0	6m
+en_GB	decimal	short	1.0E7	10m
+en_GB	decimal	short	2.1E7	21m
+en_GB	decimal	short	1.0E8	100m
+en_GB	decimal	short	1.0E9	1bn
+en_GB	decimal	short	1.0E10	10bn
+en_GB	decimal	short	1.0E11	100bn
+en_GB	decimal	short	1.0E12	1tn
+en_GB	decimal	short	1.0E13	10tn
+en_GB	decimal	short	1.0E14	100tn
+en_GB	decimal	short	1.0E15	1000tn
+en_GB	decimal	long	1000.0	1 thousand
+en_GB	decimal	long	2000.0	2 thousand
+en_GB	decimal	long	3000.0	3 thousand
+en_GB	decimal	long	6000.0	6 thousand
+en_GB	decimal	long	10000.0	10 thousand
+en_GB	decimal	long	21000.0	21 thousand
+en_GB	decimal	long	100000.0	100 thousand
+en_GB	decimal	long	1000000.0	1 million
+en_GB	decimal	long	2000000.0	2 million
+en_GB	decimal	long	3000000.0	3 million
+en_GB	decimal	long	6000000.0	6 million
+en_GB	decimal	long	1.0E7	10 million
+en_GB	decimal	long	2.1E7	21 million
+en_GB	decimal	long	1.0E8	100 million
+en_GB	decimal	long	1.0E9	1 billion
+en_GB	decimal	long	1.0E10	10 billion
+en_GB	decimal	long	1.0E11	100 billion
+en_GB	decimal	long	1.0E12	1 trillion
+en_GB	decimal	long	1.0E13	10 trillion
+en_GB	decimal	long	1.0E14	100 trillion
+en_GB	decimal	long	1.0E15	1000 trillion
+en_IN	decimal	short	1000.0	1K
+en_IN	decimal	short	2000.0	2K
+en_IN	decimal	short	3000.0	3K
+en_IN	decimal	short	6000.0	6K
+en_IN	decimal	short	10000.0	10K
+en_IN	decimal	short	21000.0	21K
+en_IN	decimal	short	100000.0	1L
+en_IN	decimal	short	1000000.0	10L
+en_IN	decimal	short	2000000.0	20L
+en_IN	decimal	short	3000000.0	30L
+en_IN	decimal	short	6000000.0	60L
+en_IN	decimal	short	1.0E7	1Cr
+en_IN	decimal	short	2.1E7	2.1Cr
+en_IN	decimal	short	1.0E8	10Cr
+en_IN	decimal	short	1.0E9	100Cr
+en_IN	decimal	short	1.0E10	1KCr
+en_IN	decimal	short	1.0E11	10KCr
+en_IN	decimal	short	1.0E12	1LCr
+en_IN	decimal	short	1.0E13	10LCr
+en_IN	decimal	short	1.0E14	100LCr
+en_IN	decimal	short	1.0E15	1000LCr
+en_IN	decimal	long	1000.0	1 thousand
+en_IN	decimal	long	2000.0	2 thousand
+en_IN	decimal	long	3000.0	3 thousand
+en_IN	decimal	long	6000.0	6 thousand
+en_IN	decimal	long	10000.0	10 thousand
+en_IN	decimal	long	21000.0	21 thousand
+en_IN	decimal	long	100000.0	1 lakh
+en_IN	decimal	long	1000000.0	10 lakh
+en_IN	decimal	long	2000000.0	20 lakh
+en_IN	decimal	long	3000000.0	30 lakh
+en_IN	decimal	long	6000000.0	60 lakh
+en_IN	decimal	long	1.0E7	1 crore
+en_IN	decimal	long	2.1E7	2.1 crore
+en_IN	decimal	long	1.0E8	10 crore
+en_IN	decimal	long	1.0E9	100 crore
+en_IN	decimal	long	1.0E10	1000 crore
+en_IN	decimal	long	1.0E11	10,000 crore
+en_IN	decimal	long	1.0E12	1 lakh crore
+en_IN	decimal	long	1.0E13	10 lakh crore
+en_IN	decimal	long	1.0E14	100 lakh crore
+en_IN	decimal	long	1.0E15	1000 lakh crore
+es	decimal	short	1000.0	1 mil
+es	decimal	short	2000.0	2 mil
+es	decimal	short	3000.0	3 mil
+es	decimal	short	6000.0	6 mil
+es	decimal	short	10000.0	10 mil
+es	decimal	short	21000.0	21 mil
+es	decimal	short	100000.0	100 mil
+es	decimal	short	1000000.0	1 M
+es	decimal	short	2000000.0	2 M
+es	decimal	short	3000000.0	3 M
+es	decimal	short	6000000.0	6 M
+es	decimal	short	1.0E7	10 M
+es	decimal	short	2.1E7	21 M
+es	decimal	short	1.0E8	100 M
+es	decimal	short	1.0E9	1000 M
+es	decimal	short	1.0E10	10 mil M
+es	decimal	short	1.0E11	100 mil M
+es	decimal	short	1.0E12	1 B
+es	decimal	short	1.0E13	10 B
+es	decimal	short	1.0E14	100 B
+es	decimal	short	1.0E15	1000 B
+es	decimal	long	1000.0	1 mil
+es	decimal	long	2000.0	2 mil
+es	decimal	long	3000.0	3 mil
+es	decimal	long	6000.0	6 mil
+es	decimal	long	10000.0	10 mil
+es	decimal	long	21000.0	21 mil
+es	decimal	long	100000.0	100 mil
+es	decimal	long	1000000.0	1 millón
+es	decimal	long	2000000.0	2 millones
+es	decimal	long	3000000.0	3 millones
+es	decimal	long	6000000.0	6 millones
+es	decimal	long	1.0E7	10 millones
+es	decimal	long	2.1E7	21 millones
+es	decimal	long	1.0E8	100 millones
+es	decimal	long	1.0E9	1 mil millones
+es	decimal	long	1.0E10	10 mil millones
+es	decimal	long	1.0E11	100 mil millones
+es	decimal	long	1.0E12	1 billón
+es	decimal	long	1.0E13	10 billones
+es	decimal	long	1.0E14	100 billones
+es	decimal	long	1.0E15	1000 billones
+es_419	decimal	short	1000.0	1 K
+es_419	decimal	short	2000.0	2 K
+es_419	decimal	short	3000.0	3 K
+es_419	decimal	short	6000.0	6 K
+es_419	decimal	short	10000.0	10 k
+es_419	decimal	short	21000.0	21 k
+es_419	decimal	short	100000.0	100 k
+es_419	decimal	short	1000000.0	1 M
+es_419	decimal	short	2000000.0	2 M
+es_419	decimal	short	3000000.0	3 M
+es_419	decimal	short	6000000.0	6 M
+es_419	decimal	short	1.0E7	10 M
+es_419	decimal	short	2.1E7	21 M
+es_419	decimal	short	1.0E8	100 M
+es_419	decimal	short	1.0E9	1000 M
+es_419	decimal	short	1.0E10	10 mil M
+es_419	decimal	short	1.0E11	100 mil M
+es_419	decimal	short	1.0E12	1 B
+es_419	decimal	short	1.0E13	10 B
+es_419	decimal	short	1.0E14	100 B
+es_419	decimal	short	1.0E15	1000 B
+es_419	decimal	long	1000.0	1 mil
+es_419	decimal	long	2000.0	2 mil
+es_419	decimal	long	3000.0	3 mil
+es_419	decimal	long	6000.0	6 mil
+es_419	decimal	long	10000.0	10 mil
+es_419	decimal	long	21000.0	21 mil
+es_419	decimal	long	100000.0	100 mil
+es_419	decimal	long	1000000.0	1 millón
+es_419	decimal	long	2000000.0	2 millones
+es_419	decimal	long	3000000.0	3 millones
+es_419	decimal	long	6000000.0	6 millones
+es_419	decimal	long	1.0E7	10 millones
+es_419	decimal	long	2.1E7	21 millones
+es_419	decimal	long	1.0E8	100 millones
+es_419	decimal	long	1.0E9	1 mil millones
+es_419	decimal	long	1.0E10	10 mil millones
+es_419	decimal	long	1.0E11	100 mil millones
+es_419	decimal	long	1.0E12	1 billón
+es_419	decimal	long	1.0E13	10 billones
+es_419	decimal	long	1.0E14	100 billones
+es_419	decimal	long	1.0E15	1000 billones
+es_MX	decimal	short	1000.0	1 k
+es_MX	decimal	short	2000.0	2 k
+es_MX	decimal	short	3000.0	3 k
+es_MX	decimal	short	6000.0	6 k
+es_MX	decimal	short	10000.0	10 k
+es_MX	decimal	short	21000.0	21 k
+es_MX	decimal	short	100000.0	100 k
+es_MX	decimal	short	1000000.0	1 M
+es_MX	decimal	short	2000000.0	2 M
+es_MX	decimal	short	3000000.0	3 M
+es_MX	decimal	short	6000000.0	6 M
+es_MX	decimal	short	1.0E7	10 M
+es_MX	decimal	short	2.1E7	21 M
+es_MX	decimal	short	1.0E8	100 M
+es_MX	decimal	short	1.0E9	1000 M
+es_MX	decimal	short	1.0E10	10 mil M
+es_MX	decimal	short	1.0E11	100 mil M
+es_MX	decimal	short	1.0E12	1 B
+es_MX	decimal	short	1.0E13	10 B
+es_MX	decimal	short	1.0E14	100 B
+es_MX	decimal	short	1.0E15	1000 B
+es_MX	decimal	long	1000.0	1 mil
+es_MX	decimal	long	2000.0	2 mil
+es_MX	decimal	long	3000.0	3 mil
+es_MX	decimal	long	6000.0	6 mil
+es_MX	decimal	long	10000.0	10 mil
+es_MX	decimal	long	21000.0	21 mil
+es_MX	decimal	long	100000.0	100 mil
+es_MX	decimal	long	1000000.0	1 millón
+es_MX	decimal	long	2000000.0	2 millones
+es_MX	decimal	long	3000000.0	3 millones
+es_MX	decimal	long	6000000.0	6 millones
+es_MX	decimal	long	1.0E7	10 millones
+es_MX	decimal	long	2.1E7	21 millones
+es_MX	decimal	long	1.0E8	100 millones
+es_MX	decimal	long	1.0E9	1 mil millones
+es_MX	decimal	long	1.0E10	10 mil millones
+es_MX	decimal	long	1.0E11	100 mil millones
+es_MX	decimal	long	1.0E12	1 billón
+es_MX	decimal	long	1.0E13	10 billones
+es_MX	decimal	long	1.0E14	100 billones
+es_MX	decimal	long	1.0E15	1000 billones
+es_US	decimal	short	1000.0	1 K
+es_US	decimal	short	2000.0	2 K
+es_US	decimal	short	3000.0	3 K
+es_US	decimal	short	6000.0	6 K
+es_US	decimal	short	10000.0	10 K
+es_US	decimal	short	21000.0	21 K
+es_US	decimal	short	100000.0	100 K
+es_US	decimal	short	1000000.0	1 M
+es_US	decimal	short	2000000.0	2 M
+es_US	decimal	short	3000000.0	3 M
+es_US	decimal	short	6000000.0	6 M
+es_US	decimal	short	1.0E7	10 M
+es_US	decimal	short	2.1E7	21 M
+es_US	decimal	short	1.0E8	100 M
+es_US	decimal	short	1.0E9	1000 M
+es_US	decimal	short	1.0E10	10 mil M
+es_US	decimal	short	1.0E11	100 mil M
+es_US	decimal	short	1.0E12	1 B
+es_US	decimal	short	1.0E13	10 B
+es_US	decimal	short	1.0E14	100 B
+es_US	decimal	short	1.0E15	1000 B
+es_US	decimal	long	1000.0	1 mil
+es_US	decimal	long	2000.0	2 mil
+es_US	decimal	long	3000.0	3 mil
+es_US	decimal	long	6000.0	6 mil
+es_US	decimal	long	10000.0	10 mil
+es_US	decimal	long	21000.0	21 mil
+es_US	decimal	long	100000.0	100 mil
+es_US	decimal	long	1000000.0	1 millón
+es_US	decimal	long	2000000.0	2 millones
+es_US	decimal	long	3000000.0	3 millones
+es_US	decimal	long	6000000.0	6 millones
+es_US	decimal	long	1.0E7	10 millones
+es_US	decimal	long	2.1E7	21 millones
+es_US	decimal	long	1.0E8	100 millones
+es_US	decimal	long	1.0E9	1 mil millones
+es_US	decimal	long	1.0E10	10 mil millones
+es_US	decimal	long	1.0E11	100 mil millones
+es_US	decimal	long	1.0E12	1 billón
+es_US	decimal	long	1.0E13	10 billones
+es_US	decimal	long	1.0E14	100 billones
+es_US	decimal	long	1.0E15	1000 billones
+et	decimal	short	1000.0	1 tuh
+et	decimal	short	2000.0	2 tuh
+et	decimal	short	3000.0	3 tuh
+et	decimal	short	6000.0	6 tuh
+et	decimal	short	10000.0	10 tuh
+et	decimal	short	21000.0	21 tuh
+et	decimal	short	100000.0	100 tuh
+et	decimal	short	1000000.0	1 mln
+et	decimal	short	2000000.0	2 mln
+et	decimal	short	3000000.0	3 mln
+et	decimal	short	6000000.0	6 mln
+et	decimal	short	1.0E7	10 mln
+et	decimal	short	2.1E7	21 mln
+et	decimal	short	1.0E8	100 mln
+et	decimal	short	1.0E9	1 mld
+et	decimal	short	1.0E10	10 mld
+et	decimal	short	1.0E11	100 mld
+et	decimal	short	1.0E12	1 trln
+et	decimal	short	1.0E13	10 trln
+et	decimal	short	1.0E14	100 trln
+et	decimal	short	1.0E15	1000 trln
+et	decimal	long	1000.0	1 tuhat
+et	decimal	long	2000.0	2 tuhat
+et	decimal	long	3000.0	3 tuhat
+et	decimal	long	6000.0	6 tuhat
+et	decimal	long	10000.0	10 tuhat
+et	decimal	long	21000.0	21 tuhat
+et	decimal	long	100000.0	100 tuhat
+et	decimal	long	1000000.0	1 miljon
+et	decimal	long	2000000.0	2 miljonit
+et	decimal	long	3000000.0	3 miljonit
+et	decimal	long	6000000.0	6 miljonit
+et	decimal	long	1.0E7	10 miljonit
+et	decimal	long	2.1E7	21 miljonit
+et	decimal	long	1.0E8	100 miljonit
+et	decimal	long	1.0E9	1 miljard
+et	decimal	long	1.0E10	10 miljardit
+et	decimal	long	1.0E11	100 miljardit
+et	decimal	long	1.0E12	1 triljon
+et	decimal	long	1.0E13	10 triljonit
+et	decimal	long	1.0E14	100 triljonit
+et	decimal	long	1.0E15	1000 triljonit
+eu	decimal	short	1000.0	1000
+eu	decimal	short	2000.0	2000
+eu	decimal	short	3000.0	3000
+eu	decimal	short	6000.0	6000
+eu	decimal	short	10000.0	10.000
+eu	decimal	short	21000.0	21.000
+eu	decimal	short	100000.0	100.000
+eu	decimal	short	1000000.0	1 M
+eu	decimal	short	2000000.0	2 M
+eu	decimal	short	3000000.0	3 M
+eu	decimal	short	6000000.0	6 M
+eu	decimal	short	1.0E7	10 M
+eu	decimal	short	2.1E7	21 M
+eu	decimal	short	1.0E8	100 M
+eu	decimal	short	1.0E9	1000 M
+eu	decimal	short	1.0E10	10.000 M
+eu	decimal	short	1.0E11	100.000 M
+eu	decimal	short	1.0E12	1 B
+eu	decimal	short	1.0E13	10 B
+eu	decimal	short	1.0E14	100 B
+eu	decimal	short	1.0E15	1000 B
+eu	decimal	long	1000.0	1000
+eu	decimal	long	2000.0	2000
+eu	decimal	long	3000.0	3000
+eu	decimal	long	6000.0	6000
+eu	decimal	long	10000.0	10.000
+eu	decimal	long	21000.0	21.000
+eu	decimal	long	100000.0	100.000
+eu	decimal	long	1000000.0	1 milioi
+eu	decimal	long	2000000.0	2 milioi
+eu	decimal	long	3000000.0	3 milioi
+eu	decimal	long	6000000.0	6 milioi
+eu	decimal	long	1.0E7	10 milioi
+eu	decimal	long	2.1E7	21 milioi
+eu	decimal	long	1.0E8	100 milioi
+eu	decimal	long	1.0E9	1000 milioi
+eu	decimal	long	1.0E10	10.000 milioi
+eu	decimal	long	1.0E11	100.000 milioi
+eu	decimal	long	1.0E12	1 bilioi
+eu	decimal	long	1.0E13	10 bilioi
+eu	decimal	long	1.0E14	100 bilioi
+eu	decimal	long	1.0E15	1000 bilioi
+fa	decimal	short	1000.0	۱ هزار
+fa	decimal	short	2000.0	۲ هزار
+fa	decimal	short	3000.0	۳ هزار
+fa	decimal	short	6000.0	۶ هزار
+fa	decimal	short	10000.0	۱۰ هزار
+fa	decimal	short	21000.0	۲۱ هزار
+fa	decimal	short	100000.0	۱۰۰ هزار
+fa	decimal	short	1000000.0	۱ میلیون
+fa	decimal	short	2000000.0	۲ میلیون
+fa	decimal	short	3000000.0	۳ میلیون
+fa	decimal	short	6000000.0	۶ میلیون
+fa	decimal	short	1.0E7	۱۰ میلیون
+fa	decimal	short	2.1E7	۲۱ میلیون
+fa	decimal	short	1.0E8	۱۰۰ میلیون
+fa	decimal	short	1.0E9	۱ میلیارد
+fa	decimal	short	1.0E10	۱۰ میلیارد
+fa	decimal	short	1.0E11	۱۰۰ میلیارد
+fa	decimal	short	1.0E12	۱ تریلیون
+fa	decimal	short	1.0E13	۱۰ تریلیون
+fa	decimal	short	1.0E14	۱۰۰ تریلیون
+fa	decimal	short	1.0E15	۱۰۰۰ تریلیون
+fa	decimal	long	1000.0	۱ هزار
+fa	decimal	long	2000.0	۲ هزار
+fa	decimal	long	3000.0	۳ هزار
+fa	decimal	long	6000.0	۶ هزار
+fa	decimal	long	10000.0	۱۰ هزار
+fa	decimal	long	21000.0	۲۱ هزار
+fa	decimal	long	100000.0	۱۰۰ هزار
+fa	decimal	long	1000000.0	۱ میلیون
+fa	decimal	long	2000000.0	۲ میلیون
+fa	decimal	long	3000000.0	۳ میلیون
+fa	decimal	long	6000000.0	۶ میلیون
+fa	decimal	long	1.0E7	۱۰ میلیون
+fa	decimal	long	2.1E7	۲۱ میلیون
+fa	decimal	long	1.0E8	۱۰۰ میلیون
+fa	decimal	long	1.0E9	۱ میلیارد
+fa	decimal	long	1.0E10	۱۰ میلیارد
+fa	decimal	long	1.0E11	۱۰۰ میلیارد
+fa	decimal	long	1.0E12	۱ هزارمیلیارد
+fa	decimal	long	1.0E13	۱۰ هزارمیلیارد
+fa	decimal	long	1.0E14	۱۰۰ هزارمیلیارد
+fa	decimal	long	1.0E15	۱۰۰۰ هزارمیلیارد
+fi	decimal	short	1000.0	1 t.
+fi	decimal	short	2000.0	2 t.
+fi	decimal	short	3000.0	3 t.
+fi	decimal	short	6000.0	6 t.
+fi	decimal	short	10000.0	10 t.
+fi	decimal	short	21000.0	21 t.
+fi	decimal	short	100000.0	100 t.
+fi	decimal	short	1000000.0	1 milj.
+fi	decimal	short	2000000.0	2 milj.
+fi	decimal	short	3000000.0	3 milj.
+fi	decimal	short	6000000.0	6 milj.
+fi	decimal	short	1.0E7	10 milj.
+fi	decimal	short	2.1E7	21 milj.
+fi	decimal	short	1.0E8	100 milj.
+fi	decimal	short	1.0E9	1 mrd.
+fi	decimal	short	1.0E10	10 mrd.
+fi	decimal	short	1.0E11	100 mrd.
+fi	decimal	short	1.0E12	1 bilj.
+fi	decimal	short	1.0E13	10 bilj.
+fi	decimal	short	1.0E14	100 bilj.
+fi	decimal	short	1.0E15	1000 bilj.
+fi	decimal	long	1000.0	1 tuhat
+fi	decimal	long	2000.0	2 tuhatta
+fi	decimal	long	3000.0	3 tuhatta
+fi	decimal	long	6000.0	6 tuhatta
+fi	decimal	long	10000.0	10 tuhatta
+fi	decimal	long	21000.0	21 tuhatta
+fi	decimal	long	100000.0	100 tuhatta
+fi	decimal	long	1000000.0	1 miljoona
+fi	decimal	long	2000000.0	2 miljoonaa
+fi	decimal	long	3000000.0	3 miljoonaa
+fi	decimal	long	6000000.0	6 miljoonaa
+fi	decimal	long	1.0E7	10 miljoonaa
+fi	decimal	long	2.1E7	21 miljoonaa
+fi	decimal	long	1.0E8	100 miljoonaa
+fi	decimal	long	1.0E9	1 miljardi
+fi	decimal	long	1.0E10	10 miljardia
+fi	decimal	long	1.0E11	100 miljardia
+fi	decimal	long	1.0E12	1 biljoona
+fi	decimal	long	1.0E13	10 biljoonaa
+fi	decimal	long	1.0E14	100 biljoonaa
+fi	decimal	long	1.0E15	1000 biljoonaa
+fil	decimal	short	1000.0	1K
+fil	decimal	short	2000.0	2K
+fil	decimal	short	3000.0	3K
+fil	decimal	short	6000.0	6K
+fil	decimal	short	10000.0	10K
+fil	decimal	short	21000.0	21K
+fil	decimal	short	100000.0	100K
+fil	decimal	short	1000000.0	1M
+fil	decimal	short	2000000.0	2M
+fil	decimal	short	3000000.0	3M
+fil	decimal	short	6000000.0	6M
+fil	decimal	short	1.0E7	10M
+fil	decimal	short	2.1E7	21M
+fil	decimal	short	1.0E8	100M
+fil	decimal	short	1.0E9	1B
+fil	decimal	short	1.0E10	10B
+fil	decimal	short	1.0E11	100B
+fil	decimal	short	1.0E12	1T
+fil	decimal	short	1.0E13	10T
+fil	decimal	short	1.0E14	100T
+fil	decimal	short	1.0E15	1000T
+fil	decimal	long	1000.0	1 libo
+fil	decimal	long	2000.0	2 libo
+fil	decimal	long	3000.0	3 libo
+fil	decimal	long	6000.0	6 na libo
+fil	decimal	long	10000.0	10 libo
+fil	decimal	long	21000.0	21 libo
+fil	decimal	long	100000.0	100 libo
+fil	decimal	long	1000000.0	1 milyon
+fil	decimal	long	2000000.0	2 milyon
+fil	decimal	long	3000000.0	3 milyon
+fil	decimal	long	6000000.0	6 na milyon
+fil	decimal	long	1.0E7	10 milyon
+fil	decimal	long	2.1E7	21 milyon
+fil	decimal	long	1.0E8	100 milyon
+fil	decimal	long	1.0E9	1 bilyon
+fil	decimal	long	1.0E10	10 bilyon
+fil	decimal	long	1.0E11	100 bilyon
+fil	decimal	long	1.0E12	1 trilyon
+fil	decimal	long	1.0E13	10 trilyon
+fil	decimal	long	1.0E14	100 trilyon
+fil	decimal	long	1.0E15	1000 trilyon
+fr	decimal	short	1000.0	1 k
+fr	decimal	short	2000.0	2 k
+fr	decimal	short	3000.0	3 k
+fr	decimal	short	6000.0	6 k
+fr	decimal	short	10000.0	10 k
+fr	decimal	short	21000.0	21 k
+fr	decimal	short	100000.0	100 k
+fr	decimal	short	1000000.0	1 M
+fr	decimal	short	2000000.0	2 M
+fr	decimal	short	3000000.0	3 M
+fr	decimal	short	6000000.0	6 M
+fr	decimal	short	1.0E7	10 M
+fr	decimal	short	2.1E7	21 M
+fr	decimal	short	1.0E8	100 M
+fr	decimal	short	1.0E9	1 Md
+fr	decimal	short	1.0E10	10 Md
+fr	decimal	short	1.0E11	100 Md
+fr	decimal	short	1.0E12	1 Bn
+fr	decimal	short	1.0E13	10 Bn
+fr	decimal	short	1.0E14	100 Bn
+fr	decimal	short	1.0E15	1000 Bn
+fr	decimal	long	1000.0	mille
+fr	decimal	long	2000.0	2 mille
+fr	decimal	long	3000.0	3 mille
+fr	decimal	long	6000.0	6 mille
+fr	decimal	long	10000.0	10 mille
+fr	decimal	long	21000.0	21 mille
+fr	decimal	long	100000.0	100 mille
+fr	decimal	long	1000000.0	1 million
+fr	decimal	long	2000000.0	2 millions
+fr	decimal	long	3000000.0	3 millions
+fr	decimal	long	6000000.0	6 millions
+fr	decimal	long	1.0E7	10 millions
+fr	decimal	long	2.1E7	21 millions
+fr	decimal	long	1.0E8	100 millions
+fr	decimal	long	1.0E9	1 milliard
+fr	decimal	long	1.0E10	10 milliards
+fr	decimal	long	1.0E11	100 milliards
+fr	decimal	long	1.0E12	1 billion
+fr	decimal	long	1.0E13	10 billions
+fr	decimal	long	1.0E14	100 billions
+fr	decimal	long	1.0E15	1000 billions
+fr_CA	decimal	short	1000.0	1 k
+fr_CA	decimal	short	2000.0	2 k
+fr_CA	decimal	short	3000.0	3 k
+fr_CA	decimal	short	6000.0	6 k
+fr_CA	decimal	short	10000.0	10 k
+fr_CA	decimal	short	21000.0	21 k
+fr_CA	decimal	short	100000.0	100 k
+fr_CA	decimal	short	1000000.0	1 M
+fr_CA	decimal	short	2000000.0	2 M
+fr_CA	decimal	short	3000000.0	3 M
+fr_CA	decimal	short	6000000.0	6 M
+fr_CA	decimal	short	1.0E7	10 M
+fr_CA	decimal	short	2.1E7	21 M
+fr_CA	decimal	short	1.0E8	100 M
+fr_CA	decimal	short	1.0E9	1 G
+fr_CA	decimal	short	1.0E10	10 G
+fr_CA	decimal	short	1.0E11	100 G
+fr_CA	decimal	short	1.0E12	1 T
+fr_CA	decimal	short	1.0E13	10 T
+fr_CA	decimal	short	1.0E14	100 T
+fr_CA	decimal	short	1.0E15	1000 T
+fr_CA	decimal	long	1000.0	1 mille
+fr_CA	decimal	long	2000.0	2 mille
+fr_CA	decimal	long	3000.0	3 mille
+fr_CA	decimal	long	6000.0	6 mille
+fr_CA	decimal	long	10000.0	10 mille
+fr_CA	decimal	long	21000.0	21 mille
+fr_CA	decimal	long	100000.0	100 mille
+fr_CA	decimal	long	1000000.0	1 million
+fr_CA	decimal	long	2000000.0	2 millions
+fr_CA	decimal	long	3000000.0	3 millions
+fr_CA	decimal	long	6000000.0	6 millions
+fr_CA	decimal	long	1.0E7	10 millions
+fr_CA	decimal	long	2.1E7	21 millions
+fr_CA	decimal	long	1.0E8	100 millions
+fr_CA	decimal	long	1.0E9	1 milliard
+fr_CA	decimal	long	1.0E10	10 milliards
+fr_CA	decimal	long	1.0E11	100 milliards
+fr_CA	decimal	long	1.0E12	1 billion
+fr_CA	decimal	long	1.0E13	10 billions
+fr_CA	decimal	long	1.0E14	100 billions
+fr_CA	decimal	long	1.0E15	1000 billions
+ga	decimal	short	1000.0	1k
+ga	decimal	short	2000.0	2k
+ga	decimal	short	3000.0	3k
+ga	decimal	short	6000.0	6k
+ga	decimal	short	10000.0	10k
+ga	decimal	short	21000.0	21k
+ga	decimal	short	100000.0	100k
+ga	decimal	short	1000000.0	1M
+ga	decimal	short	2000000.0	2M
+ga	decimal	short	3000000.0	3M
+ga	decimal	short	6000000.0	6M
+ga	decimal	short	1.0E7	10M
+ga	decimal	short	2.1E7	21M
+ga	decimal	short	1.0E8	100M
+ga	decimal	short	1.0E9	1B
+ga	decimal	short	1.0E10	10B
+ga	decimal	short	1.0E11	100B
+ga	decimal	short	1.0E12	1T
+ga	decimal	short	1.0E13	10T
+ga	decimal	short	1.0E14	100T
+ga	decimal	short	1.0E15	1000T
+ga	decimal	long	1000.0	1 mhíle
+ga	decimal	long	2000.0	2 mhíle
+ga	decimal	long	3000.0	3 mhíle
+ga	decimal	long	6000.0	6 mhíle
+ga	decimal	long	10000.0	10 míle
+ga	decimal	long	21000.0	21 míle
+ga	decimal	long	100000.0	100 míle
+ga	decimal	long	1000000.0	1 mhilliún
+ga	decimal	long	2000000.0	2 mhilliún
+ga	decimal	long	3000000.0	3 mhilliún
+ga	decimal	long	6000000.0	6 mhilliún
+ga	decimal	long	1.0E7	10 milliún
+ga	decimal	long	2.1E7	21 milliún
+ga	decimal	long	1.0E8	100 milliún
+ga	decimal	long	1.0E9	1 bhilliún
+ga	decimal	long	1.0E10	10 mbilliún
+ga	decimal	long	1.0E11	100 billiún
+ga	decimal	long	1.0E12	1 trilliún
+ga	decimal	long	1.0E13	10 dtrilliún
+ga	decimal	long	1.0E14	100 trilliún
+ga	decimal	long	1.0E15	1000 trilliún
+gd	decimal	short	1000.0	1K
+gd	decimal	short	2000.0	2K
+gd	decimal	short	3000.0	3K
+gd	decimal	short	6000.0	6K
+gd	decimal	short	10000.0	10K
+gd	decimal	short	21000.0	21K
+gd	decimal	short	100000.0	100K
+gd	decimal	short	1000000.0	1M
+gd	decimal	short	2000000.0	2M
+gd	decimal	short	3000000.0	3M
+gd	decimal	short	6000000.0	6M
+gd	decimal	short	1.0E7	10M
+gd	decimal	short	2.1E7	21M
+gd	decimal	short	1.0E8	100M
+gd	decimal	short	1.0E9	1B
+gd	decimal	short	1.0E10	10B
+gd	decimal	short	1.0E11	100B
+gd	decimal	short	1.0E12	1T
+gd	decimal	short	1.0E13	10T
+gd	decimal	short	1.0E14	100T
+gd	decimal	short	1.0E15	1000T
+gd	decimal	long	1000.0	1 mhìle
+gd	decimal	long	2000.0	2 mhìle
+gd	decimal	long	3000.0	3 mìltean
+gd	decimal	long	6000.0	6 mìltean
+gd	decimal	long	10000.0	10 mìltean
+gd	decimal	long	21000.0	21 mìle
+gd	decimal	long	100000.0	100 mìle
+gd	decimal	long	1000000.0	1 mhillean
+gd	decimal	long	2000000.0	2 mhillean
+gd	decimal	long	3000000.0	3 milleanan
+gd	decimal	long	6000000.0	6 milleanan
+gd	decimal	long	1.0E7	10 milleanan
+gd	decimal	long	2.1E7	21 millean
+gd	decimal	long	1.0E8	100 millean
+gd	decimal	long	1.0E9	1 bhillean
+gd	decimal	long	1.0E10	10 billeanan
+gd	decimal	long	1.0E11	100 billean
+gd	decimal	long	1.0E12	1 trillean
+gd	decimal	long	1.0E13	10 trilleanan
+gd	decimal	long	1.0E14	100 trillean
+gd	decimal	long	1.0E15	1000 trillean
+gl	decimal	short	1000.0	1000
+gl	decimal	short	2000.0	2000
+gl	decimal	short	3000.0	3000
+gl	decimal	short	6000.0	6000
+gl	decimal	short	10000.0	10 000
+gl	decimal	short	21000.0	21 000
+gl	decimal	short	100000.0	100 000
+gl	decimal	short	1000000.0	1 M
+gl	decimal	short	2000000.0	2 M
+gl	decimal	short	3000000.0	3 M
+gl	decimal	short	6000000.0	6 M
+gl	decimal	short	1.0E7	10 M
+gl	decimal	short	2.1E7	21 M
+gl	decimal	short	1.0E8	100 M
+gl	decimal	short	1.0E9	1000 M
+gl	decimal	short	1.0E10	10 000 M
+gl	decimal	short	1.0E11	100 000 M
+gl	decimal	short	1.0E12	1 B
+gl	decimal	short	1.0E13	10 B
+gl	decimal	short	1.0E14	100 B
+gl	decimal	short	1.0E15	1000 B
+gl	decimal	long	1000.0	1000
+gl	decimal	long	2000.0	2000
+gl	decimal	long	3000.0	3000
+gl	decimal	long	6000.0	6000
+gl	decimal	long	10000.0	10 000
+gl	decimal	long	21000.0	21 000
+gl	decimal	long	100000.0	100 000
+gl	decimal	long	1000000.0	1 millón
+gl	decimal	long	2000000.0	2 millóns
+gl	decimal	long	3000000.0	3 millóns
+gl	decimal	long	6000000.0	6 millóns
+gl	decimal	long	1.0E7	10 millóns
+gl	decimal	long	2.1E7	21 millóns
+gl	decimal	long	1.0E8	100 millóns
+gl	decimal	long	1.0E9	1000 millóns
+gl	decimal	long	1.0E10	10 000 millóns
+gl	decimal	long	1.0E11	100 000 millóns
+gl	decimal	long	1.0E12	1 billón
+gl	decimal	long	1.0E13	10 billóns
+gl	decimal	long	1.0E14	100 billóns
+gl	decimal	long	1.0E15	1000 billóns
+gu	decimal	short	1000.0	1 હજાર
+gu	decimal	short	2000.0	2 હજાર
+gu	decimal	short	3000.0	3 હજાર
+gu	decimal	short	6000.0	6 હજાર
+gu	decimal	short	10000.0	10 હજાર
+gu	decimal	short	21000.0	21 હજાર
+gu	decimal	short	100000.0	1 લાખ
+gu	decimal	short	1000000.0	10 લાખ
+gu	decimal	short	2000000.0	20 લાખ
+gu	decimal	short	3000000.0	30 લાખ
+gu	decimal	short	6000000.0	60 લાખ
+gu	decimal	short	1.0E7	1 કરોડ
+gu	decimal	short	2.1E7	2.1 કરોડ
+gu	decimal	short	1.0E8	10 કરોડ
+gu	decimal	short	1.0E9	1 અબજ
+gu	decimal	short	1.0E10	10 અબજ
+gu	decimal	short	1.0E11	1 નિખર્વ
+gu	decimal	short	1.0E12	1 મહાપદ્મ
+gu	decimal	short	1.0E13	1 શંકુ
+gu	decimal	short	1.0E14	1 જલધિ
+gu	decimal	short	1.0E15	10 જલધિ
+gu	decimal	long	1000.0	1 હજાર
+gu	decimal	long	2000.0	2 હજાર
+gu	decimal	long	3000.0	3 હજાર
+gu	decimal	long	6000.0	6 હજાર
+gu	decimal	long	10000.0	10 હજાર
+gu	decimal	long	21000.0	21 હજાર
+gu	decimal	long	100000.0	1 લાખ
+gu	decimal	long	1000000.0	10 લાખ
+gu	decimal	long	2000000.0	20 લાખ
+gu	decimal	long	3000000.0	30 લાખ
+gu	decimal	long	6000000.0	60 લાખ
+gu	decimal	long	1.0E7	1 કરોડ
+gu	decimal	long	2.1E7	2.1 કરોડ
+gu	decimal	long	1.0E8	10 કરોડ
+gu	decimal	long	1.0E9	1 અબજ
+gu	decimal	long	1.0E10	10 અબજ
+gu	decimal	long	1.0E11	1 નિખર્વ
+gu	decimal	long	1.0E12	1 મહાપદ્મ
+gu	decimal	long	1.0E13	1 શંકુ
+gu	decimal	long	1.0E14	1 જલધિ
+gu	decimal	long	1.0E15	10 જલધિ
+ha	decimal	short	1000.0	1K
+ha	decimal	short	2000.0	2K
+ha	decimal	short	3000.0	3K
+ha	decimal	short	6000.0	6K
+ha	decimal	short	10000.0	10D
+ha	decimal	short	21000.0	21D
+ha	decimal	short	100000.0	100D
+ha	decimal	short	1000000.0	1M
+ha	decimal	short	2000000.0	2M
+ha	decimal	short	3000000.0	3M
+ha	decimal	short	6000000.0	6M
+ha	decimal	short	1.0E7	10M
+ha	decimal	short	2.1E7	21M
+ha	decimal	short	1.0E8	100M
+ha	decimal	short	1.0E9	1B
+ha	decimal	short	1.0E10	10B
+ha	decimal	short	1.0E11	100B
+ha	decimal	short	1.0E12	1T
+ha	decimal	short	1.0E13	10T
+ha	decimal	short	1.0E14	100T
+ha	decimal	short	1.0E15	1000T
+ha	decimal	long	1000.0	Dubu 1
+ha	decimal	long	2000.0	Dubu 2
+ha	decimal	long	3000.0	Dubu 3
+ha	decimal	long	6000.0	Dubu 6
+ha	decimal	long	10000.0	Dubu 10
+ha	decimal	long	21000.0	Dubu 21
+ha	decimal	long	100000.0	Dubu 100
+ha	decimal	long	1000000.0	Miliyan 1
+ha	decimal	long	2000000.0	Miliyan 2
+ha	decimal	long	3000000.0	Miliyan 3
+ha	decimal	long	6000000.0	Miliyan 6
+ha	decimal	long	1.0E7	Miliyan 10
+ha	decimal	long	2.1E7	Miliyan 21
+ha	decimal	long	1.0E8	Miliyan 100
+ha	decimal	long	1.0E9	Biliyan 1
+ha	decimal	long	1.0E10	Biliyan 10
+ha	decimal	long	1.0E11	Biliyan 100
+ha	decimal	long	1.0E12	Triliyan 1
+ha	decimal	long	1.0E13	Triliyan 10
+ha	decimal	long	1.0E14	Triliyan 100
+ha	decimal	long	1.0E15	Triliyan 1000
+he	decimal	short	1000.0	1K‏
+he	decimal	short	2000.0	2K‏
+he	decimal	short	3000.0	3K‏
+he	decimal	short	6000.0	6K‏
+he	decimal	short	10000.0	10K‏
+he	decimal	short	21000.0	21K‏
+he	decimal	short	100000.0	100K‏
+he	decimal	short	1000000.0	1M‏
+he	decimal	short	2000000.0	2M‏
+he	decimal	short	3000000.0	3M‏
+he	decimal	short	6000000.0	6M‏
+he	decimal	short	1.0E7	10M‏
+he	decimal	short	2.1E7	21M‏
+he	decimal	short	1.0E8	100M‏
+he	decimal	short	1.0E9	1B‏
+he	decimal	short	1.0E10	10B‏
+he	decimal	short	1.0E11	100B‏
+he	decimal	short	1.0E12	1T‏
+he	decimal	short	1.0E13	10T‏
+he	decimal	short	1.0E14	100T‏
+he	decimal	short	1.0E15	1000T‏
+he	decimal	long	1000.0	‏1 אלף
+he	decimal	long	2000.0	‏2 אלף
+he	decimal	long	3000.0	‏3 אלף
+he	decimal	long	6000.0	‏6 אלף
+he	decimal	long	10000.0	‏10 אלף
+he	decimal	long	21000.0	‏21 אלף
+he	decimal	long	100000.0	‏100 אלף
+he	decimal	long	1000000.0	‏1 מיליון
+he	decimal	long	2000000.0	‏2 מיליון
+he	decimal	long	3000000.0	‏3 מיליון
+he	decimal	long	6000000.0	‏6 מיליון
+he	decimal	long	1.0E7	‏10 מיליון
+he	decimal	long	2.1E7	‏21 מיליון
+he	decimal	long	1.0E8	‏100 מיליון
+he	decimal	long	1.0E9	‏1 מיליארד
+he	decimal	long	1.0E10	‏10 מיליארד
+he	decimal	long	1.0E11	‏100 מיליארד
+he	decimal	long	1.0E12	‏1 טריליון
+he	decimal	long	1.0E13	‏10 טריליון
+he	decimal	long	1.0E14	‏100 טריליון
+he	decimal	long	1.0E15	‏1000 טריליון
+hi	decimal	short	1000.0	1 हज़ार
+hi	decimal	short	2000.0	2 हज़ार
+hi	decimal	short	3000.0	3 हज़ार
+hi	decimal	short	6000.0	6 हज़ार
+hi	decimal	short	10000.0	10 हज़ार
+hi	decimal	short	21000.0	21 हज़ार
+hi	decimal	short	100000.0	1 लाख
+hi	decimal	short	1000000.0	10 लाख
+hi	decimal	short	2000000.0	20 लाख
+hi	decimal	short	3000000.0	30 लाख
+hi	decimal	short	6000000.0	60 लाख
+hi	decimal	short	1.0E7	1 क॰
+hi	decimal	short	2.1E7	2.1 क॰
+hi	decimal	short	1.0E8	10 क॰
+hi	decimal	short	1.0E9	1 अ॰
+hi	decimal	short	1.0E10	10 अ॰
+hi	decimal	short	1.0E11	1 ख॰
+hi	decimal	short	1.0E12	10 ख॰
+hi	decimal	short	1.0E13	1 नील
+hi	decimal	short	1.0E14	10 नील
+hi	decimal	short	1.0E15	100 नील
+hi	decimal	long	1000.0	1 हज़ार
+hi	decimal	long	2000.0	2 हज़ार
+hi	decimal	long	3000.0	3 हज़ार
+hi	decimal	long	6000.0	6 हज़ार
+hi	decimal	long	10000.0	10 हज़ार
+hi	decimal	long	21000.0	21 हज़ार
+hi	decimal	long	100000.0	1 लाख
+hi	decimal	long	1000000.0	10 लाख
+hi	decimal	long	2000000.0	20 लाख
+hi	decimal	long	3000000.0	30 लाख
+hi	decimal	long	6000000.0	60 लाख
+hi	decimal	long	1.0E7	1 करोड़
+hi	decimal	long	2.1E7	2.1 करोड़
+hi	decimal	long	1.0E8	10 करोड़
+hi	decimal	long	1.0E9	1 अरब
+hi	decimal	long	1.0E10	10 अरब
+hi	decimal	long	1.0E11	1 खरब
+hi	decimal	long	1.0E12	10 खरब
+hi	decimal	long	1.0E13	100 खरब
+hi	decimal	long	1.0E14	1000 खरब
+hi	decimal	long	1.0E15	10,000 खरब
+hi_Latn	decimal	short	1000.0	1K
+hi_Latn	decimal	short	2000.0	2K
+hi_Latn	decimal	short	3000.0	3K
+hi_Latn	decimal	short	6000.0	6K
+hi_Latn	decimal	short	10000.0	10K
+hi_Latn	decimal	short	21000.0	21K
+hi_Latn	decimal	short	100000.0	1L
+hi_Latn	decimal	short	1000000.0	10L
+hi_Latn	decimal	short	2000000.0	20L
+hi_Latn	decimal	short	3000000.0	30L
+hi_Latn	decimal	short	6000000.0	60L
+hi_Latn	decimal	short	1.0E7	1Cr
+hi_Latn	decimal	short	2.1E7	2.1Cr
+hi_Latn	decimal	short	1.0E8	10Cr
+hi_Latn	decimal	short	1.0E9	100Cr
+hi_Latn	decimal	short	1.0E10	1KCr
+hi_Latn	decimal	short	1.0E11	10KCr
+hi_Latn	decimal	short	1.0E12	1LCr
+hi_Latn	decimal	short	1.0E13	10LCr
+hi_Latn	decimal	short	1.0E14	100LCr
+hi_Latn	decimal	short	1.0E15	1000LCr
+hi_Latn	decimal	long	1000.0	1 thousand
+hi_Latn	decimal	long	2000.0	2 thousand
+hi_Latn	decimal	long	3000.0	3 thousand
+hi_Latn	decimal	long	6000.0	6 thousand
+hi_Latn	decimal	long	10000.0	10 thousand
+hi_Latn	decimal	long	21000.0	21 thousand
+hi_Latn	decimal	long	100000.0	1 lakh
+hi_Latn	decimal	long	1000000.0	10 lakh
+hi_Latn	decimal	long	2000000.0	20 lakh
+hi_Latn	decimal	long	3000000.0	30 lakh
+hi_Latn	decimal	long	6000000.0	60 lakh
+hi_Latn	decimal	long	1.0E7	1 crore
+hi_Latn	decimal	long	2.1E7	2.1 crore
+hi_Latn	decimal	long	1.0E8	10 crore
+hi_Latn	decimal	long	1.0E9	100 crore
+hi_Latn	decimal	long	1.0E10	1000 crore
+hi_Latn	decimal	long	1.0E11	10,000 crore
+hi_Latn	decimal	long	1.0E12	1 lakh crore
+hi_Latn	decimal	long	1.0E13	10 lakh crore
+hi_Latn	decimal	long	1.0E14	100 lakh crore
+hi_Latn	decimal	long	1.0E15	1000 lakh crore
+hr	decimal	short	1000.0	1 tis.
+hr	decimal	short	2000.0	2 tis.
+hr	decimal	short	3000.0	3 tis.
+hr	decimal	short	6000.0	6 tis.
+hr	decimal	short	10000.0	10 tis.
+hr	decimal	short	21000.0	21 tis.
+hr	decimal	short	100000.0	100 tis.
+hr	decimal	short	1000000.0	1 mil.
+hr	decimal	short	2000000.0	2 mil.
+hr	decimal	short	3000000.0	3 mil.
+hr	decimal	short	6000000.0	6 mil.
+hr	decimal	short	1.0E7	10 mil.
+hr	decimal	short	2.1E7	21 mil.
+hr	decimal	short	1.0E8	100 mil.
+hr	decimal	short	1.0E9	1 mlr.
+hr	decimal	short	1.0E10	10 mlr.
+hr	decimal	short	1.0E11	100 mlr.
+hr	decimal	short	1.0E12	1 bil.
+hr	decimal	short	1.0E13	10 bil.
+hr	decimal	short	1.0E14	100 bil.
+hr	decimal	short	1.0E15	1000 bil.
+hr	decimal	long	1000.0	1 tisuća
+hr	decimal	long	2000.0	2 tisuće
+hr	decimal	long	3000.0	3 tisuće
+hr	decimal	long	6000.0	6 tisuća
+hr	decimal	long	10000.0	10 tisuća
+hr	decimal	long	21000.0	21 tisuća
+hr	decimal	long	100000.0	100 tisuća
+hr	decimal	long	1000000.0	1 milijun
+hr	decimal	long	2000000.0	2 milijuna
+hr	decimal	long	3000000.0	3 milijuna
+hr	decimal	long	6000000.0	6 milijuna
+hr	decimal	long	1.0E7	10 milijuna
+hr	decimal	long	2.1E7	21 milijun
+hr	decimal	long	1.0E8	100 milijuna
+hr	decimal	long	1.0E9	1 milijarda
+hr	decimal	long	1.0E10	10 milijardi
+hr	decimal	long	1.0E11	100 milijardi
+hr	decimal	long	1.0E12	1 bilijun
+hr	decimal	long	1.0E13	10 bilijuna
+hr	decimal	long	1.0E14	100 bilijuna
+hr	decimal	long	1.0E15	1000 bilijuna
+hu	decimal	short	1000.0	1 E
+hu	decimal	short	2000.0	2 E
+hu	decimal	short	3000.0	3 E
+hu	decimal	short	6000.0	6 E
+hu	decimal	short	10000.0	10 E
+hu	decimal	short	21000.0	21 E
+hu	decimal	short	100000.0	100 E
+hu	decimal	short	1000000.0	1 M
+hu	decimal	short	2000000.0	2 M
+hu	decimal	short	3000000.0	3 M
+hu	decimal	short	6000000.0	6 M
+hu	decimal	short	1.0E7	10 M
+hu	decimal	short	2.1E7	21 M
+hu	decimal	short	1.0E8	100 M
+hu	decimal	short	1.0E9	1 Mrd
+hu	decimal	short	1.0E10	10 Mrd
+hu	decimal	short	1.0E11	100 Mrd
+hu	decimal	short	1.0E12	1 B
+hu	decimal	short	1.0E13	10 B
+hu	decimal	short	1.0E14	100 B
+hu	decimal	short	1.0E15	1000 B
+hu	decimal	long	1000.0	1 ezer
+hu	decimal	long	2000.0	2 ezer
+hu	decimal	long	3000.0	3 ezer
+hu	decimal	long	6000.0	6 ezer
+hu	decimal	long	10000.0	10 ezer
+hu	decimal	long	21000.0	21 ezer
+hu	decimal	long	100000.0	100 ezer
+hu	decimal	long	1000000.0	1 millió
+hu	decimal	long	2000000.0	2 millió
+hu	decimal	long	3000000.0	3 millió
+hu	decimal	long	6000000.0	6 millió
+hu	decimal	long	1.0E7	10 millió
+hu	decimal	long	2.1E7	21 millió
+hu	decimal	long	1.0E8	100 millió
+hu	decimal	long	1.0E9	1 milliárd
+hu	decimal	long	1.0E10	10 milliárd
+hu	decimal	long	1.0E11	100 milliárd
+hu	decimal	long	1.0E12	1 billió
+hu	decimal	long	1.0E13	10 billió
+hu	decimal	long	1.0E14	100 billió
+hu	decimal	long	1.0E15	1000 billió
+hy	decimal	short	1000.0	1 հզր
+hy	decimal	short	2000.0	2 հզր
+hy	decimal	short	3000.0	3 հզր
+hy	decimal	short	6000.0	6 հզր
+hy	decimal	short	10000.0	10 հզր
+hy	decimal	short	21000.0	21 հզր
+hy	decimal	short	100000.0	100 հզր
+hy	decimal	short	1000000.0	1 մլն
+hy	decimal	short	2000000.0	2 մլն
+hy	decimal	short	3000000.0	3 մլն
+hy	decimal	short	6000000.0	6 մլն
+hy	decimal	short	1.0E7	10 մլն
+hy	decimal	short	2.1E7	21 մլն
+hy	decimal	short	1.0E8	100 մլն
+hy	decimal	short	1.0E9	1 մլրդ
+hy	decimal	short	1.0E10	10 մլրդ
+hy	decimal	short	1.0E11	100 մլրդ
+hy	decimal	short	1.0E12	1 տրլն
+hy	decimal	short	1.0E13	10 տրլն
+hy	decimal	short	1.0E14	100 տրլն
+hy	decimal	short	1.0E15	1000 տրլն
+hy	decimal	long	1000.0	1 հազար
+hy	decimal	long	2000.0	2 հազար
+hy	decimal	long	3000.0	3 հազար
+hy	decimal	long	6000.0	6 հազար
+hy	decimal	long	10000.0	10 հազար
+hy	decimal	long	21000.0	21 հազար
+hy	decimal	long	100000.0	100 հազար
+hy	decimal	long	1000000.0	1 միլիոն
+hy	decimal	long	2000000.0	2 միլիոն
+hy	decimal	long	3000000.0	3 միլիոն
+hy	decimal	long	6000000.0	6 միլիոն
+hy	decimal	long	1.0E7	10 միլիոն
+hy	decimal	long	2.1E7	21 միլիոն
+hy	decimal	long	1.0E8	100 միլիոն
+hy	decimal	long	1.0E9	1 միլիարդ
+hy	decimal	long	1.0E10	10 միլիարդ
+hy	decimal	long	1.0E11	100 միլիարդ
+hy	decimal	long	1.0E12	1 տրիլիոն
+hy	decimal	long	1.0E13	10 տրիլիոն
+hy	decimal	long	1.0E14	100 տրիլիոն
+hy	decimal	long	1.0E15	1000 տրիլիոն
+id	decimal	short	1000.0	1 rb
+id	decimal	short	2000.0	2 rb
+id	decimal	short	3000.0	3 rb
+id	decimal	short	6000.0	6 rb
+id	decimal	short	10000.0	10 rb
+id	decimal	short	21000.0	21 rb
+id	decimal	short	100000.0	100 rb
+id	decimal	short	1000000.0	1 jt
+id	decimal	short	2000000.0	2 jt
+id	decimal	short	3000000.0	3 jt
+id	decimal	short	6000000.0	6 jt
+id	decimal	short	1.0E7	10 jt
+id	decimal	short	2.1E7	21 jt
+id	decimal	short	1.0E8	100 jt
+id	decimal	short	1.0E9	1 M
+id	decimal	short	1.0E10	10 M
+id	decimal	short	1.0E11	100 M
+id	decimal	short	1.0E12	1 T
+id	decimal	short	1.0E13	10 T
+id	decimal	short	1.0E14	100 T
+id	decimal	short	1.0E15	1000 T
+id	decimal	long	1000.0	1 ribu
+id	decimal	long	2000.0	2 ribu
+id	decimal	long	3000.0	3 ribu
+id	decimal	long	6000.0	6 ribu
+id	decimal	long	10000.0	10 ribu
+id	decimal	long	21000.0	21 ribu
+id	decimal	long	100000.0	100 ribu
+id	decimal	long	1000000.0	1 juta
+id	decimal	long	2000000.0	2 juta
+id	decimal	long	3000000.0	3 juta
+id	decimal	long	6000000.0	6 juta
+id	decimal	long	1.0E7	10 juta
+id	decimal	long	2.1E7	21 juta
+id	decimal	long	1.0E8	100 juta
+id	decimal	long	1.0E9	1 miliar
+id	decimal	long	1.0E10	10 miliar
+id	decimal	long	1.0E11	100 miliar
+id	decimal	long	1.0E12	1 triliun
+id	decimal	long	1.0E13	10 triliun
+id	decimal	long	1.0E14	100 triliun
+id	decimal	long	1.0E15	1000 triliun
+ig	decimal	short	1000.0	1K
+ig	decimal	short	2000.0	2K
+ig	decimal	short	3000.0	3K
+ig	decimal	short	6000.0	6K
+ig	decimal	short	10000.0	10K
+ig	decimal	short	21000.0	21K
+ig	decimal	short	100000.0	100K
+ig	decimal	short	1000000.0	1M
+ig	decimal	short	2000000.0	2M
+ig	decimal	short	3000000.0	3M
+ig	decimal	short	6000000.0	6M
+ig	decimal	short	1.0E7	10M
+ig	decimal	short	2.1E7	21M
+ig	decimal	short	1.0E8	100M
+ig	decimal	short	1.0E9	1G
+ig	decimal	short	1.0E10	10G
+ig	decimal	short	1.0E11	100G
+ig	decimal	short	1.0E12	1T
+ig	decimal	short	1.0E13	10T
+ig	decimal	short	1.0E14	100T
+ig	decimal	short	1.0E15	1000T
+ig	decimal	long	1000.0	1 puku
+ig	decimal	long	2000.0	2 puku
+ig	decimal	long	3000.0	3 puku
+ig	decimal	long	6000.0	6 puku
+ig	decimal	long	10000.0	10 puku
+ig	decimal	long	21000.0	21 puku
+ig	decimal	long	100000.0	100 puku
+ig	decimal	long	1000000.0	1 nde
+ig	decimal	long	2000000.0	2 nde
+ig	decimal	long	3000000.0	3 nde
+ig	decimal	long	6000000.0	6 nde
+ig	decimal	long	1.0E7	10 nde
+ig	decimal	long	2.1E7	21 nde
+ig	decimal	long	1.0E8	100 nde
+ig	decimal	long	1.0E9	1 ijeri
+ig	decimal	long	1.0E10	10 ijeri
+ig	decimal	long	1.0E11	100 ijeri
+ig	decimal	long	1.0E12	1 puku ijeri
+ig	decimal	long	1.0E13	10 puku ijeri
+ig	decimal	long	1.0E14	100 puku ijeri
+ig	decimal	long	1.0E15	1000 puku ijeri
+is	decimal	short	1000.0	1 þ.
+is	decimal	short	2000.0	2 þ.
+is	decimal	short	3000.0	3 þ.
+is	decimal	short	6000.0	6 þ.
+is	decimal	short	10000.0	10 þ.
+is	decimal	short	21000.0	21 þ.
+is	decimal	short	100000.0	100 þ.
+is	decimal	short	1000000.0	1 m.
+is	decimal	short	2000000.0	2 m.
+is	decimal	short	3000000.0	3 m.
+is	decimal	short	6000000.0	6 m.
+is	decimal	short	1.0E7	10 m.
+is	decimal	short	2.1E7	21 m.
+is	decimal	short	1.0E8	100 m.
+is	decimal	short	1.0E9	1 ma.
+is	decimal	short	1.0E10	10 ma.
+is	decimal	short	1.0E11	100 ma.
+is	decimal	short	1.0E12	1 bn
+is	decimal	short	1.0E13	10 bn
+is	decimal	short	1.0E14	100 bn
+is	decimal	short	1.0E15	1000 bn
+is	decimal	long	1000.0	1 þúsund
+is	decimal	long	2000.0	2 þúsund
+is	decimal	long	3000.0	3 þúsund
+is	decimal	long	6000.0	6 þúsund
+is	decimal	long	10000.0	10 þúsund
+is	decimal	long	21000.0	21 þúsund
+is	decimal	long	100000.0	100 þúsund
+is	decimal	long	1000000.0	1 milljón
+is	decimal	long	2000000.0	2 milljónir
+is	decimal	long	3000000.0	3 milljónir
+is	decimal	long	6000000.0	6 milljónir
+is	decimal	long	1.0E7	10 milljónir
+is	decimal	long	2.1E7	21 milljón
+is	decimal	long	1.0E8	100 milljónir
+is	decimal	long	1.0E9	1 milljarður
+is	decimal	long	1.0E10	10 milljarðar
+is	decimal	long	1.0E11	100 milljarðar
+is	decimal	long	1.0E12	1 billjón
+is	decimal	long	1.0E13	10 billjónir
+is	decimal	long	1.0E14	100 billjónir
+is	decimal	long	1.0E15	1000 billjónir
+it	decimal	short	1000.0	1K
+it	decimal	short	2000.0	2K
+it	decimal	short	3000.0	3K
+it	decimal	short	6000.0	6K
+it	decimal	short	10000.0	10K
+it	decimal	short	21000.0	21K
+it	decimal	short	100000.0	100K
+it	decimal	short	1000000.0	1 Mln
+it	decimal	short	2000000.0	2 Mln
+it	decimal	short	3000000.0	3 Mln
+it	decimal	short	6000000.0	6 Mln
+it	decimal	short	1.0E7	10 Mln
+it	decimal	short	2.1E7	21 Mln
+it	decimal	short	1.0E8	100 Mln
+it	decimal	short	1.0E9	1 Mld
+it	decimal	short	1.0E10	10 Mld
+it	decimal	short	1.0E11	100 Mld
+it	decimal	short	1.0E12	1 Bln
+it	decimal	short	1.0E13	10 Bln
+it	decimal	short	1.0E14	100 Bln
+it	decimal	short	1.0E15	1000 Bln
+it	decimal	long	1000.0	mille
+it	decimal	long	2000.0	2 mila
+it	decimal	long	3000.0	3 mila
+it	decimal	long	6000.0	6 mila
+it	decimal	long	10000.0	10 mila
+it	decimal	long	21000.0	21 mila
+it	decimal	long	100000.0	100 mila
+it	decimal	long	1000000.0	1 milione
+it	decimal	long	2000000.0	2 milioni
+it	decimal	long	3000000.0	3 milioni
+it	decimal	long	6000000.0	6 milioni
+it	decimal	long	1.0E7	10 milioni
+it	decimal	long	2.1E7	21 milioni
+it	decimal	long	1.0E8	100 milioni
+it	decimal	long	1.0E9	1 miliardo
+it	decimal	long	1.0E10	10 miliardi
+it	decimal	long	1.0E11	100 miliardi
+it	decimal	long	1.0E12	1 mille miliardi
+it	decimal	long	1.0E13	10 mila miliardi
+it	decimal	long	1.0E14	100 mila miliardi
+it	decimal	long	1.0E15	1000 mila miliardi
+ja	decimal	short	2000.0	2000
+ja	decimal	short	3000.0	3000
+ja	decimal	short	6000.0	6000
+ja	decimal	short	21000.0	2.1万
+ja	decimal	short	2000000.0	200万
+ja	decimal	short	3000000.0	300万
+ja	decimal	short	6000000.0	600万
+ja	decimal	short	2.1E7	2100万
+ja	decimal	short	1.0E13	10兆
+ja	decimal	short	1.0E14	100兆
+ja	decimal	short	1.0E15	1000兆
+ja	decimal	long	2000.0	2000
+ja	decimal	long	3000.0	3000
+ja	decimal	long	6000.0	6000
+ja	decimal	long	21000.0	2.1万
+ja	decimal	long	2000000.0	200万
+ja	decimal	long	3000000.0	300万
+ja	decimal	long	6000000.0	600万
+ja	decimal	long	2.1E7	2100万
+ja	decimal	long	1.0E13	10兆
+ja	decimal	long	1.0E14	100兆
+ja	decimal	long	1.0E15	1000兆
+jv	decimal	short	1000.0	1È
+jv	decimal	short	2000.0	2È
+jv	decimal	short	3000.0	3È
+jv	decimal	short	6000.0	6È
+jv	decimal	short	10000.0	10È
+jv	decimal	short	21000.0	21È
+jv	decimal	short	100000.0	100È
+jv	decimal	short	1000000.0	1Y
+jv	decimal	short	2000000.0	2Y
+jv	decimal	short	3000000.0	3Y
+jv	decimal	short	6000000.0	6Y
+jv	decimal	short	1.0E7	10Y
+jv	decimal	short	2.1E7	21Y
+jv	decimal	short	1.0E8	100Y
+jv	decimal	short	1.0E9	1M
+jv	decimal	short	1.0E10	10M
+jv	decimal	short	1.0E11	100M
+jv	decimal	short	1.0E12	1T
+jv	decimal	short	1.0E13	10T
+jv	decimal	short	1.0E14	100T
+jv	decimal	short	1.0E15	1000T
+jv	decimal	long	1000.0	1 èwu
+jv	decimal	long	2000.0	2 èwu
+jv	decimal	long	3000.0	3 èwu
+jv	decimal	long	6000.0	6 èwu
+jv	decimal	long	10000.0	10 èwu
+jv	decimal	long	21000.0	21 èwu
+jv	decimal	long	100000.0	100 èwu
+jv	decimal	long	1000000.0	1 yuta
+jv	decimal	long	2000000.0	2 yuta
+jv	decimal	long	3000000.0	3 yuta
+jv	decimal	long	6000000.0	6 yuta
+jv	decimal	long	1.0E7	10 yuta
+jv	decimal	long	2.1E7	21 yuta
+jv	decimal	long	1.0E8	100 yuta
+jv	decimal	long	1.0E9	1 milyar
+jv	decimal	long	1.0E10	10 milyar
+jv	decimal	long	1.0E11	100 milyar
+jv	decimal	long	1.0E12	1 trilyun
+jv	decimal	long	1.0E13	10 trilyun
+jv	decimal	long	1.0E14	100 trilyun
+jv	decimal	long	1.0E15	1000 trilyun
+ka	decimal	short	1000.0	1 ათ.
+ka	decimal	short	2000.0	2 ათ.
+ka	decimal	short	3000.0	3 ათ.
+ka	decimal	short	6000.0	6 ათ.
+ka	decimal	short	10000.0	10 ათ.
+ka	decimal	short	21000.0	21 ათ.
+ka	decimal	short	100000.0	100 ათ.
+ka	decimal	short	1000000.0	1 მლნ.
+ka	decimal	short	2000000.0	2 მლნ.
+ka	decimal	short	3000000.0	3 მლნ.
+ka	decimal	short	6000000.0	6 მლნ.
+ka	decimal	short	1.0E7	10 მლნ.
+ka	decimal	short	2.1E7	21 მლნ.
+ka	decimal	short	1.0E8	100 მლნ.
+ka	decimal	short	1.0E9	1 მლრდ.
+ka	decimal	short	1.0E10	10 მლრდ.
+ka	decimal	short	1.0E11	100 მლრ.
+ka	decimal	short	1.0E12	1 ტრლ.
+ka	decimal	short	1.0E13	10 ტრლ.
+ka	decimal	short	1.0E14	100 ტრლ.
+ka	decimal	short	1.0E15	1000 ტრლ.
+ka	decimal	long	1000.0	1 ათასი
+ka	decimal	long	2000.0	2 ათასი
+ka	decimal	long	3000.0	3 ათასი
+ka	decimal	long	6000.0	6 ათასი
+ka	decimal	long	10000.0	10 ათასი
+ka	decimal	long	21000.0	21 ათასი
+ka	decimal	long	100000.0	100 ათასი
+ka	decimal	long	1000000.0	1 მილიონი
+ka	decimal	long	2000000.0	2 მილიონი
+ka	decimal	long	3000000.0	3 მილიონი
+ka	decimal	long	6000000.0	6 მილიონი
+ka	decimal	long	1.0E7	10 მილიონი
+ka	decimal	long	2.1E7	21 მილიონი
+ka	decimal	long	1.0E8	100 მილიონი
+ka	decimal	long	1.0E9	1 მილიარდი
+ka	decimal	long	1.0E10	10 მილიარდი
+ka	decimal	long	1.0E11	100 მილიარდი
+ka	decimal	long	1.0E12	1 ტრილიონი
+ka	decimal	long	1.0E13	10 ტრილიონი
+ka	decimal	long	1.0E14	100 ტრილიონი
+ka	decimal	long	1.0E15	1000 ტრილიონი
+kk	decimal	short	1000.0	1 мың
+kk	decimal	short	2000.0	2 мың
+kk	decimal	short	3000.0	3 мың
+kk	decimal	short	6000.0	6 мың
+kk	decimal	short	10000.0	10 мың
+kk	decimal	short	21000.0	21 мың
+kk	decimal	short	100000.0	100 м.
+kk	decimal	short	1000000.0	1 млн
+kk	decimal	short	2000000.0	2 млн
+kk	decimal	short	3000000.0	3 млн
+kk	decimal	short	6000000.0	6 млн
+kk	decimal	short	1.0E7	10 млн
+kk	decimal	short	2.1E7	21 млн
+kk	decimal	short	1.0E8	100 млн
+kk	decimal	short	1.0E9	1 млрд
+kk	decimal	short	1.0E10	10 млрд
+kk	decimal	short	1.0E11	100 млрд
+kk	decimal	short	1.0E12	1 трлн
+kk	decimal	short	1.0E13	10 трлн
+kk	decimal	short	1.0E14	100 трлн
+kk	decimal	short	1.0E15	1000 трлн
+kk	decimal	long	1000.0	1 мың
+kk	decimal	long	2000.0	2 мың
+kk	decimal	long	3000.0	3 мың
+kk	decimal	long	6000.0	6 мың
+kk	decimal	long	10000.0	10 мың
+kk	decimal	long	21000.0	21 мың
+kk	decimal	long	100000.0	100 мың
+kk	decimal	long	1000000.0	1 миллион
+kk	decimal	long	2000000.0	2 миллион
+kk	decimal	long	3000000.0	3 миллион
+kk	decimal	long	6000000.0	6 миллион
+kk	decimal	long	1.0E7	10 миллион
+kk	decimal	long	2.1E7	21 миллион
+kk	decimal	long	1.0E8	100 миллион
+kk	decimal	long	1.0E9	1 миллиард
+kk	decimal	long	1.0E10	10 миллиард
+kk	decimal	long	1.0E11	100 миллиард
+kk	decimal	long	1.0E12	1 триллион
+kk	decimal	long	1.0E13	10 триллион
+kk	decimal	long	1.0E14	100 триллион
+kk	decimal	long	1.0E15	1000 триллион
+km	decimal	short	1000.0	1ពាន់
+km	decimal	short	2000.0	2ពាន់
+km	decimal	short	3000.0	3ពាន់
+km	decimal	short	6000.0	6ពាន់
+km	decimal	short	10000.0	10 ពាន់
+km	decimal	short	21000.0	21 ពាន់
+km	decimal	short	100000.0	100 ពាន់
+km	decimal	short	1000000.0	1 លាន
+km	decimal	short	2000000.0	2 លាន
+km	decimal	short	3000000.0	3 លាន
+km	decimal	short	6000000.0	6 លាន
+km	decimal	short	1.0E7	10 លាន
+km	decimal	short	2.1E7	21 លាន
+km	decimal	short	1.0E8	100 លាន
+km	decimal	short	1.0E9	1 ប៊ីលាន
+km	decimal	short	1.0E10	10 ប៊ីលាន
+km	decimal	short	1.0E11	100 ប៊ីលាន
+km	decimal	short	1.0E12	1 ទ្រីលាន
+km	decimal	short	1.0E13	10 ទ្រីលាន
+km	decimal	short	1.0E14	100 ទ្រីលាន
+km	decimal	short	1.0E15	1000 ទ្រីលាន
+km	decimal	long	1000.0	1 ពាន់
+km	decimal	long	2000.0	2 ពាន់
+km	decimal	long	3000.0	3 ពាន់
+km	decimal	long	6000.0	6 ពាន់
+km	decimal	long	10000.0	10 ពាន់
+km	decimal	long	21000.0	21 ពាន់
+km	decimal	long	100000.0	100ពាន់
+km	decimal	long	1000000.0	1 លាន
+km	decimal	long	2000000.0	2 លាន
+km	decimal	long	3000000.0	3 លាន
+km	decimal	long	6000000.0	6 លាន
+km	decimal	long	1.0E7	10 លាន
+km	decimal	long	2.1E7	21 លាន
+km	decimal	long	1.0E8	100 លាន
+km	decimal	long	1.0E9	1 ប៊ីលាន
+km	decimal	long	1.0E10	10 ប៊ីលាន
+km	decimal	long	1.0E11	100 ប៊ីលាន
+km	decimal	long	1.0E12	1 ទ្រីលាន
+km	decimal	long	1.0E13	10 ទ្រីលាន
+km	decimal	long	1.0E14	100 ទ្រីលាន
+km	decimal	long	1.0E15	1000 ទ្រីលាន
+kn	decimal	short	1000.0	1ಸಾ
+kn	decimal	short	2000.0	2ಸಾ
+kn	decimal	short	3000.0	3ಸಾ
+kn	decimal	short	6000.0	6ಸಾ
+kn	decimal	short	10000.0	10ಸಾ
+kn	decimal	short	21000.0	21ಸಾ
+kn	decimal	short	100000.0	100ಸಾ
+kn	decimal	short	1000000.0	1ಮಿ
+kn	decimal	short	2000000.0	2ಮಿ
+kn	decimal	short	3000000.0	3ಮಿ
+kn	decimal	short	6000000.0	6ಮಿ
+kn	decimal	short	1.0E7	10ಮಿ
+kn	decimal	short	2.1E7	21ಮಿ
+kn	decimal	short	1.0E8	100ಮಿ
+kn	decimal	short	1.0E9	1ಬಿ
+kn	decimal	short	1.0E10	10ಬಿ
+kn	decimal	short	1.0E11	100ಬಿ
+kn	decimal	short	1.0E12	1ಟ್ರಿ
+kn	decimal	short	1.0E13	10ಟ್ರಿ
+kn	decimal	short	1.0E14	100ಟ್ರಿ
+kn	decimal	short	1.0E15	1000ಟ್ರಿ
+kn	decimal	long	1000.0	1 ಸಾವಿರ
+kn	decimal	long	2000.0	2 ಸಾವಿರ
+kn	decimal	long	3000.0	3 ಸಾವಿರ
+kn	decimal	long	6000.0	6 ಸಾವಿರ
+kn	decimal	long	10000.0	10 ಸಾವಿರ
+kn	decimal	long	21000.0	21 ಸಾವಿರ
+kn	decimal	long	100000.0	100 ಸಾವಿರ
+kn	decimal	long	1000000.0	1 ಮಿಲಿಯನ್
+kn	decimal	long	2000000.0	2 ಮಿಲಿಯನ್
+kn	decimal	long	3000000.0	3 ಮಿಲಿಯನ್
+kn	decimal	long	6000000.0	6 ಮಿಲಿಯನ್
+kn	decimal	long	1.0E7	10 ಮಿಲಿಯನ್
+kn	decimal	long	2.1E7	21 ಮಿಲಿಯನ್
+kn	decimal	long	1.0E8	100 ಮಿಲಿಯನ್
+kn	decimal	long	1.0E9	1 ಬಿಲಿಯನ್
+kn	decimal	long	1.0E10	10 ಬಿಲಿಯನ್
+kn	decimal	long	1.0E11	100 ಬಿಲಿಯನ್
+kn	decimal	long	1.0E12	1 ಟ್ರಿಲಿಯನ್‌
+kn	decimal	long	1.0E13	10 ಟ್ರಿಲಿಯನ್‌
+kn	decimal	long	1.0E14	100 ಟ್ರಿಲಿಯನ್‌
+kn	decimal	long	1.0E15	1000 ಟ್ರಿಲಿಯನ್‌
+ko	decimal	short	1000.0	1천
+ko	decimal	short	2000.0	2천
+ko	decimal	short	3000.0	3천
+ko	decimal	short	6000.0	6천
+ko	decimal	short	10000.0	1만
+ko	decimal	short	21000.0	2.1만
+ko	decimal	short	100000.0	10만
+ko	decimal	short	1000000.0	100만
+ko	decimal	short	2000000.0	200만
+ko	decimal	short	3000000.0	300만
+ko	decimal	short	6000000.0	600만
+ko	decimal	short	1.0E7	1000만
+ko	decimal	short	2.1E7	2100만
+ko	decimal	short	1.0E8	1억
+ko	decimal	short	1.0E9	10억
+ko	decimal	short	1.0E10	100억
+ko	decimal	short	1.0E11	1000억
+ko	decimal	short	1.0E12	1조
+ko	decimal	short	1.0E13	10조
+ko	decimal	short	1.0E14	100조
+ko	decimal	short	1.0E15	1000조
+ko	decimal	long	1000.0	1천
+ko	decimal	long	2000.0	2천
+ko	decimal	long	3000.0	3천
+ko	decimal	long	6000.0	6천
+ko	decimal	long	10000.0	1만
+ko	decimal	long	21000.0	2.1만
+ko	decimal	long	100000.0	10만
+ko	decimal	long	1000000.0	100만
+ko	decimal	long	2000000.0	200만
+ko	decimal	long	3000000.0	300만
+ko	decimal	long	6000000.0	600만
+ko	decimal	long	1.0E7	1000만
+ko	decimal	long	2.1E7	2100만
+ko	decimal	long	1.0E8	1억
+ko	decimal	long	1.0E9	10억
+ko	decimal	long	1.0E10	100억
+ko	decimal	long	1.0E11	1000억
+ko	decimal	long	1.0E12	1조
+ko	decimal	long	1.0E13	10조
+ko	decimal	long	1.0E14	100조
+ko	decimal	long	1.0E15	1000조
+kok	decimal	short	1000.0	1हज
+kok	decimal	short	2000.0	2हज
+kok	decimal	short	3000.0	3हज
+kok	decimal	short	6000.0	6हज
+kok	decimal	short	10000.0	10हज
+kok	decimal	short	21000.0	21हज
+kok	decimal	short	100000.0	1लाख
+kok	decimal	short	1000000.0	10लाख
+kok	decimal	short	2000000.0	20लाख
+kok	decimal	short	3000000.0	30लाख
+kok	decimal	short	6000000.0	60लाख
+kok	decimal	short	1.0E7	1कोटी
+kok	decimal	short	2.1E7	2.1कोटी
+kok	decimal	short	1.0E8	10कोटी
+kok	decimal	short	1.0E9	1अब्ज
+kok	decimal	short	1.0E10	10अब्ज
+kok	decimal	short	1.0E11	1निख
+kok	decimal	short	1.0E12	10निख
+kok	decimal	short	1.0E13	100निख
+kok	decimal	short	1.0E14	1हज.निख.
+kok	decimal	short	1.0E15	10हज.निख.
+kok	decimal	long	1000.0	1हज
+kok	decimal	long	2000.0	2 हजार
+kok	decimal	long	3000.0	3 हजार
+kok	decimal	long	6000.0	6 हजार
+kok	decimal	long	10000.0	10 हजार
+kok	decimal	long	21000.0	21 हजार
+kok	decimal	long	100000.0	1लाख
+kok	decimal	long	1000000.0	10 लाख
+kok	decimal	long	2000000.0	20 लाख
+kok	decimal	long	3000000.0	30 लाख
+kok	decimal	long	6000000.0	60 लाख
+kok	decimal	long	1.0E7	1कोटी
+kok	decimal	long	2.1E7	2.1 कोटी
+kok	decimal	long	1.0E8	10 कोटी
+kok	decimal	long	1.0E9	1अब्ज
+kok	decimal	long	1.0E10	10 अब्ज
+kok	decimal	long	1.0E11	1निख
+kok	decimal	long	1.0E12	10 निखर्व
+kok	decimal	long	1.0E13	100 निखर्व
+kok	decimal	long	1.0E14	1हज.निख.
+kok	decimal	long	1.0E15	10 हजार निखर्व
+ky	decimal	short	1000.0	1 миң
+ky	decimal	short	2000.0	2 миң
+ky	decimal	short	3000.0	3 миң
+ky	decimal	short	6000.0	6 миң
+ky	decimal	short	10000.0	10 миң
+ky	decimal	short	21000.0	21 миң
+ky	decimal	short	100000.0	100 миң
+ky	decimal	short	1000000.0	1 млн
+ky	decimal	short	2000000.0	2 млн
+ky	decimal	short	3000000.0	3 млн
+ky	decimal	short	6000000.0	6 млн
+ky	decimal	short	1.0E7	10 млн
+ky	decimal	short	2.1E7	21 млн
+ky	decimal	short	1.0E8	100 млн
+ky	decimal	short	1.0E9	1 млд
+ky	decimal	short	1.0E10	10 млд
+ky	decimal	short	1.0E11	100 млд
+ky	decimal	short	1.0E12	1 трлн
+ky	decimal	short	1.0E13	10 трлн
+ky	decimal	short	1.0E14	100 трлн
+ky	decimal	short	1.0E15	1000 трлн
+ky	decimal	long	1000.0	1 миң
+ky	decimal	long	2000.0	2 миң
+ky	decimal	long	3000.0	3 миң
+ky	decimal	long	6000.0	6 миң
+ky	decimal	long	10000.0	10 миң
+ky	decimal	long	21000.0	21 миң
+ky	decimal	long	100000.0	100 миң
+ky	decimal	long	1000000.0	1 миллион
+ky	decimal	long	2000000.0	2 миллион
+ky	decimal	long	3000000.0	3 миллион
+ky	decimal	long	6000000.0	6 миллион
+ky	decimal	long	1.0E7	10 миллион
+ky	decimal	long	2.1E7	21 миллион
+ky	decimal	long	1.0E8	100 миллион
+ky	decimal	long	1.0E9	1 миллиард
+ky	decimal	long	1.0E10	10 миллиард
+ky	decimal	long	1.0E11	100 миллиард
+ky	decimal	long	1.0E12	1 триллион
+ky	decimal	long	1.0E13	10 триллион
+ky	decimal	long	1.0E14	100 триллион
+ky	decimal	long	1.0E15	1000 триллион
+lo	decimal	short	1000.0	1 ພັນ
+lo	decimal	short	2000.0	2 ພັນ
+lo	decimal	short	3000.0	3 ພັນ
+lo	decimal	short	6000.0	6 ພັນ
+lo	decimal	short	10000.0	10 ພັນ
+lo	decimal	short	21000.0	21 ພັນ
+lo	decimal	short	100000.0	100 ພັນ
+lo	decimal	short	1000000.0	1 ລ້ານ
+lo	decimal	short	2000000.0	2 ລ້ານ
+lo	decimal	short	3000000.0	3 ລ້ານ
+lo	decimal	short	6000000.0	6 ລ້ານ
+lo	decimal	short	1.0E7	10 ລ້ານ
+lo	decimal	short	2.1E7	21 ລ້ານ
+lo	decimal	short	1.0E8	100 ລ້ານ
+lo	decimal	short	1.0E9	1 ຕື້
+lo	decimal	short	1.0E10	10 ຕື້
+lo	decimal	short	1.0E11	100 ຕື້
+lo	decimal	short	1.0E12	1 ລ້ານລ້ານ
+lo	decimal	short	1.0E13	10ລລ
+lo	decimal	short	1.0E14	100ລລ
+lo	decimal	short	1.0E15	1000ລລ
+lo	decimal	long	1000.0	1 ພັນ
+lo	decimal	long	2000.0	2 ພັນ
+lo	decimal	long	3000.0	3 ພັນ
+lo	decimal	long	6000.0	6 ພັນ
+lo	decimal	long	10000.0	10 ພັນ
+lo	decimal	long	21000.0	21 ພັນ
+lo	decimal	long	100000.0	1 ແສນ
+lo	decimal	long	1000000.0	1 ລ້ານ
+lo	decimal	long	2000000.0	2 ລ້ານ
+lo	decimal	long	3000000.0	3 ລ້ານ
+lo	decimal	long	6000000.0	6 ລ້ານ
+lo	decimal	long	1.0E7	10 ລ້ານ
+lo	decimal	long	2.1E7	21 ລ້ານ
+lo	decimal	long	1.0E8	100 ລ້ານ
+lo	decimal	long	1.0E9	1 ຕື້
+lo	decimal	long	1.0E10	10 ຕື້
+lo	decimal	long	1.0E11	100 ຕື້
+lo	decimal	long	1.0E12	1 ລ້ານລ້ານ
+lo	decimal	long	1.0E13	10 ລ້ານລ້ານ
+lo	decimal	long	1.0E14	100 ລ້ານລ້ານ
+lo	decimal	long	1.0E15	1000 ລ້ານລ້ານ
+lt	decimal	short	1000.0	1 tūkst.
+lt	decimal	short	2000.0	2 tūkst.
+lt	decimal	short	3000.0	3 tūkst.
+lt	decimal	short	6000.0	6 tūkst.
+lt	decimal	short	10000.0	10 tūkst.
+lt	decimal	short	21000.0	21 tūkst.
+lt	decimal	short	100000.0	100 tūkst.
+lt	decimal	short	1000000.0	1 mln.
+lt	decimal	short	2000000.0	2 mln.
+lt	decimal	short	3000000.0	3 mln.
+lt	decimal	short	6000000.0	6 mln.
+lt	decimal	short	1.0E7	10 mln.
+lt	decimal	short	2.1E7	21 mln.
+lt	decimal	short	1.0E8	100 mln.
+lt	decimal	short	1.0E9	1 mlrd.
+lt	decimal	short	1.0E10	10 mlrd.
+lt	decimal	short	1.0E11	100 mlrd.
+lt	decimal	short	1.0E12	1 trln.
+lt	decimal	short	1.0E13	10 trln.
+lt	decimal	short	1.0E14	100 trln.
+lt	decimal	short	1.0E15	1000 trln.
+lt	decimal	long	1000.0	1 tūkstantis
+lt	decimal	long	2000.0	2 tūkstančiai
+lt	decimal	long	3000.0	3 tūkstančiai
+lt	decimal	long	6000.0	6 tūkstančiai
+lt	decimal	long	10000.0	10 tūkstančių
+lt	decimal	long	21000.0	21 tūkstantis
+lt	decimal	long	100000.0	100 tūkstančių
+lt	decimal	long	1000000.0	1 milijonas
+lt	decimal	long	2000000.0	2 milijonai
+lt	decimal	long	3000000.0	3 milijonai
+lt	decimal	long	6000000.0	6 milijonai
+lt	decimal	long	1.0E7	10 milijonų
+lt	decimal	long	2.1E7	21 milijonas
+lt	decimal	long	1.0E8	100 milijonų
+lt	decimal	long	1.0E9	1 milijardas
+lt	decimal	long	1.0E10	10 milijardų
+lt	decimal	long	1.0E11	100 milijardų
+lt	decimal	long	1.0E12	1 trilijonas
+lt	decimal	long	1.0E13	10 trilijonų
+lt	decimal	long	1.0E14	100 trilijonų
+lt	decimal	long	1.0E15	1000 trilijonų
+lv	decimal	short	1000.0	1 tūkst.
+lv	decimal	short	2000.0	2 tūkst.
+lv	decimal	short	3000.0	3 tūkst.
+lv	decimal	short	6000.0	6 tūkst.
+lv	decimal	short	10000.0	10 tūkst.
+lv	decimal	short	21000.0	21 tūkst.
+lv	decimal	short	100000.0	100 tūkst.
+lv	decimal	short	1000000.0	1 milj.
+lv	decimal	short	2000000.0	2 milj.
+lv	decimal	short	3000000.0	3 milj.
+lv	decimal	short	6000000.0	6 milj.
+lv	decimal	short	1.0E7	10 milj.
+lv	decimal	short	2.1E7	21 milj.
+lv	decimal	short	1.0E8	100 milj.
+lv	decimal	short	1.0E9	1 mljrd.
+lv	decimal	short	1.0E10	10 mljrd.
+lv	decimal	short	1.0E11	100 mljrd.
+lv	decimal	short	1.0E12	1 trilj.
+lv	decimal	short	1.0E13	10 trilj.
+lv	decimal	short	1.0E14	100 trilj.
+lv	decimal	short	1.0E15	1000 trilj.
+lv	decimal	long	1000.0	1 tūkstotis
+lv	decimal	long	2000.0	2 tūkstoši
+lv	decimal	long	3000.0	3 tūkstoši
+lv	decimal	long	6000.0	6 tūkstoši
+lv	decimal	long	10000.0	10 tūkstoši
+lv	decimal	long	21000.0	21 tūkstotis
+lv	decimal	long	100000.0	100 tūkstoši
+lv	decimal	long	1000000.0	1 miljons
+lv	decimal	long	2000000.0	2 miljoni
+lv	decimal	long	3000000.0	3 miljoni
+lv	decimal	long	6000000.0	6 miljoni
+lv	decimal	long	1.0E7	10 miljoni
+lv	decimal	long	2.1E7	21 miljons
+lv	decimal	long	1.0E8	100 miljoni
+lv	decimal	long	1.0E9	1 miljards
+lv	decimal	long	1.0E10	10 miljardi
+lv	decimal	long	1.0E11	100 miljardi
+lv	decimal	long	1.0E12	1 triljons
+lv	decimal	long	1.0E13	10 triljoni
+lv	decimal	long	1.0E14	100 triljoni
+lv	decimal	long	1.0E15	1000 triljoni
+mk	decimal	short	1000.0	1 илј.
+mk	decimal	short	2000.0	2 илј.
+mk	decimal	short	3000.0	3 илј.
+mk	decimal	short	6000.0	6 илј.
+mk	decimal	short	10000.0	10 илј.
+mk	decimal	short	21000.0	21 илј.
+mk	decimal	short	100000.0	100 илј.
+mk	decimal	short	1000000.0	1 мил.
+mk	decimal	short	2000000.0	2 мил.
+mk	decimal	short	3000000.0	3 мил.
+mk	decimal	short	6000000.0	6 мил.
+mk	decimal	short	1.0E7	10 мил.
+mk	decimal	short	2.1E7	21 мил.
+mk	decimal	short	1.0E8	100 М
+mk	decimal	short	1.0E9	1 милј.
+mk	decimal	short	1.0E10	10 милј.
+mk	decimal	short	1.0E11	100 ми.
+mk	decimal	short	1.0E12	1 бил.
+mk	decimal	short	1.0E13	10 бил.
+mk	decimal	short	1.0E14	100 бил.
+mk	decimal	short	1.0E15	1000 бил.
+mk	decimal	long	1000.0	1 илјада
+mk	decimal	long	2000.0	2 илјади
+mk	decimal	long	3000.0	3 илјади
+mk	decimal	long	6000.0	6 илјади
+mk	decimal	long	10000.0	10 илјади
+mk	decimal	long	21000.0	21 илјада
+mk	decimal	long	100000.0	100 илјади
+mk	decimal	long	1000000.0	1 милион
+mk	decimal	long	2000000.0	2 милиони
+mk	decimal	long	3000000.0	3 милиони
+mk	decimal	long	6000000.0	6 милиони
+mk	decimal	long	1.0E7	10 милиони
+mk	decimal	long	2.1E7	21 милион
+mk	decimal	long	1.0E8	100 милиони
+mk	decimal	long	1.0E9	1 милијарда
+mk	decimal	long	1.0E10	10 милијарди
+mk	decimal	long	1.0E11	100 милијарди
+mk	decimal	long	1.0E12	1 билион
+mk	decimal	long	1.0E13	10 билиони
+mk	decimal	long	1.0E14	100 билиони
+mk	decimal	long	1.0E15	1000 билиони
+ml	decimal	short	1000.0	1K
+ml	decimal	short	2000.0	2K
+ml	decimal	short	3000.0	3K
+ml	decimal	short	6000.0	6K
+ml	decimal	short	10000.0	10K
+ml	decimal	short	21000.0	21K
+ml	decimal	short	100000.0	100K
+ml	decimal	short	1000000.0	1M
+ml	decimal	short	2000000.0	2M
+ml	decimal	short	3000000.0	3M
+ml	decimal	short	6000000.0	6M
+ml	decimal	short	1.0E7	10M
+ml	decimal	short	2.1E7	21M
+ml	decimal	short	1.0E8	100M
+ml	decimal	short	1.0E9	1B
+ml	decimal	short	1.0E10	10B
+ml	decimal	short	1.0E11	100B
+ml	decimal	short	1.0E12	1T
+ml	decimal	short	1.0E13	10T
+ml	decimal	short	1.0E14	100T
+ml	decimal	short	1.0E15	1000T
+ml	decimal	long	1000.0	1 ആയിരം
+ml	decimal	long	2000.0	2 ആയിരം
+ml	decimal	long	3000.0	3 ആയിരം
+ml	decimal	long	6000.0	6 ആയിരം
+ml	decimal	long	10000.0	10 ആയിരം
+ml	decimal	long	21000.0	21 ആയിരം
+ml	decimal	long	100000.0	100 ആയിരം
+ml	decimal	long	1000000.0	1 ദശലക്ഷം
+ml	decimal	long	2000000.0	2 ദശലക്ഷം
+ml	decimal	long	3000000.0	3 ദശലക്ഷം
+ml	decimal	long	6000000.0	6 ദശലക്ഷം
+ml	decimal	long	1.0E7	10 ദശലക്ഷം
+ml	decimal	long	2.1E7	21 ദശലക്ഷം
+ml	decimal	long	1.0E8	100 ദശലക്ഷം
+ml	decimal	long	1.0E9	1 ബില്യൺ
+ml	decimal	long	1.0E10	10 ബില്യൺ
+ml	decimal	long	1.0E11	100 ബില്യൺ
+ml	decimal	long	1.0E12	1 ട്രില്യൺ
+ml	decimal	long	1.0E13	10 ട്രില്യൺ
+ml	decimal	long	1.0E14	100 ട്രില്യൺ
+ml	decimal	long	1.0E15	1000 ട്രില്യൺ
+mn	decimal	short	1000.0	1 мян
+mn	decimal	short	2000.0	2 мян
+mn	decimal	short	3000.0	3 мян
+mn	decimal	short	6000.0	6 мян
+mn	decimal	short	10000.0	10 мян
+mn	decimal	short	21000.0	21 мян
+mn	decimal	short	100000.0	100 мян
+mn	decimal	short	1000000.0	1 сая
+mn	decimal	short	2000000.0	2 сая
+mn	decimal	short	3000000.0	3 сая
+mn	decimal	short	6000000.0	6 сая
+mn	decimal	short	1.0E7	10 сая
+mn	decimal	short	2.1E7	21 сая
+mn	decimal	short	1.0E8	100 сая
+mn	decimal	short	1.0E9	1 тэрбум
+mn	decimal	short	1.0E10	10 тэрбум
+mn	decimal	short	1.0E11	100 т.бум
+mn	decimal	short	1.0E12	1 их наяд
+mn	decimal	short	1.0E13	10 и.наяд
+mn	decimal	short	1.0E14	100 их наяд
+mn	decimal	short	1.0E15	1000 их наяд
+mn	decimal	long	1000.0	1 мянга
+mn	decimal	long	2000.0	2 мянга
+mn	decimal	long	3000.0	3 мянга
+mn	decimal	long	6000.0	6 мянга
+mn	decimal	long	10000.0	10 мянга
+mn	decimal	long	21000.0	21 мянга
+mn	decimal	long	100000.0	100 мянга
+mn	decimal	long	1000000.0	1 сая
+mn	decimal	long	2000000.0	2 сая
+mn	decimal	long	3000000.0	3 сая
+mn	decimal	long	6000000.0	6 сая
+mn	decimal	long	1.0E7	10 сая
+mn	decimal	long	2.1E7	21 сая
+mn	decimal	long	1.0E8	100 сая
+mn	decimal	long	1.0E9	1 тэрбум
+mn	decimal	long	1.0E10	10 тэрбум
+mn	decimal	long	1.0E11	100 тэрбум
+mn	decimal	long	1.0E12	1 их наяд
+mn	decimal	long	1.0E13	10 их наяд
+mn	decimal	long	1.0E14	100 их наяд
+mn	decimal	long	1.0E15	1000 их наяд
+mr	decimal	short	1000.0	१ ह
+mr	decimal	short	2000.0	२ ह
+mr	decimal	short	3000.0	३ ह
+mr	decimal	short	6000.0	६ ह
+mr	decimal	short	10000.0	१० ह
+mr	decimal	short	21000.0	२१ ह
+mr	decimal	short	100000.0	१ लाख
+mr	decimal	short	1000000.0	१० लाख
+mr	decimal	short	2000000.0	२० लाख
+mr	decimal	short	3000000.0	३० लाख
+mr	decimal	short	6000000.0	६० लाख
+mr	decimal	short	1.0E7	१ कोटी
+mr	decimal	short	2.1E7	२.१ कोटी
+mr	decimal	short	1.0E8	१० कोटी
+mr	decimal	short	1.0E9	१ अब्ज
+mr	decimal	short	1.0E10	१० अब्ज
+mr	decimal	short	1.0E11	१ खर्व
+mr	decimal	short	1.0E12	१० खर्व
+mr	decimal	short	1.0E13	१ पद्म
+mr	decimal	short	1.0E14	१० पद्म
+mr	decimal	short	1.0E15	१०० पद्म
+mr	decimal	long	1000.0	१ हजार
+mr	decimal	long	2000.0	२ हजार
+mr	decimal	long	3000.0	३ हजार
+mr	decimal	long	6000.0	६ हजार
+mr	decimal	long	10000.0	१० हजार
+mr	decimal	long	21000.0	२१ हजार
+mr	decimal	long	100000.0	१ लाख
+mr	decimal	long	1000000.0	१० लाख
+mr	decimal	long	2000000.0	२० लाख
+mr	decimal	long	3000000.0	३० लाख
+mr	decimal	long	6000000.0	६० लाख
+mr	decimal	long	1.0E7	१ कोटी
+mr	decimal	long	2.1E7	२.१ कोटी
+mr	decimal	long	1.0E8	१० कोटी
+mr	decimal	long	1.0E9	१ अब्ज
+mr	decimal	long	1.0E10	१० अब्ज
+mr	decimal	long	1.0E11	१ खर्व
+mr	decimal	long	1.0E12	१० खर्व
+mr	decimal	long	1.0E13	१ पद्म
+mr	decimal	long	1.0E14	१० पद्म
+mr	decimal	long	1.0E15	१०० पद्म
+ms	decimal	short	1000.0	1K
+ms	decimal	short	2000.0	2K
+ms	decimal	short	3000.0	3K
+ms	decimal	short	6000.0	6K
+ms	decimal	short	10000.0	10K
+ms	decimal	short	21000.0	21K
+ms	decimal	short	100000.0	100K
+ms	decimal	short	1000000.0	1J
+ms	decimal	short	2000000.0	2J
+ms	decimal	short	3000000.0	3J
+ms	decimal	short	6000000.0	6J
+ms	decimal	short	1.0E7	10J
+ms	decimal	short	2.1E7	21J
+ms	decimal	short	1.0E8	100J
+ms	decimal	short	1.0E9	1B
+ms	decimal	short	1.0E10	10B
+ms	decimal	short	1.0E11	100B
+ms	decimal	short	1.0E12	1T
+ms	decimal	short	1.0E13	10T
+ms	decimal	short	1.0E14	100T
+ms	decimal	short	1.0E15	1000T
+ms	decimal	long	1000.0	1 ribu
+ms	decimal	long	2000.0	2 ribu
+ms	decimal	long	3000.0	3 ribu
+ms	decimal	long	6000.0	6 ribu
+ms	decimal	long	10000.0	10 ribu
+ms	decimal	long	21000.0	21 ribu
+ms	decimal	long	100000.0	100 ribu
+ms	decimal	long	1000000.0	1 juta
+ms	decimal	long	2000000.0	2 juta
+ms	decimal	long	3000000.0	3 juta
+ms	decimal	long	6000000.0	6 juta
+ms	decimal	long	1.0E7	10 juta
+ms	decimal	long	2.1E7	21 juta
+ms	decimal	long	1.0E8	100 juta
+ms	decimal	long	1.0E9	1 bilion
+ms	decimal	long	1.0E10	10 bilion
+ms	decimal	long	1.0E11	100 bilion
+ms	decimal	long	1.0E12	1 trilion
+ms	decimal	long	1.0E13	10 trilion
+ms	decimal	long	1.0E14	100 trilion
+ms	decimal	long	1.0E15	1000 trilion
+my	decimal	short	1000.0	၁ ထောင်
+my	decimal	short	2000.0	၂ ထောင်
+my	decimal	short	3000.0	၃ ထောင်
+my	decimal	short	6000.0	၆ ထောင်
+my	decimal	short	10000.0	၁ သောင်း
+my	decimal	short	21000.0	၂.၁ သောင်း
+my	decimal	short	100000.0	၁ သိန်း
+my	decimal	short	1000000.0	၁ သန်း
+my	decimal	short	2000000.0	၂ သန်း
+my	decimal	short	3000000.0	၃ သန်း
+my	decimal	short	6000000.0	၆ သန်း
+my	decimal	short	1.0E7	၁ ကုဋေ
+my	decimal	short	2.1E7	၂.၁ ကုဋေ
+my	decimal	short	1.0E8	၁၀ ကုဋေ
+my	decimal	short	1.0E9	၁၀၀ ဋေ
+my	decimal	short	1.0E10	ဋေ ၁ ထ
+my	decimal	short	1.0E11	ဋေ ၁ သ
+my	decimal	short	1.0E12	ဋေ ၁ သိန်း
+my	decimal	short	1.0E13	ဋေ ၁ သန်း
+my	decimal	short	1.0E14	၁ ကောဋိ
+my	decimal	short	1.0E15	၁၀ ကောဋိ
+my	decimal	long	1000.0	၁ ထောင်
+my	decimal	long	2000.0	၂ ထောင်
+my	decimal	long	3000.0	၃ ထောင်
+my	decimal	long	6000.0	၆ ထောင်
+my	decimal	long	10000.0	၁ သောင်း
+my	decimal	long	21000.0	၂.၁ သောင်း
+my	decimal	long	100000.0	၁ သိန်း
+my	decimal	long	1000000.0	၁ သန်း
+my	decimal	long	2000000.0	၂ သန်း
+my	decimal	long	3000000.0	၃ သန်း
+my	decimal	long	6000000.0	၆ သန်း
+my	decimal	long	1.0E7	၁ ကုဋေ
+my	decimal	long	2.1E7	၂.၁ ကုဋေ
+my	decimal	long	1.0E8	၁၀ ကုဋေ
+my	decimal	long	1.0E9	၁၀၀ ကုဋေ
+my	decimal	long	1.0E10	၁၀၀၀ ကုဋေ
+my	decimal	long	1.0E11	ကုဋေ ၁ သောင်း
+my	decimal	long	1.0E12	ကုဋေ ၁ သိန်း
+my	decimal	long	1.0E13	ကုဋေ ၁ သန်း
+my	decimal	long	1.0E14	၁ ကောဋိ
+my	decimal	long	1.0E15	၁၀ ကောဋိ
+ne	decimal	short	1000.0	१ हजार
+ne	decimal	short	2000.0	२ हजार
+ne	decimal	short	3000.0	३ हजार
+ne	decimal	short	6000.0	६ हजार
+ne	decimal	short	10000.0	१० हजार
+ne	decimal	short	21000.0	२१ हजार
+ne	decimal	short	100000.0	१ लाख
+ne	decimal	short	1000000.0	१० लाख
+ne	decimal	short	2000000.0	२० लाख
+ne	decimal	short	3000000.0	३० लाख
+ne	decimal	short	6000000.0	६० लाख
+ne	decimal	short	1.0E7	१ करोड
+ne	decimal	short	2.1E7	२.१ करोड
+ne	decimal	short	1.0E8	१० करोड
+ne	decimal	short	1.0E9	१ अरब
+ne	decimal	short	1.0E10	१० अरब
+ne	decimal	short	1.0E11	१ खरब
+ne	decimal	short	1.0E12	१० खरब
+ne	decimal	short	1.0E13	१ शंख
+ne	decimal	short	1.0E14	१० शंख
+ne	decimal	short	1.0E15	१०० शंख
+ne	decimal	long	1000.0	१ हजार
+ne	decimal	long	2000.0	२ हजार
+ne	decimal	long	3000.0	३ हजार
+ne	decimal	long	6000.0	६ हजार
+ne	decimal	long	10000.0	१० हजार
+ne	decimal	long	21000.0	२१ हजार
+ne	decimal	long	100000.0	१ लाख
+ne	decimal	long	1000000.0	१ करोड
+ne	decimal	long	2000000.0	२ करोड
+ne	decimal	long	3000000.0	३ करोड
+ne	decimal	long	6000000.0	६ करोड
+ne	decimal	long	1.0E7	१० करोड
+ne	decimal	long	2.1E7	२१ करोड
+ne	decimal	long	1.0E8	१०० करोड
+ne	decimal	long	1.0E9	१ अरब
+ne	decimal	long	1.0E10	१० अरब
+ne	decimal	long	1.0E11	१०० अरब
+ne	decimal	long	1.0E12	१० खरब
+ne	decimal	long	1.0E13	१ शंख
+ne	decimal	long	1.0E14	१० शंख
+ne	decimal	long	1.0E15	१०० शंख
+nl	decimal	short	1000.0	1K
+nl	decimal	short	2000.0	2K
+nl	decimal	short	3000.0	3K
+nl	decimal	short	6000.0	6K
+nl	decimal	short	10000.0	10K
+nl	decimal	short	21000.0	21K
+nl	decimal	short	100000.0	100K
+nl	decimal	short	1000000.0	1 mln.
+nl	decimal	short	2000000.0	2 mln.
+nl	decimal	short	3000000.0	3 mln.
+nl	decimal	short	6000000.0	6 mln.
+nl	decimal	short	1.0E7	10 mln.
+nl	decimal	short	2.1E7	21 mln.
+nl	decimal	short	1.0E8	100 mln.
+nl	decimal	short	1.0E9	1 mld.
+nl	decimal	short	1.0E10	10 mld.
+nl	decimal	short	1.0E11	100 mld.
+nl	decimal	short	1.0E12	1 bln.
+nl	decimal	short	1.0E13	10 bln.
+nl	decimal	short	1.0E14	100 bln.
+nl	decimal	short	1.0E15	1000 bln.
+nl	decimal	long	1000.0	1 duizend
+nl	decimal	long	2000.0	2 duizend
+nl	decimal	long	3000.0	3 duizend
+nl	decimal	long	6000.0	6 duizend
+nl	decimal	long	10000.0	10 duizend
+nl	decimal	long	21000.0	21 duizend
+nl	decimal	long	100000.0	100 duizend
+nl	decimal	long	1000000.0	1 miljoen
+nl	decimal	long	2000000.0	2 miljoen
+nl	decimal	long	3000000.0	3 miljoen
+nl	decimal	long	6000000.0	6 miljoen
+nl	decimal	long	1.0E7	10 miljoen
+nl	decimal	long	2.1E7	21 miljoen
+nl	decimal	long	1.0E8	100 miljoen
+nl	decimal	long	1.0E9	1 miljard
+nl	decimal	long	1.0E10	10 miljard
+nl	decimal	long	1.0E11	100 miljard
+nl	decimal	long	1.0E12	1 biljoen
+nl	decimal	long	1.0E13	10 biljoen
+nl	decimal	long	1.0E14	100 biljoen
+nl	decimal	long	1.0E15	1000 biljoen
+nn	decimal	short	1000.0	1k
+nn	decimal	short	2000.0	2k
+nn	decimal	short	3000.0	3k
+nn	decimal	short	6000.0	6k
+nn	decimal	short	10000.0	10k
+nn	decimal	short	21000.0	21k
+nn	decimal	short	100000.0	100k
+nn	decimal	short	1000000.0	1 mill.
+nn	decimal	short	2000000.0	2 mill.
+nn	decimal	short	3000000.0	3 mill.
+nn	decimal	short	6000000.0	6 mill.
+nn	decimal	short	1.0E7	10 mill.
+nn	decimal	short	2.1E7	21 mill.
+nn	decimal	short	1.0E8	100 mill.
+nn	decimal	short	1.0E9	1 mrd.
+nn	decimal	short	1.0E10	10 mrd.
+nn	decimal	short	1.0E11	100 mrd.
+nn	decimal	short	1.0E12	1 bill.
+nn	decimal	short	1.0E13	10 bill.
+nn	decimal	short	1.0E14	100 bill.
+nn	decimal	short	1.0E15	1000 bill.
+nn	decimal	long	1000.0	1 tusen
+nn	decimal	long	2000.0	2 tusen
+nn	decimal	long	3000.0	3 tusen
+nn	decimal	long	6000.0	6 tusen
+nn	decimal	long	10000.0	10 tusen
+nn	decimal	long	21000.0	21 tusen
+nn	decimal	long	100000.0	100 tusen
+nn	decimal	long	1000000.0	1 million
+nn	decimal	long	2000000.0	2 millionar
+nn	decimal	long	3000000.0	3 millionar
+nn	decimal	long	6000000.0	6 millionar
+nn	decimal	long	1.0E7	10 millionar
+nn	decimal	long	2.1E7	21 millionar
+nn	decimal	long	1.0E8	100 millionar
+nn	decimal	long	1.0E9	1 milliard
+nn	decimal	long	1.0E10	10 milliardar
+nn	decimal	long	1.0E11	100 milliardar
+nn	decimal	long	1.0E12	1 billion
+nn	decimal	long	1.0E13	10 billionar
+nn	decimal	long	1.0E14	100 billionar
+nn	decimal	long	1.0E15	1000 billionar
+no	decimal	short	1000.0	1k
+no	decimal	short	2000.0	2k
+no	decimal	short	3000.0	3k
+no	decimal	short	6000.0	6k
+no	decimal	short	10000.0	10k
+no	decimal	short	21000.0	21k
+no	decimal	short	100000.0	100k
+no	decimal	short	1000000.0	1 mill.
+no	decimal	short	2000000.0	2 mill.
+no	decimal	short	3000000.0	3 mill.
+no	decimal	short	6000000.0	6 mill.
+no	decimal	short	1.0E7	10 mill.
+no	decimal	short	2.1E7	21 mill.
+no	decimal	short	1.0E8	100 mill.
+no	decimal	short	1.0E9	1 mrd.
+no	decimal	short	1.0E10	10 mrd.
+no	decimal	short	1.0E11	100 mrd.
+no	decimal	short	1.0E12	1 bill.
+no	decimal	short	1.0E13	10 bill.
+no	decimal	short	1.0E14	100 bill.
+no	decimal	short	1.0E15	1000 bill.
+no	decimal	long	1000.0	1 tusen
+no	decimal	long	2000.0	2 tusen
+no	decimal	long	3000.0	3 tusen
+no	decimal	long	6000.0	6 tusen
+no	decimal	long	10000.0	10 tusen
+no	decimal	long	21000.0	21 tusen
+no	decimal	long	100000.0	100 tusen
+no	decimal	long	1000000.0	1 million
+no	decimal	long	2000000.0	2 millioner
+no	decimal	long	3000000.0	3 millioner
+no	decimal	long	6000000.0	6 millioner
+no	decimal	long	1.0E7	10 millioner
+no	decimal	long	2.1E7	21 millioner
+no	decimal	long	1.0E8	100 millioner
+no	decimal	long	1.0E9	1 milliard
+no	decimal	long	1.0E10	10 milliarder
+no	decimal	long	1.0E11	100 milliarder
+no	decimal	long	1.0E12	1 billion
+no	decimal	long	1.0E13	10 billioner
+no	decimal	long	1.0E14	100 billioner
+no	decimal	long	1.0E15	1000 billioner
+or	decimal	short	1000.0	1ହ
+or	decimal	short	2000.0	2ହ
+or	decimal	short	3000.0	3ହ
+or	decimal	short	6000.0	6ହ
+or	decimal	short	10000.0	10ହ
+or	decimal	short	21000.0	21ହ
+or	decimal	short	100000.0	100ହ
+or	decimal	short	1000000.0	1ନି
+or	decimal	short	2000000.0	2ନି
+or	decimal	short	3000000.0	3ନି
+or	decimal	short	6000000.0	6ନି
+or	decimal	short	1.0E7	10ନି
+or	decimal	short	2.1E7	21ନି
+or	decimal	short	1.0E8	100ନି
+or	decimal	short	1.0E9	1ବି
+or	decimal	short	1.0E10	10ବି
+or	decimal	short	1.0E11	100ବି
+or	decimal	short	1.0E12	1ଟ୍ରି
+or	decimal	short	1.0E13	10ଟ୍ରି
+or	decimal	short	1.0E14	100ଟ୍ରି
+or	decimal	short	1.0E15	1000ଟ୍ରି
+or	decimal	long	1000.0	1 ହଜାର
+or	decimal	long	2000.0	2 ହଜାର
+or	decimal	long	3000.0	3 ହଜାର
+or	decimal	long	6000.0	6 ହଜାର
+or	decimal	long	10000.0	10 ହଜାର
+or	decimal	long	21000.0	21 ହଜାର
+or	decimal	long	100000.0	100 ହଜାର
+or	decimal	long	1000000.0	1 ନିୟୁତ
+or	decimal	long	2000000.0	2 ନିୟୁତ
+or	decimal	long	3000000.0	3 ନିୟୁତ
+or	decimal	long	6000000.0	6 ନିୟୁତ
+or	decimal	long	1.0E7	10 ନିୟୁତ
+or	decimal	long	2.1E7	21 ନିୟୁତ
+or	decimal	long	1.0E8	100 ନିୟୁତ
+or	decimal	long	1.0E9	1 ଶହକୋଟି
+or	decimal	long	1.0E10	10 ଶହକୋଟି
+or	decimal	long	1.0E11	100 ଶହକୋଟି
+or	decimal	long	1.0E12	1 ଲକ୍ଷକୋଟି
+or	decimal	long	1.0E13	10 ଲକ୍ଷକୋଟି
+or	decimal	long	1.0E14	100 ଲକ୍ଷକୋଟି
+or	decimal	long	1.0E15	1000 ଲକ୍ଷକୋଟି
+pa	decimal	short	1000.0	1 ਹਜ਼ਾਰ
+pa	decimal	short	2000.0	2 ਹਜ਼ਾਰ
+pa	decimal	short	3000.0	3 ਹਜ਼ਾਰ
+pa	decimal	short	6000.0	6 ਹਜ਼ਾਰ
+pa	decimal	short	10000.0	10 ਹਜ਼ਾਰ
+pa	decimal	short	21000.0	21 ਹਜ਼ਾਰ
+pa	decimal	short	100000.0	1 ਲੱਖ
+pa	decimal	short	1000000.0	10 ਲੱਖ
+pa	decimal	short	2000000.0	20 ਲੱਖ
+pa	decimal	short	3000000.0	30 ਲੱਖ
+pa	decimal	short	6000000.0	60 ਲੱਖ
+pa	decimal	short	1.0E7	1 ਕਰੋੜ
+pa	decimal	short	2.1E7	2.1 ਕਰੋੜ
+pa	decimal	short	1.0E8	10 ਕਰੋੜ
+pa	decimal	short	1.0E9	1 ਅਰਬ
+pa	decimal	short	1.0E10	10 ਅਰਬ
+pa	decimal	short	1.0E11	1 ਖਰਬ
+pa	decimal	short	1.0E12	10 ਖਰਬ
+pa	decimal	short	1.0E13	1 ਨੀਲ
+pa	decimal	short	1.0E14	10 ਨੀਲ
+pa	decimal	short	1.0E15	100 ਨੀਲ
+pa	decimal	long	1000.0	1 ਹਜ਼ਾਰ
+pa	decimal	long	2000.0	2 ਹਜ਼ਾਰ
+pa	decimal	long	3000.0	3 ਹਜ਼ਾਰ
+pa	decimal	long	6000.0	6 ਹਜ਼ਾਰ
+pa	decimal	long	10000.0	10 ਹਜ਼ਾਰ
+pa	decimal	long	21000.0	21 ਹਜ਼ਾਰ
+pa	decimal	long	100000.0	1 ਲੱਖ
+pa	decimal	long	1000000.0	10 ਲੱਖ
+pa	decimal	long	2000000.0	20 ਲੱਖ
+pa	decimal	long	3000000.0	30 ਲੱਖ
+pa	decimal	long	6000000.0	60 ਲੱਖ
+pa	decimal	long	1.0E7	1 ਕਰੋੜ
+pa	decimal	long	2.1E7	2.1 ਕਰੋੜ
+pa	decimal	long	1.0E8	10 ਕਰੋੜ
+pa	decimal	long	1.0E9	1 ਅਰਬ
+pa	decimal	long	1.0E10	10 ਅਰਬ
+pa	decimal	long	1.0E11	1 ਖਰਬ
+pa	decimal	long	1.0E12	10 ਖਰਬ
+pa	decimal	long	1.0E13	1 ਨੀਲ
+pa	decimal	long	1.0E14	10 ਨੀਲ
+pa	decimal	long	1.0E15	100 ਨੀਲ
+pcm	decimal	short	1000.0	1K
+pcm	decimal	short	2000.0	2K
+pcm	decimal	short	3000.0	3K
+pcm	decimal	short	6000.0	6K
+pcm	decimal	short	10000.0	10K
+pcm	decimal	short	21000.0	21K
+pcm	decimal	short	100000.0	100K
+pcm	decimal	short	1000000.0	1M
+pcm	decimal	short	2000000.0	2M
+pcm	decimal	short	3000000.0	3M
+pcm	decimal	short	6000000.0	6M
+pcm	decimal	short	1.0E7	10M
+pcm	decimal	short	2.1E7	21M
+pcm	decimal	short	1.0E8	100M
+pcm	decimal	short	1.0E9	1B
+pcm	decimal	short	1.0E10	10B
+pcm	decimal	short	1.0E11	100B
+pcm	decimal	short	1.0E12	1T
+pcm	decimal	short	1.0E13	10T
+pcm	decimal	short	1.0E14	100T
+pcm	decimal	short	1.0E15	1000T
+pcm	decimal	long	1000.0	1 Taúzan
+pcm	decimal	long	2000.0	2 Taúzan
+pcm	decimal	long	3000.0	3 Taúzan
+pcm	decimal	long	6000.0	6 Taúzan
+pcm	decimal	long	10000.0	10 Taúzan
+pcm	decimal	long	21000.0	21 Taúzan
+pcm	decimal	long	100000.0	100 Taúzan
+pcm	decimal	long	1000000.0	1 Míliọn
+pcm	decimal	long	2000000.0	2 Míliọn
+pcm	decimal	long	3000000.0	3 Míliọn
+pcm	decimal	long	6000000.0	6 Míliọn
+pcm	decimal	long	1.0E7	10 Míliọn
+pcm	decimal	long	2.1E7	21 Míliọn
+pcm	decimal	long	1.0E8	100 Míliọn
+pcm	decimal	long	1.0E9	1 Bíliọn
+pcm	decimal	long	1.0E10	10 Bíliọn
+pcm	decimal	long	1.0E11	100 Bíliọn
+pcm	decimal	long	1.0E12	1 Tríliọn
+pcm	decimal	long	1.0E13	10 Tríliọn
+pcm	decimal	long	1.0E14	100 Tríliọn
+pcm	decimal	long	1.0E15	1000 Tríliọn
+pl	decimal	short	1000.0	1 tys.
+pl	decimal	short	2000.0	2 tys.
+pl	decimal	short	3000.0	3 tys.
+pl	decimal	short	6000.0	6 tys.
+pl	decimal	short	10000.0	10 tys.
+pl	decimal	short	21000.0	21 tys.
+pl	decimal	short	100000.0	100 tys.
+pl	decimal	short	1000000.0	1 mln
+pl	decimal	short	2000000.0	2 mln
+pl	decimal	short	3000000.0	3 mln
+pl	decimal	short	6000000.0	6 mln
+pl	decimal	short	1.0E7	10 mln
+pl	decimal	short	2.1E7	21 mln
+pl	decimal	short	1.0E8	100 mln
+pl	decimal	short	1.0E9	1 mld
+pl	decimal	short	1.0E10	10 mld
+pl	decimal	short	1.0E11	100 mld
+pl	decimal	short	1.0E12	1 bln
+pl	decimal	short	1.0E13	10 bln
+pl	decimal	short	1.0E14	100 bln
+pl	decimal	short	1.0E15	1000 bln
+pl	decimal	long	1000.0	1 tysiąc
+pl	decimal	long	2000.0	2 tysiące
+pl	decimal	long	3000.0	3 tysiące
+pl	decimal	long	6000.0	6 tysięcy
+pl	decimal	long	10000.0	10 tysięcy
+pl	decimal	long	21000.0	21 tysięcy
+pl	decimal	long	100000.0	100 tysięcy
+pl	decimal	long	1000000.0	1 milion
+pl	decimal	long	2000000.0	2 miliony
+pl	decimal	long	3000000.0	3 miliony
+pl	decimal	long	6000000.0	6 milionów
+pl	decimal	long	1.0E7	10 milionów
+pl	decimal	long	2.1E7	21 milionów
+pl	decimal	long	1.0E8	100 milionów
+pl	decimal	long	1.0E9	1 miliard
+pl	decimal	long	1.0E10	10 miliardów
+pl	decimal	long	1.0E11	100 miliardów
+pl	decimal	long	1.0E12	1 bilion
+pl	decimal	long	1.0E13	10 bilionów
+pl	decimal	long	1.0E14	100 bilionów
+pl	decimal	long	1.0E15	1000 bilionów
+ps	decimal	short	1000.0	۱ زره
+ps	decimal	short	2000.0	۲ زره
+ps	decimal	short	3000.0	۳ زره
+ps	decimal	short	6000.0	۶ زره
+ps	decimal	short	10000.0	۱۰ زره
+ps	decimal	short	21000.0	۲۱ زره
+ps	decimal	short	100000.0	۱۰۰ زره
+ps	decimal	short	1000000.0	۱ میلیونه
+ps	decimal	short	2000000.0	۲ میلیونه
+ps	decimal	short	3000000.0	۳ میلیونه
+ps	decimal	short	6000000.0	۶ میلیونه
+ps	decimal	short	1.0E7	۱۰ میلیونه
+ps	decimal	short	2.1E7	۲۱ میلیونه
+ps	decimal	short	1.0E8	۱۰۰M
+ps	decimal	short	1.0E9	۱B
+ps	decimal	short	1.0E10	۱۰B
+ps	decimal	short	1.0E11	۱۰۰B
+ps	decimal	short	1.0E12	۱T
+ps	decimal	short	1.0E13	۱۰T
+ps	decimal	short	1.0E14	۱۰۰T
+ps	decimal	short	1.0E15	۱۰۰۰T
+ps	decimal	long	1000.0	۱ زره
+ps	decimal	long	2000.0	۲ زره
+ps	decimal	long	3000.0	۳ زره
+ps	decimal	long	6000.0	۶ زره
+ps	decimal	long	10000.0	۱۰ زره
+ps	decimal	long	21000.0	۲۱ زره
+ps	decimal	long	100000.0	۱۰۰ زره
+ps	decimal	long	1000000.0	۱ میلیونه
+ps	decimal	long	2000000.0	۲ میلیونه
+ps	decimal	long	3000000.0	۳ میلیونه
+ps	decimal	long	6000000.0	۶ میلیونه
+ps	decimal	long	1.0E7	۱۰ میلیونه
+ps	decimal	long	2.1E7	۲۱ میلیونه
+ps	decimal	long	1.0E8	۱۰۰ میلیونه
+ps	decimal	long	1.0E9	۱ بیلیونه
+ps	decimal	long	1.0E10	۱۰ بیلیونه
+ps	decimal	long	1.0E11	۱۰۰ بیلیونه
+ps	decimal	long	1.0E12	۱ ټریلیونه
+ps	decimal	long	1.0E13	۱۰ ټریلیونه
+ps	decimal	long	1.0E14	۱۰۰ ټریلیونه
+ps	decimal	long	1.0E15	۱۰۰۰ ټریلیونه
+pt	decimal	short	1000.0	1 mil
+pt	decimal	short	2000.0	2 mil
+pt	decimal	short	3000.0	3 mil
+pt	decimal	short	6000.0	6 mil
+pt	decimal	short	10000.0	10 mil
+pt	decimal	short	21000.0	21 mil
+pt	decimal	short	100000.0	100 mil
+pt	decimal	short	1000000.0	1 mi
+pt	decimal	short	2000000.0	2 mi
+pt	decimal	short	3000000.0	3 mi
+pt	decimal	short	6000000.0	6 mi
+pt	decimal	short	1.0E7	10 mi
+pt	decimal	short	2.1E7	21 mi
+pt	decimal	short	1.0E8	100 mi
+pt	decimal	short	1.0E9	1 bi
+pt	decimal	short	1.0E10	10 bi
+pt	decimal	short	1.0E11	100 bi
+pt	decimal	short	1.0E12	1 tri
+pt	decimal	short	1.0E13	10 tri
+pt	decimal	short	1.0E14	100 tri
+pt	decimal	short	1.0E15	1000 tri
+pt	decimal	long	1000.0	1 mil
+pt	decimal	long	2000.0	2 mil
+pt	decimal	long	3000.0	3 mil
+pt	decimal	long	6000.0	6 mil
+pt	decimal	long	10000.0	10 mil
+pt	decimal	long	21000.0	21 mil
+pt	decimal	long	100000.0	100 mil
+pt	decimal	long	1000000.0	1 milhão
+pt	decimal	long	2000000.0	2 milhões
+pt	decimal	long	3000000.0	3 milhões
+pt	decimal	long	6000000.0	6 milhões
+pt	decimal	long	1.0E7	10 milhões
+pt	decimal	long	2.1E7	21 milhões
+pt	decimal	long	1.0E8	100 milhões
+pt	decimal	long	1.0E9	1 bilhão
+pt	decimal	long	1.0E10	10 bilhões
+pt	decimal	long	1.0E11	100 bilhões
+pt	decimal	long	1.0E12	1 trilhão
+pt	decimal	long	1.0E13	10 trilhões
+pt	decimal	long	1.0E14	100 trilhões
+pt	decimal	long	1.0E15	1000 trilhões
+pt_PT	decimal	short	2000.0	2 mil
+pt_PT	decimal	short	3000.0	3 mil
+pt_PT	decimal	short	6000.0	6 mil
+pt_PT	decimal	short	21000.0	21 mil
+pt_PT	decimal	short	2000000.0	2 M
+pt_PT	decimal	short	3000000.0	3 M
+pt_PT	decimal	short	6000000.0	6 M
+pt_PT	decimal	short	2.1E7	21 M
+pt_PT	decimal	short	1.0E13	10 Bi
+pt_PT	decimal	short	1.0E14	100 Bi
+pt_PT	decimal	short	1.0E15	1000 Bi
+pt_PT	decimal	long	2000.0	2 mil
+pt_PT	decimal	long	3000.0	3 mil
+pt_PT	decimal	long	6000.0	6 mil
+pt_PT	decimal	long	21000.0	21 mil
+pt_PT	decimal	long	2000000.0	2 milhões
+pt_PT	decimal	long	3000000.0	3 milhões
+pt_PT	decimal	long	6000000.0	6 milhões
+pt_PT	decimal	long	2.1E7	21 milhões
+pt_PT	decimal	long	1.0E13	10 biliões
+pt_PT	decimal	long	1.0E14	100 biliões
+pt_PT	decimal	long	1.0E15	1000 biliões
+qu	decimal	short	1000.0	1K
+qu	decimal	short	2000.0	2K
+qu	decimal	short	3000.0	3K
+qu	decimal	short	6000.0	6K
+qu	decimal	short	10000.0	10K
+qu	decimal	short	21000.0	21K
+qu	decimal	short	100000.0	100K
+qu	decimal	short	1000000.0	1M
+qu	decimal	short	2000000.0	2M
+qu	decimal	short	3000000.0	3M
+qu	decimal	short	6000000.0	6M
+qu	decimal	short	1.0E7	10M
+qu	decimal	short	2.1E7	21M
+qu	decimal	short	1.0E8	100M
+qu	decimal	short	1.0E9	1G
+qu	decimal	short	1.0E10	10G
+qu	decimal	short	1.0E11	100G
+qu	decimal	short	1.0E12	1T
+qu	decimal	short	1.0E13	10T
+qu	decimal	short	1.0E14	100T
+qu	decimal	short	1.0E15	1000T
+qu	decimal	long	1000.0	1K
+qu	decimal	long	2000.0	2K
+qu	decimal	long	3000.0	3K
+qu	decimal	long	6000.0	6K
+qu	decimal	long	10000.0	10K
+qu	decimal	long	21000.0	21K
+qu	decimal	long	100000.0	100K
+qu	decimal	long	1000000.0	1M
+qu	decimal	long	2000000.0	2M
+qu	decimal	long	3000000.0	3M
+qu	decimal	long	6000000.0	6M
+qu	decimal	long	1.0E7	10M
+qu	decimal	long	2.1E7	21M
+qu	decimal	long	1.0E8	100M
+qu	decimal	long	1.0E9	1G
+qu	decimal	long	1.0E10	10G
+qu	decimal	long	1.0E11	100G
+qu	decimal	long	1.0E12	1T
+qu	decimal	long	1.0E13	10T
+qu	decimal	long	1.0E14	100T
+qu	decimal	long	1.0E15	1000T
+ro	decimal	short	1000.0	1 K
+ro	decimal	short	2000.0	2 K
+ro	decimal	short	3000.0	3 K
+ro	decimal	short	6000.0	6 K
+ro	decimal	short	10000.0	10 K
+ro	decimal	short	21000.0	21 K
+ro	decimal	short	100000.0	100 K
+ro	decimal	short	1000000.0	1 mil.
+ro	decimal	short	2000000.0	2 mil.
+ro	decimal	short	3000000.0	3 mil.
+ro	decimal	short	6000000.0	6 mil.
+ro	decimal	short	1.0E7	10 mil.
+ro	decimal	short	2.1E7	21 mil.
+ro	decimal	short	1.0E8	100 mil.
+ro	decimal	short	1.0E9	1 mld.
+ro	decimal	short	1.0E10	10 mld.
+ro	decimal	short	1.0E11	100 mld.
+ro	decimal	short	1.0E12	1 tril.
+ro	decimal	short	1.0E13	10 tril.
+ro	decimal	short	1.0E14	100 tril.
+ro	decimal	short	1.0E15	1000 tril.
+ro	decimal	long	1000.0	1 mie
+ro	decimal	long	2000.0	2 mii
+ro	decimal	long	3000.0	3 mii
+ro	decimal	long	6000.0	6 mii
+ro	decimal	long	10000.0	10 mii
+ro	decimal	long	21000.0	21 de mii
+ro	decimal	long	100000.0	100 de mii
+ro	decimal	long	1000000.0	1 milion
+ro	decimal	long	2000000.0	2 milioane
+ro	decimal	long	3000000.0	3 milioane
+ro	decimal	long	6000000.0	6 milioane
+ro	decimal	long	1.0E7	10 milioane
+ro	decimal	long	2.1E7	21 de milioane
+ro	decimal	long	1.0E8	100 de milioane
+ro	decimal	long	1.0E9	1 miliard
+ro	decimal	long	1.0E10	10 miliarde
+ro	decimal	long	1.0E11	100 de miliarde
+ro	decimal	long	1.0E12	1 trilion
+ro	decimal	long	1.0E13	10 trilioane
+ro	decimal	long	1.0E14	100 de trilioane
+ro	decimal	long	1.0E15	1000 de trilioane
+ru	decimal	short	2000.0	2 тыс.
+ru	decimal	short	3000.0	3 тыс.
+ru	decimal	short	6000.0	6 тыс.
+ru	decimal	short	21000.0	21 тыс.
+ru	decimal	short	2000000.0	2 млн
+ru	decimal	short	3000000.0	3 млн
+ru	decimal	short	6000000.0	6 млн
+ru	decimal	short	2.1E7	21 млн
+ru	decimal	short	1.0E13	10 трлн
+ru	decimal	short	1.0E14	100 трлн
+ru	decimal	short	1.0E15	1000 трлн
+ru	decimal	long	2000.0	2 тысячи
+ru	decimal	long	3000.0	3 тысячи
+ru	decimal	long	6000.0	6 тысяч
+ru	decimal	long	21000.0	21 тысяча
+ru	decimal	long	2000000.0	2 миллиона
+ru	decimal	long	3000000.0	3 миллиона
+ru	decimal	long	6000000.0	6 миллионов
+ru	decimal	long	2.1E7	21 миллион
+ru	decimal	long	1.0E13	10 триллионов
+ru	decimal	long	1.0E14	100 триллионов
+ru	decimal	long	1.0E15	1000 триллионов
+sd	decimal	short	1000.0	١ هزار
+sd	decimal	short	2000.0	٢ هزار
+sd	decimal	short	3000.0	٣ هزار
+sd	decimal	short	6000.0	٦ هزار
+sd	decimal	short	10000.0	١٠ هزار
+sd	decimal	short	21000.0	٢١ هزار
+sd	decimal	short	100000.0	١٠٠ هزار
+sd	decimal	short	1000000.0	١ ملين
+sd	decimal	short	2000000.0	٢ ملين
+sd	decimal	short	3000000.0	٣ ملين
+sd	decimal	short	6000000.0	٦ ملين
+sd	decimal	short	1.0E7	١٠ ملين
+sd	decimal	short	2.1E7	٢١ ملين
+sd	decimal	short	1.0E8	١٠٠ ملين
+sd	decimal	short	1.0E9	١ بلين
+sd	decimal	short	1.0E10	١٠ بلين
+sd	decimal	short	1.0E11	١٠٠ بلين
+sd	decimal	short	1.0E12	١ ٽرلين
+sd	decimal	short	1.0E13	١٠ ٽرلين
+sd	decimal	short	1.0E14	١٠٠ ٽرلين
+sd	decimal	short	1.0E15	١٠٠٠ ٽرلين
+sd	decimal	long	1000.0	١ ھزار
+sd	decimal	long	2000.0	٢ ھزار
+sd	decimal	long	3000.0	٣ ھزار
+sd	decimal	long	6000.0	٦ ھزار
+sd	decimal	long	10000.0	١٠ هزار
+sd	decimal	long	21000.0	٢١ هزار
+sd	decimal	long	100000.0	١٠٠ هزار
+sd	decimal	long	1000000.0	١ ملين
+sd	decimal	long	2000000.0	٢ ملين
+sd	decimal	long	3000000.0	٣ ملين
+sd	decimal	long	6000000.0	٦ ملين
+sd	decimal	long	1.0E7	١٠ ملين
+sd	decimal	long	2.1E7	٢١ ملين
+sd	decimal	long	1.0E8	١٠٠ ملين
+sd	decimal	long	1.0E9	١ بلين
+sd	decimal	long	1.0E10	١٠ بلين
+sd	decimal	long	1.0E11	١٠٠ بلين
+sd	decimal	long	1.0E12	١ ٽرلين
+sd	decimal	long	1.0E13	١٠ ٽرلين
+sd	decimal	long	1.0E14	١٠٠ ٽرلين
+sd	decimal	long	1.0E15	١٠٠٠ ٽرلين
+si	decimal	short	1000.0	ද1
+si	decimal	short	2000.0	ද2
+si	decimal	short	3000.0	ද3
+si	decimal	short	6000.0	ද6
+si	decimal	short	10000.0	ද10
+si	decimal	short	21000.0	ද21
+si	decimal	short	100000.0	ද100
+si	decimal	short	1000000.0	මි1
+si	decimal	short	2000000.0	මි2
+si	decimal	short	3000000.0	මි3
+si	decimal	short	6000000.0	මි6
+si	decimal	short	1.0E7	මි10
+si	decimal	short	2.1E7	මි21
+si	decimal	short	1.0E8	මි100
+si	decimal	short	1.0E9	බි1
+si	decimal	short	1.0E10	බි10
+si	decimal	short	1.0E11	බි100
+si	decimal	short	1.0E12	ට්‍රි1
+si	decimal	short	1.0E13	ට්‍රි10
+si	decimal	short	1.0E14	ට්‍රි100
+si	decimal	short	1.0E15	ට්‍රි1000
+si	decimal	long	1000.0	දහස 1
+si	decimal	long	2000.0	දහස 2
+si	decimal	long	3000.0	දහස 3
+si	decimal	long	6000.0	දහස 6
+si	decimal	long	10000.0	දහස 10
+si	decimal	long	21000.0	දහස 21
+si	decimal	long	100000.0	දහස 100
+si	decimal	long	1000000.0	මිලියන 1
+si	decimal	long	2000000.0	මිලියන 2
+si	decimal	long	3000000.0	මිලියන 3
+si	decimal	long	6000000.0	මිලියන 6
+si	decimal	long	1.0E7	මිලියන 10
+si	decimal	long	2.1E7	මිලියන 21
+si	decimal	long	1.0E8	මිලියන 100
+si	decimal	long	1.0E9	බිලියන 1
+si	decimal	long	1.0E10	බිලියන 10
+si	decimal	long	1.0E11	බිලියන 100
+si	decimal	long	1.0E12	ට්‍රිලියන 1
+si	decimal	long	1.0E13	ට්‍රිලියන 10
+si	decimal	long	1.0E14	ට්‍රිලියන 100
+si	decimal	long	1.0E15	ට්‍රිලියන 1000
+sk	decimal	short	1000.0	1 tis.
+sk	decimal	short	2000.0	2 tis.
+sk	decimal	short	3000.0	3 tis.
+sk	decimal	short	6000.0	6 tis.
+sk	decimal	short	10000.0	10 tis.
+sk	decimal	short	21000.0	21 tis.
+sk	decimal	short	100000.0	100 tis.
+sk	decimal	short	1000000.0	1 mil.
+sk	decimal	short	2000000.0	2 mil.
+sk	decimal	short	3000000.0	3 mil.
+sk	decimal	short	6000000.0	6 mil.
+sk	decimal	short	1.0E7	10 mil.
+sk	decimal	short	2.1E7	21 mil.
+sk	decimal	short	1.0E8	100 mil.
+sk	decimal	short	1.0E9	1 mld.
+sk	decimal	short	1.0E10	10 mld.
+sk	decimal	short	1.0E11	100 mld.
+sk	decimal	short	1.0E12	1 bil.
+sk	decimal	short	1.0E13	10 bil.
+sk	decimal	short	1.0E14	100 bil.
+sk	decimal	short	1.0E15	1000 bil.
+sk	decimal	long	1000.0	1 tisíc
+sk	decimal	long	2000.0	2 tisíce
+sk	decimal	long	3000.0	3 tisíce
+sk	decimal	long	6000.0	6 tisíc
+sk	decimal	long	10000.0	10 tisíc
+sk	decimal	long	21000.0	21 tisíc
+sk	decimal	long	100000.0	100 tisíc
+sk	decimal	long	1000000.0	1 milión
+sk	decimal	long	2000000.0	2 milióny
+sk	decimal	long	3000000.0	3 milióny
+sk	decimal	long	6000000.0	6 miliónov
+sk	decimal	long	1.0E7	10 miliónov
+sk	decimal	long	2.1E7	21 miliónov
+sk	decimal	long	1.0E8	100 miliónov
+sk	decimal	long	1.0E9	1 miliarda
+sk	decimal	long	1.0E10	10 miliárd
+sk	decimal	long	1.0E11	100 miliárd
+sk	decimal	long	1.0E12	1 bilión
+sk	decimal	long	1.0E13	10 biliónov
+sk	decimal	long	1.0E14	100 biliónov
+sk	decimal	long	1.0E15	1000 biliónov
+sl	decimal	short	1000.0	1 tis.
+sl	decimal	short	2000.0	2 tis.
+sl	decimal	short	3000.0	3 tis.
+sl	decimal	short	6000.0	6 tis.
+sl	decimal	short	10000.0	10 tis.
+sl	decimal	short	21000.0	21 tis.
+sl	decimal	short	100000.0	100 tis.
+sl	decimal	short	1000000.0	1 mio.
+sl	decimal	short	2000000.0	2 mio.
+sl	decimal	short	3000000.0	3 mio.
+sl	decimal	short	6000000.0	6 mio.
+sl	decimal	short	1.0E7	10 mio.
+sl	decimal	short	2.1E7	21 mio.
+sl	decimal	short	1.0E8	100 mio.
+sl	decimal	short	1.0E9	1 mrd.
+sl	decimal	short	1.0E10	10 mrd.
+sl	decimal	short	1.0E11	100 mrd.
+sl	decimal	short	1.0E12	1 bil.
+sl	decimal	short	1.0E13	10 bil.
+sl	decimal	short	1.0E14	100 bil.
+sl	decimal	short	1.0E15	1000 bil.
+sl	decimal	long	1000.0	1 tisoč
+sl	decimal	long	2000.0	2 tisoč
+sl	decimal	long	3000.0	3 tisoč
+sl	decimal	long	6000.0	6 tisoč
+sl	decimal	long	10000.0	10 tisoč
+sl	decimal	long	21000.0	21 tisoč
+sl	decimal	long	100000.0	100 tisoč
+sl	decimal	long	1000000.0	1 milijon
+sl	decimal	long	2000000.0	2 milijona
+sl	decimal	long	3000000.0	3 milijoni
+sl	decimal	long	6000000.0	6 milijonov
+sl	decimal	long	1.0E7	10 milijonov
+sl	decimal	long	2.1E7	21 milijonov
+sl	decimal	long	1.0E8	100 milijonov
+sl	decimal	long	1.0E9	1 milijarda
+sl	decimal	long	1.0E10	10 milijard
+sl	decimal	long	1.0E11	100 milijard
+sl	decimal	long	1.0E12	1 bilijon
+sl	decimal	long	1.0E13	10 bilijonov
+sl	decimal	long	1.0E14	100 bilijonov
+sl	decimal	long	1.0E15	1000 bilijonov
+so	decimal	short	1000.0	1K
+so	decimal	short	2000.0	2K
+so	decimal	short	3000.0	3K
+so	decimal	short	6000.0	6K
+so	decimal	short	10000.0	10K
+so	decimal	short	21000.0	21K
+so	decimal	short	100000.0	100K
+so	decimal	short	1000000.0	1M
+so	decimal	short	2000000.0	2M
+so	decimal	short	3000000.0	3M
+so	decimal	short	6000000.0	6M
+so	decimal	short	1.0E7	10M
+so	decimal	short	2.1E7	21M
+so	decimal	short	1.0E8	100M
+so	decimal	short	1.0E9	1B
+so	decimal	short	1.0E10	10B
+so	decimal	short	1.0E11	100B
+so	decimal	short	1.0E12	1T
+so	decimal	short	1.0E13	10T
+so	decimal	short	1.0E14	100T
+so	decimal	short	1.0E15	1000T
+so	decimal	long	1000.0	1 kun
+so	decimal	long	2000.0	2 Kun
+so	decimal	long	3000.0	3 Kun
+so	decimal	long	6000.0	6 Kun
+so	decimal	long	10000.0	10 Kun
+so	decimal	long	21000.0	21 Kun
+so	decimal	long	100000.0	100 Kun
+so	decimal	long	1000000.0	1 Milyan
+so	decimal	long	2000000.0	2 Milyan
+so	decimal	long	3000000.0	3 Milyan
+so	decimal	long	6000000.0	6 Milyan
+so	decimal	long	1.0E7	10 Milyan
+so	decimal	long	2.1E7	21 Milyan
+so	decimal	long	1.0E8	100 Milyan
+so	decimal	long	1.0E9	1 Bilyan
+so	decimal	long	1.0E10	10 Bilyan
+so	decimal	long	1.0E11	100 Bilyan
+so	decimal	long	1.0E12	1 Tirilyan
+so	decimal	long	1.0E13	10 Tirilyan
+so	decimal	long	1.0E14	100 Tirilyan
+so	decimal	long	1.0E15	1000 Tirilyan
+sq	decimal	short	1000.0	1 mijë
+sq	decimal	short	2000.0	2 mijë
+sq	decimal	short	3000.0	3 mijë
+sq	decimal	short	6000.0	6 mijë
+sq	decimal	short	10000.0	10 mijë
+sq	decimal	short	21000.0	21 mijë
+sq	decimal	short	100000.0	100 mijë
+sq	decimal	short	1000000.0	1 mln
+sq	decimal	short	2000000.0	2 mln
+sq	decimal	short	3000000.0	3 mln
+sq	decimal	short	6000000.0	6 mln
+sq	decimal	short	1.0E7	10 mln
+sq	decimal	short	2.1E7	21 mln
+sq	decimal	short	1.0E8	100 mln
+sq	decimal	short	1.0E9	1 mld
+sq	decimal	short	1.0E10	10 mld
+sq	decimal	short	1.0E11	100 mld
+sq	decimal	short	1.0E12	1 bln
+sq	decimal	short	1.0E13	10 bln
+sq	decimal	short	1.0E14	100 bln
+sq	decimal	short	1.0E15	1000 bln
+sq	decimal	long	1000.0	1 mijë
+sq	decimal	long	2000.0	2 mijë
+sq	decimal	long	3000.0	3 mijë
+sq	decimal	long	6000.0	6 mijë
+sq	decimal	long	10000.0	10 mijë
+sq	decimal	long	21000.0	21 mijë
+sq	decimal	long	100000.0	100 mijë
+sq	decimal	long	1000000.0	1 milion
+sq	decimal	long	2000000.0	2 milion
+sq	decimal	long	3000000.0	3 milion
+sq	decimal	long	6000000.0	6 milion
+sq	decimal	long	1.0E7	10 milion
+sq	decimal	long	2.1E7	21 milion
+sq	decimal	long	1.0E8	100 milion
+sq	decimal	long	1.0E9	1 miliard
+sq	decimal	long	1.0E10	10 miliard
+sq	decimal	long	1.0E11	100 miliard
+sq	decimal	long	1.0E12	1 bilion
+sq	decimal	long	1.0E13	10 bilion
+sq	decimal	long	1.0E14	100 bilion
+sq	decimal	long	1.0E15	1000 bilion
+sr	decimal	short	1000.0	1 хиљ.
+sr	decimal	short	2000.0	2 хиљ.
+sr	decimal	short	3000.0	3 хиљ.
+sr	decimal	short	6000.0	6 хиљ.
+sr	decimal	short	10000.0	10 хиљ.
+sr	decimal	short	21000.0	21 хиљ.
+sr	decimal	short	100000.0	100 хиљ.
+sr	decimal	short	1000000.0	1 мил.
+sr	decimal	short	2000000.0	2 мил.
+sr	decimal	short	3000000.0	3 мил.
+sr	decimal	short	6000000.0	6 мил.
+sr	decimal	short	1.0E7	10 мил.
+sr	decimal	short	2.1E7	21 мил.
+sr	decimal	short	1.0E8	100 мил.
+sr	decimal	short	1.0E9	1 млрд.
+sr	decimal	short	1.0E10	10 млрд.
+sr	decimal	short	1.0E11	100 млрд.
+sr	decimal	short	1.0E12	1 бил.
+sr	decimal	short	1.0E13	10 бил.
+sr	decimal	short	1.0E14	100 бил.
+sr	decimal	short	1.0E15	1000 бил.
+sr	decimal	long	1000.0	1 хиљада
+sr	decimal	long	2000.0	2 хиљаде
+sr	decimal	long	3000.0	3 хиљаде
+sr	decimal	long	6000.0	6 хиљада
+sr	decimal	long	10000.0	10 хиљада
+sr	decimal	long	21000.0	21 хиљада
+sr	decimal	long	100000.0	100 хиљада
+sr	decimal	long	1000000.0	1 милион
+sr	decimal	long	2000000.0	2 милиона
+sr	decimal	long	3000000.0	3 милиона
+sr	decimal	long	6000000.0	6 милиона
+sr	decimal	long	1.0E7	10 милиона
+sr	decimal	long	2.1E7	21 милион
+sr	decimal	long	1.0E8	100 милиона
+sr	decimal	long	1.0E9	1 милијарда
+sr	decimal	long	1.0E10	10 милијарди
+sr	decimal	long	1.0E11	100 милијарди
+sr	decimal	long	1.0E12	1 билион
+sr	decimal	long	1.0E13	10 билиона
+sr	decimal	long	1.0E14	100 билиона
+sr	decimal	long	1.0E15	1000 билиона
+sr_Latn	decimal	short	1000.0	1 hilj.
+sr_Latn	decimal	short	2000.0	2 hilj.
+sr_Latn	decimal	short	3000.0	3 hilj.
+sr_Latn	decimal	short	6000.0	6 hilj.
+sr_Latn	decimal	short	10000.0	10 hilj.
+sr_Latn	decimal	short	21000.0	21 hilj.
+sr_Latn	decimal	short	100000.0	100 hilj.
+sr_Latn	decimal	short	1000000.0	1 mil.
+sr_Latn	decimal	short	2000000.0	2 mil.
+sr_Latn	decimal	short	3000000.0	3 mil.
+sr_Latn	decimal	short	6000000.0	6 mil.
+sr_Latn	decimal	short	1.0E7	10 mil.
+sr_Latn	decimal	short	2.1E7	21 mil.
+sr_Latn	decimal	short	1.0E8	100 mil.
+sr_Latn	decimal	short	1.0E9	1 mlrd.
+sr_Latn	decimal	short	1.0E10	10 mlrd.
+sr_Latn	decimal	short	1.0E11	100 mlrd.
+sr_Latn	decimal	short	1.0E12	1 bil.
+sr_Latn	decimal	short	1.0E13	10 bil.
+sr_Latn	decimal	short	1.0E14	100 bil.
+sr_Latn	decimal	short	1.0E15	1000 bil.
+sr_Latn	decimal	long	1000.0	1 hiljada
+sr_Latn	decimal	long	2000.0	2 hiljade
+sr_Latn	decimal	long	3000.0	3 hiljade
+sr_Latn	decimal	long	6000.0	6 hiljada
+sr_Latn	decimal	long	10000.0	10 hiljada
+sr_Latn	decimal	long	21000.0	21 hiljada
+sr_Latn	decimal	long	100000.0	100 hiljada
+sr_Latn	decimal	long	1000000.0	1 milion
+sr_Latn	decimal	long	2000000.0	2 miliona
+sr_Latn	decimal	long	3000000.0	3 miliona
+sr_Latn	decimal	long	6000000.0	6 miliona
+sr_Latn	decimal	long	1.0E7	10 miliona
+sr_Latn	decimal	long	2.1E7	21 milion
+sr_Latn	decimal	long	1.0E8	100 miliona
+sr_Latn	decimal	long	1.0E9	1 milijarda
+sr_Latn	decimal	long	1.0E10	10 milijardi
+sr_Latn	decimal	long	1.0E11	100 milijardi
+sr_Latn	decimal	long	1.0E12	1 bilion
+sr_Latn	decimal	long	1.0E13	10 biliona
+sr_Latn	decimal	long	1.0E14	100 biliona
+sr_Latn	decimal	long	1.0E15	1000 biliona
+sv	decimal	short	1000.0	1 tn
+sv	decimal	short	2000.0	2 tn
+sv	decimal	short	3000.0	3 tn
+sv	decimal	short	6000.0	6 tn
+sv	decimal	short	10000.0	10 tn
+sv	decimal	short	21000.0	21 tn
+sv	decimal	short	100000.0	100 tn
+sv	decimal	short	1000000.0	1 mn
+sv	decimal	short	2000000.0	2 mn
+sv	decimal	short	3000000.0	3 mn
+sv	decimal	short	6000000.0	6 mn
+sv	decimal	short	1.0E7	10 mn
+sv	decimal	short	2.1E7	21 mn
+sv	decimal	short	1.0E8	100 mn
+sv	decimal	short	1.0E9	1 md
+sv	decimal	short	1.0E10	10 md
+sv	decimal	short	1.0E11	100 md
+sv	decimal	short	1.0E12	1 bn
+sv	decimal	short	1.0E13	10 bn
+sv	decimal	short	1.0E14	100 bn
+sv	decimal	short	1.0E15	1000 bn
+sv	decimal	long	1000.0	1 tusen
+sv	decimal	long	2000.0	2 tusen
+sv	decimal	long	3000.0	3 tusen
+sv	decimal	long	6000.0	6 tusen
+sv	decimal	long	10000.0	10 tusen
+sv	decimal	long	21000.0	21 tusen
+sv	decimal	long	100000.0	100 tusen
+sv	decimal	long	1000000.0	1 miljon
+sv	decimal	long	2000000.0	2 miljoner
+sv	decimal	long	3000000.0	3 miljoner
+sv	decimal	long	6000000.0	6 miljoner
+sv	decimal	long	1.0E7	10 miljoner
+sv	decimal	long	2.1E7	21 miljoner
+sv	decimal	long	1.0E8	100 miljoner
+sv	decimal	long	1.0E9	1 miljard
+sv	decimal	long	1.0E10	10 miljarder
+sv	decimal	long	1.0E11	100 miljarder
+sv	decimal	long	1.0E12	1 biljon
+sv	decimal	long	1.0E13	10 biljoner
+sv	decimal	long	1.0E14	100 biljoner
+sv	decimal	long	1.0E15	1000 biljoner
+sw	decimal	short	1000.0	elfu 1
+sw	decimal	short	2000.0	elfu 2
+sw	decimal	short	3000.0	elfu 3
+sw	decimal	short	6000.0	elfu 6
+sw	decimal	short	10000.0	elfu 10
+sw	decimal	short	21000.0	elfu 21
+sw	decimal	short	100000.0	elfu 100
+sw	decimal	short	1000000.0	1M
+sw	decimal	short	2000000.0	2M
+sw	decimal	short	3000000.0	3M
+sw	decimal	short	6000000.0	6M
+sw	decimal	short	1.0E7	10M
+sw	decimal	short	2.1E7	21M
+sw	decimal	short	1.0E8	100M
+sw	decimal	short	1.0E9	1B
+sw	decimal	short	1.0E10	10B
+sw	decimal	short	1.0E11	100B
+sw	decimal	short	1.0E12	1T
+sw	decimal	short	1.0E13	10T
+sw	decimal	short	1.0E14	100T
+sw	decimal	short	1.0E15	1000T
+sw	decimal	long	1000.0	elfu 1
+sw	decimal	long	2000.0	elfu 2
+sw	decimal	long	3000.0	elfu 3
+sw	decimal	long	6000.0	elfu 6
+sw	decimal	long	10000.0	elfu 10
+sw	decimal	long	21000.0	elfu 21
+sw	decimal	long	100000.0	elfu 100
+sw	decimal	long	1000000.0	milioni 1
+sw	decimal	long	2000000.0	milioni 2
+sw	decimal	long	3000000.0	milioni 3
+sw	decimal	long	6000000.0	milioni 6
+sw	decimal	long	1.0E7	milioni 10
+sw	decimal	long	2.1E7	milioni 21
+sw	decimal	long	1.0E8	milioni 100
+sw	decimal	long	1.0E9	bilioni 1
+sw	decimal	long	1.0E10	bilioni 10
+sw	decimal	long	1.0E11	bilioni 100
+sw	decimal	long	1.0E12	trilioni 1
+sw	decimal	long	1.0E13	trilioni 10
+sw	decimal	long	1.0E14	trilioni 100
+sw	decimal	long	1.0E15	trilioni 1000
+ta	decimal	short	1000.0	1K
+ta	decimal	short	2000.0	2K
+ta	decimal	short	3000.0	3K
+ta	decimal	short	6000.0	6K
+ta	decimal	short	10000.0	10K
+ta	decimal	short	21000.0	21K
+ta	decimal	short	100000.0	100K
+ta	decimal	short	1000000.0	1M
+ta	decimal	short	2000000.0	2M
+ta	decimal	short	3000000.0	3M
+ta	decimal	short	6000000.0	6M
+ta	decimal	short	1.0E7	10M
+ta	decimal	short	2.1E7	21M
+ta	decimal	short	1.0E8	100M
+ta	decimal	short	1.0E9	1B
+ta	decimal	short	1.0E10	10B
+ta	decimal	short	1.0E11	100B
+ta	decimal	short	1.0E12	1T
+ta	decimal	short	1.0E13	10T
+ta	decimal	short	1.0E14	100T
+ta	decimal	short	1.0E15	1000T
+ta	decimal	long	1000.0	1 ஆயிரம்
+ta	decimal	long	2000.0	2 ஆயிரம்
+ta	decimal	long	3000.0	3 ஆயிரம்
+ta	decimal	long	6000.0	6 ஆயிரம்
+ta	decimal	long	10000.0	10 ஆயிரம்
+ta	decimal	long	21000.0	21 ஆயிரம்
+ta	decimal	long	100000.0	100 ஆயிரம்
+ta	decimal	long	1000000.0	1 மில்லியன்
+ta	decimal	long	2000000.0	2 மில்லியன்
+ta	decimal	long	3000000.0	3 மில்லியன்
+ta	decimal	long	6000000.0	6 மில்லியன்
+ta	decimal	long	1.0E7	10 மில்லியன்
+ta	decimal	long	2.1E7	21 மில்லியன்
+ta	decimal	long	1.0E8	100 மில்லியன்
+ta	decimal	long	1.0E9	1 பில்லியன்
+ta	decimal	long	1.0E10	10 பில்லியன்
+ta	decimal	long	1.0E11	100 பில்லியன்
+ta	decimal	long	1.0E12	1 டிரில்லியன்
+ta	decimal	long	1.0E13	10 டிரில்லியன்
+ta	decimal	long	1.0E14	100 டிரில்லியன்
+ta	decimal	long	1.0E15	1000 டிரில்லியன்
+te	decimal	short	1000.0	1వే
+te	decimal	short	2000.0	2వే
+te	decimal	short	3000.0	3వే
+te	decimal	short	6000.0	6వే
+te	decimal	short	10000.0	10వే
+te	decimal	short	21000.0	21వే
+te	decimal	short	100000.0	100వే
+te	decimal	short	1000000.0	1మి
+te	decimal	short	2000000.0	2మి
+te	decimal	short	3000000.0	3మి
+te	decimal	short	6000000.0	6మి
+te	decimal	short	1.0E7	10మి
+te	decimal	short	2.1E7	21మి
+te	decimal	short	1.0E8	100మి
+te	decimal	short	1.0E9	1బి
+te	decimal	short	1.0E10	10బి
+te	decimal	short	1.0E11	100బి
+te	decimal	short	1.0E12	1ట్రి
+te	decimal	short	1.0E13	10ట్రి
+te	decimal	short	1.0E14	100ట్రి
+te	decimal	short	1.0E15	1000ట్రి
+te	decimal	long	1000.0	1 వేయి
+te	decimal	long	2000.0	2 వేలు
+te	decimal	long	3000.0	3 వేలు
+te	decimal	long	6000.0	6 వేలు
+te	decimal	long	10000.0	10 వేలు
+te	decimal	long	21000.0	21 వేలు
+te	decimal	long	100000.0	100 వేలు
+te	decimal	long	1000000.0	1 మిలియన్
+te	decimal	long	2000000.0	2 మిలియన్లు
+te	decimal	long	3000000.0	3 మిలియన్లు
+te	decimal	long	6000000.0	6 మిలియన్లు
+te	decimal	long	1.0E7	10 మిలియన్లు
+te	decimal	long	2.1E7	21 మిలియన్లు
+te	decimal	long	1.0E8	100 మిలియన్లు
+te	decimal	long	1.0E9	1 బిలియన్
+te	decimal	long	1.0E10	10 బిలియన్లు
+te	decimal	long	1.0E11	100 బిలియన్లు
+te	decimal	long	1.0E12	1 ట్రిలియన్
+te	decimal	long	1.0E13	10 ట్రిలియన్లు
+te	decimal	long	1.0E14	100 ట్రిలియన్లు
+te	decimal	long	1.0E15	1000 ట్రిలియన్లు
+th	decimal	short	1000.0	1K
+th	decimal	short	2000.0	2K
+th	decimal	short	3000.0	3K
+th	decimal	short	6000.0	6K
+th	decimal	short	10000.0	10K
+th	decimal	short	21000.0	21K
+th	decimal	short	100000.0	100K
+th	decimal	short	1000000.0	1M
+th	decimal	short	2000000.0	2M
+th	decimal	short	3000000.0	3M
+th	decimal	short	6000000.0	6M
+th	decimal	short	1.0E7	10M
+th	decimal	short	2.1E7	21M
+th	decimal	short	1.0E8	100M
+th	decimal	short	1.0E9	1B
+th	decimal	short	1.0E10	10B
+th	decimal	short	1.0E11	100B
+th	decimal	short	1.0E12	1T
+th	decimal	short	1.0E13	10T
+th	decimal	short	1.0E14	100T
+th	decimal	short	1.0E15	1000T
+th	decimal	long	1000.0	1 พัน
+th	decimal	long	2000.0	2 พัน
+th	decimal	long	3000.0	3 พัน
+th	decimal	long	6000.0	6 พัน
+th	decimal	long	10000.0	1 หมื่น
+th	decimal	long	21000.0	2.1 หมื่น
+th	decimal	long	100000.0	1 แสน
+th	decimal	long	1000000.0	1 ล้าน
+th	decimal	long	2000000.0	2 ล้าน
+th	decimal	long	3000000.0	3 ล้าน
+th	decimal	long	6000000.0	6 ล้าน
+th	decimal	long	1.0E7	10 ล้าน
+th	decimal	long	2.1E7	21 ล้าน
+th	decimal	long	1.0E8	100 ล้าน
+th	decimal	long	1.0E9	1 พันล้าน
+th	decimal	long	1.0E10	1 หมื่นล้าน
+th	decimal	long	1.0E11	1 แสนล้าน
+th	decimal	long	1.0E12	1 ล้านล้าน
+th	decimal	long	1.0E13	10 ล้านล้าน
+th	decimal	long	1.0E14	100 ล้านล้าน
+th	decimal	long	1.0E15	1000 ล้านล้าน
+tk	decimal	short	1000.0	1 müň
+tk	decimal	short	2000.0	2 müň
+tk	decimal	short	3000.0	3 müň
+tk	decimal	short	6000.0	6 müň
+tk	decimal	short	10000.0	10 müň
+tk	decimal	short	21000.0	21 müň
+tk	decimal	short	100000.0	100 müň
+tk	decimal	short	1000000.0	1 mln
+tk	decimal	short	2000000.0	2 mln
+tk	decimal	short	3000000.0	3 mln
+tk	decimal	short	6000000.0	6 mln
+tk	decimal	short	1.0E7	10 mln
+tk	decimal	short	2.1E7	21 mln
+tk	decimal	short	1.0E8	100 mln
+tk	decimal	short	1.0E9	1 mlrd
+tk	decimal	short	1.0E10	10 mlrd
+tk	decimal	short	1.0E11	100 mlrd
+tk	decimal	short	1.0E12	1 trln
+tk	decimal	short	1.0E13	10 trln
+tk	decimal	short	1.0E14	100 trln
+tk	decimal	short	1.0E15	1000 trln
+tk	decimal	long	1000.0	1 müň
+tk	decimal	long	2000.0	2 müň
+tk	decimal	long	3000.0	3 müň
+tk	decimal	long	6000.0	6 müň
+tk	decimal	long	10000.0	10 müň
+tk	decimal	long	21000.0	21 müň
+tk	decimal	long	100000.0	100 müň
+tk	decimal	long	1000000.0	1 million
+tk	decimal	long	2000000.0	2 million
+tk	decimal	long	3000000.0	3 million
+tk	decimal	long	6000000.0	6 million
+tk	decimal	long	1.0E7	10 million
+tk	decimal	long	2.1E7	21 million
+tk	decimal	long	1.0E8	100 million
+tk	decimal	long	1.0E9	1 milliard
+tk	decimal	long	1.0E10	10 milliard
+tk	decimal	long	1.0E11	100 milliard
+tk	decimal	long	1.0E12	1 trillion
+tk	decimal	long	1.0E13	10 trillion
+tk	decimal	long	1.0E14	100 trillion
+tk	decimal	long	1.0E15	1000 trillion
+tr	decimal	short	1000.0	1 B
+tr	decimal	short	2000.0	2 B
+tr	decimal	short	3000.0	3 B
+tr	decimal	short	6000.0	6 B
+tr	decimal	short	10000.0	10 B
+tr	decimal	short	21000.0	21 B
+tr	decimal	short	100000.0	100 B
+tr	decimal	short	1000000.0	1 Mn
+tr	decimal	short	2000000.0	2 Mn
+tr	decimal	short	3000000.0	3 Mn
+tr	decimal	short	6000000.0	6 Mn
+tr	decimal	short	1.0E7	10 Mn
+tr	decimal	short	2.1E7	21 Mn
+tr	decimal	short	1.0E8	100 Mn
+tr	decimal	short	1.0E9	1 Mr
+tr	decimal	short	1.0E10	10 Mr
+tr	decimal	short	1.0E11	100 Mr
+tr	decimal	short	1.0E12	1 Tn
+tr	decimal	short	1.0E13	10 Tn
+tr	decimal	short	1.0E14	100 Tn
+tr	decimal	short	1.0E15	1000 Tn
+tr	decimal	long	1000.0	1 bin
+tr	decimal	long	2000.0	2 bin
+tr	decimal	long	3000.0	3 bin
+tr	decimal	long	6000.0	6 bin
+tr	decimal	long	10000.0	10 bin
+tr	decimal	long	21000.0	21 bin
+tr	decimal	long	100000.0	100 bin
+tr	decimal	long	1000000.0	1 milyon
+tr	decimal	long	2000000.0	2 milyon
+tr	decimal	long	3000000.0	3 milyon
+tr	decimal	long	6000000.0	6 milyon
+tr	decimal	long	1.0E7	10 milyon
+tr	decimal	long	2.1E7	21 milyon
+tr	decimal	long	1.0E8	100 milyon
+tr	decimal	long	1.0E9	1 milyar
+tr	decimal	long	1.0E10	10 milyar
+tr	decimal	long	1.0E11	100 milyar
+tr	decimal	long	1.0E12	1 trilyon
+tr	decimal	long	1.0E13	10 trilyon
+tr	decimal	long	1.0E14	100 trilyon
+tr	decimal	long	1.0E15	1000 trilyon
+uk	decimal	short	1000.0	1 тис.
+uk	decimal	short	2000.0	2 тис.
+uk	decimal	short	3000.0	3 тис.
+uk	decimal	short	6000.0	6 тис.
+uk	decimal	short	10000.0	10 тис.
+uk	decimal	short	21000.0	21 тис.
+uk	decimal	short	100000.0	100 тис.
+uk	decimal	short	1000000.0	1 млн
+uk	decimal	short	2000000.0	2 млн
+uk	decimal	short	3000000.0	3 млн
+uk	decimal	short	6000000.0	6 млн
+uk	decimal	short	1.0E7	10 млн
+uk	decimal	short	2.1E7	21 млн
+uk	decimal	short	1.0E8	100 млн
+uk	decimal	short	1.0E9	1 млрд
+uk	decimal	short	1.0E10	10 млрд
+uk	decimal	short	1.0E11	100 млрд
+uk	decimal	short	1.0E12	1 трлн
+uk	decimal	short	1.0E13	10 трлн
+uk	decimal	short	1.0E14	100 трлн
+uk	decimal	short	1.0E15	1000 трлн
+uk	decimal	long	1000.0	1 тисяча
+uk	decimal	long	2000.0	2 тисячі
+uk	decimal	long	3000.0	3 тисячі
+uk	decimal	long	6000.0	6 тисяч
+uk	decimal	long	10000.0	10 тисяч
+uk	decimal	long	21000.0	21 тисяча
+uk	decimal	long	100000.0	100 тисяч
+uk	decimal	long	1000000.0	1 мільйон
+uk	decimal	long	2000000.0	2 мільйони
+uk	decimal	long	3000000.0	3 мільйони
+uk	decimal	long	6000000.0	6 мільйонів
+uk	decimal	long	1.0E7	10 мільйонів
+uk	decimal	long	2.1E7	21 мільйон
+uk	decimal	long	1.0E8	100 мільйонів
+uk	decimal	long	1.0E9	1 мільярд
+uk	decimal	long	1.0E10	10 мільярдів
+uk	decimal	long	1.0E11	100 мільярдів
+uk	decimal	long	1.0E12	1 трильйон
+uk	decimal	long	1.0E13	10 трильйонів
+uk	decimal	long	1.0E14	100 трильйонів
+uk	decimal	long	1.0E15	1000 трильйонів
+ur	decimal	short	1000.0	1 ہزار
+ur	decimal	short	2000.0	2 ہزار
+ur	decimal	short	3000.0	3 ہزار
+ur	decimal	short	6000.0	6 ہزار
+ur	decimal	short	10000.0	10 ہزار
+ur	decimal	short	21000.0	21 ہزار
+ur	decimal	short	100000.0	1 لاکھ
+ur	decimal	short	1000000.0	10 لاکھ
+ur	decimal	short	2000000.0	20 لاکھ
+ur	decimal	short	3000000.0	30 لاکھ
+ur	decimal	short	6000000.0	60 لاکھ
+ur	decimal	short	1.0E7	1 کروڑ
+ur	decimal	short	2.1E7	2.1 کروڑ
+ur	decimal	short	1.0E8	10 کروڑ
+ur	decimal	short	1.0E9	1 ارب
+ur	decimal	short	1.0E10	10 ارب
+ur	decimal	short	1.0E11	1 کھرب
+ur	decimal	short	1.0E12	10 کھرب
+ur	decimal	short	1.0E13	10 ٹریلین
+ur	decimal	short	1.0E14	100 ٹریلین
+ur	decimal	short	1.0E15	1000 ٹریلین
+ur	decimal	long	1000.0	1 ہزار
+ur	decimal	long	2000.0	2 ہزار
+ur	decimal	long	3000.0	3 ہزار
+ur	decimal	long	6000.0	6 ہزار
+ur	decimal	long	10000.0	10 ہزار
+ur	decimal	long	21000.0	21 ہزار
+ur	decimal	long	100000.0	1 لاکھ
+ur	decimal	long	1000000.0	10 لاکھ
+ur	decimal	long	2000000.0	20 لاکھ
+ur	decimal	long	3000000.0	30 لاکھ
+ur	decimal	long	6000000.0	60 لاکھ
+ur	decimal	long	1.0E7	1 کروڑ
+ur	decimal	long	2.1E7	2.1 کروڑ
+ur	decimal	long	1.0E8	10 کروڑ
+ur	decimal	long	1.0E9	1 ارب
+ur	decimal	long	1.0E10	10 ارب
+ur	decimal	long	1.0E11	1 کھرب
+ur	decimal	long	1.0E12	10 کھرب
+ur	decimal	long	1.0E13	10 ٹریلین
+ur	decimal	long	1.0E14	100 ٹریلین
+ur	decimal	long	1.0E15	1000 ٹریلین
+uz	decimal	short	1000.0	1 ming
+uz	decimal	short	2000.0	2 ming
+uz	decimal	short	3000.0	3 ming
+uz	decimal	short	6000.0	6 ming
+uz	decimal	short	10000.0	10 ming
+uz	decimal	short	21000.0	21 ming
+uz	decimal	short	100000.0	100 ming
+uz	decimal	short	1000000.0	1 mln
+uz	decimal	short	2000000.0	2 mln
+uz	decimal	short	3000000.0	3 mln
+uz	decimal	short	6000000.0	6 mln
+uz	decimal	short	1.0E7	10 mln
+uz	decimal	short	2.1E7	21 mln
+uz	decimal	short	1.0E8	100 mln
+uz	decimal	short	1.0E9	1 mlrd
+uz	decimal	short	1.0E10	10 mlrd
+uz	decimal	short	1.0E11	100 mlrd
+uz	decimal	short	1.0E12	1 trln
+uz	decimal	short	1.0E13	10 trln
+uz	decimal	short	1.0E14	100 trln
+uz	decimal	short	1.0E15	1000 trln
+uz	decimal	long	1000.0	1 ming
+uz	decimal	long	2000.0	2 ming
+uz	decimal	long	3000.0	3 ming
+uz	decimal	long	6000.0	6 ming
+uz	decimal	long	10000.0	10 ming
+uz	decimal	long	21000.0	21 ming
+uz	decimal	long	100000.0	100 ming
+uz	decimal	long	1000000.0	1 million
+uz	decimal	long	2000000.0	2 million
+uz	decimal	long	3000000.0	3 million
+uz	decimal	long	6000000.0	6 million
+uz	decimal	long	1.0E7	10 million
+uz	decimal	long	2.1E7	21 million
+uz	decimal	long	1.0E8	100 million
+uz	decimal	long	1.0E9	1 milliard
+uz	decimal	long	1.0E10	10 milliard
+uz	decimal	long	1.0E11	100 milliard
+uz	decimal	long	1.0E12	1 trillion
+uz	decimal	long	1.0E13	10 trillion
+uz	decimal	long	1.0E14	100 trillion
+uz	decimal	long	1.0E15	1000 trillion
+vi	decimal	short	1000.0	1 N
+vi	decimal	short	2000.0	2 N
+vi	decimal	short	3000.0	3 N
+vi	decimal	short	6000.0	6 N
+vi	decimal	short	10000.0	10 N
+vi	decimal	short	21000.0	21 N
+vi	decimal	short	100000.0	100 N
+vi	decimal	short	1000000.0	1 Tr
+vi	decimal	short	2000000.0	2 Tr
+vi	decimal	short	3000000.0	3 Tr
+vi	decimal	short	6000000.0	6 Tr
+vi	decimal	short	1.0E7	10 Tr
+vi	decimal	short	2.1E7	21 Tr
+vi	decimal	short	1.0E8	100 Tr
+vi	decimal	short	1.0E9	1 T
+vi	decimal	short	1.0E10	10 T
+vi	decimal	short	1.0E11	100 T
+vi	decimal	short	1.0E12	1 NT
+vi	decimal	short	1.0E13	10 NT
+vi	decimal	short	1.0E14	100 NT
+vi	decimal	short	1.0E15	1000 NT
+vi	decimal	long	1000.0	1 nghìn
+vi	decimal	long	2000.0	2 nghìn
+vi	decimal	long	3000.0	3 nghìn
+vi	decimal	long	6000.0	6 nghìn
+vi	decimal	long	10000.0	10 nghìn
+vi	decimal	long	21000.0	21 nghìn
+vi	decimal	long	100000.0	100 nghìn
+vi	decimal	long	1000000.0	1 triệu
+vi	decimal	long	2000000.0	2 triệu
+vi	decimal	long	3000000.0	3 triệu
+vi	decimal	long	6000000.0	6 triệu
+vi	decimal	long	1.0E7	10 triệu
+vi	decimal	long	2.1E7	21 triệu
+vi	decimal	long	1.0E8	100 triệu
+vi	decimal	long	1.0E9	1 tỷ
+vi	decimal	long	1.0E10	10 tỷ
+vi	decimal	long	1.0E11	100 tỷ
+vi	decimal	long	1.0E12	1 nghìn tỷ
+vi	decimal	long	1.0E13	10 nghìn tỷ
+vi	decimal	long	1.0E14	100 nghìn tỷ
+vi	decimal	long	1.0E15	1000 nghìn tỷ
+yo	decimal	short	1000.0	1K
+yo	decimal	short	2000.0	2K
+yo	decimal	short	3000.0	3K
+yo	decimal	short	6000.0	6K
+yo	decimal	short	10000.0	10K
+yo	decimal	short	21000.0	21K
+yo	decimal	short	100000.0	100K
+yo	decimal	short	1000000.0	1M
+yo	decimal	short	2000000.0	2M
+yo	decimal	short	3000000.0	3M
+yo	decimal	short	6000000.0	6M
+yo	decimal	short	1.0E7	10M
+yo	decimal	short	2.1E7	21M
+yo	decimal	short	1.0E8	100M
+yo	decimal	short	1.0E9	1G
+yo	decimal	short	1.0E10	10G
+yo	decimal	short	1.0E11	100G
+yo	decimal	short	1.0E12	1T
+yo	decimal	short	1.0E13	10T
+yo	decimal	short	1.0E14	100T
+yo	decimal	short	1.0E15	1000T
+yo	decimal	long	1000.0	1 ẹgbẹ̀rún
+yo	decimal	long	2000.0	2 ẹgbẹ̀rún
+yo	decimal	long	3000.0	3 ẹgbẹ̀rún
+yo	decimal	long	6000.0	6 ẹgbẹ̀rún
+yo	decimal	long	10000.0	10 ẹgbẹ̀rún
+yo	decimal	long	21000.0	21 ẹgbẹ̀rún
+yo	decimal	long	100000.0	100 ẹgbẹ̀rún
+yo	decimal	long	1000000.0	1 mílíọ̀nù
+yo	decimal	long	2000000.0	2 mílíọ̀nù
+yo	decimal	long	3000000.0	3 mílíọ̀nù
+yo	decimal	long	6000000.0	6 mílíọ̀nù
+yo	decimal	long	1.0E7	10 mílíọ̀nù
+yo	decimal	long	2.1E7	21 mílíọ̀nù
+yo	decimal	long	1.0E8	100 mílíọ̀nù
+yo	decimal	long	1.0E9	1 bilíọ̀nù
+yo	decimal	long	1.0E10	10 bilíọ̀nù
+yo	decimal	long	1.0E11	100 bilíọ̀nù
+yo	decimal	long	1.0E12	1 tiriliọ̀nù
+yo	decimal	long	1.0E13	10 tiriliọ̀nù
+yo	decimal	long	1.0E14	100 tiriliọ̀nù
+yo	decimal	long	1.0E15	1000 tiriliọ̀nù
+yue	decimal	short	1000.0	1千
+yue	decimal	short	2000.0	2千
+yue	decimal	short	3000.0	3千
+yue	decimal	short	6000.0	6千
+yue	decimal	short	10000.0	1萬
+yue	decimal	short	21000.0	2.1萬
+yue	decimal	short	100000.0	10萬
+yue	decimal	short	1000000.0	100萬
+yue	decimal	short	2000000.0	200萬
+yue	decimal	short	3000000.0	300萬
+yue	decimal	short	6000000.0	600萬
+yue	decimal	short	1.0E7	1000萬
+yue	decimal	short	2.1E7	2100萬
+yue	decimal	short	1.0E8	1億
+yue	decimal	short	1.0E9	10億
+yue	decimal	short	1.0E10	100億
+yue	decimal	short	1.0E11	1000億
+yue	decimal	short	1.0E12	1兆
+yue	decimal	short	1.0E13	10兆
+yue	decimal	short	1.0E14	100兆
+yue	decimal	short	1.0E15	1000兆
+yue	decimal	long	1000.0	1千
+yue	decimal	long	2000.0	2千
+yue	decimal	long	3000.0	3千
+yue	decimal	long	6000.0	6千
+yue	decimal	long	10000.0	1萬
+yue	decimal	long	21000.0	2.1萬
+yue	decimal	long	100000.0	10萬
+yue	decimal	long	1000000.0	100萬
+yue	decimal	long	2000000.0	200萬
+yue	decimal	long	3000000.0	300萬
+yue	decimal	long	6000000.0	600萬
+yue	decimal	long	1.0E7	1000萬
+yue	decimal	long	2.1E7	2100萬
+yue	decimal	long	1.0E8	1億
+yue	decimal	long	1.0E9	10億
+yue	decimal	long	1.0E10	100億
+yue	decimal	long	1.0E11	1000億
+yue	decimal	long	1.0E12	1兆
+yue	decimal	long	1.0E13	10兆
+yue	decimal	long	1.0E14	100兆
+yue	decimal	long	1.0E15	1000兆
+zh	decimal	short	1000.0	1000
+zh	decimal	short	2000.0	2000
+zh	decimal	short	3000.0	3000
+zh	decimal	short	6000.0	6000
+zh	decimal	short	10000.0	1万
+zh	decimal	short	21000.0	2.1万
+zh	decimal	short	100000.0	10万
+zh	decimal	short	1000000.0	100万
+zh	decimal	short	2000000.0	200万
+zh	decimal	short	3000000.0	300万
+zh	decimal	short	6000000.0	600万
+zh	decimal	short	1.0E7	1000万
+zh	decimal	short	2.1E7	2100万
+zh	decimal	short	1.0E8	1亿
+zh	decimal	short	1.0E9	10亿
+zh	decimal	short	1.0E10	100亿
+zh	decimal	short	1.0E11	1000亿
+zh	decimal	short	1.0E12	1万亿
+zh	decimal	short	1.0E13	10万亿
+zh	decimal	short	1.0E14	100万亿
+zh	decimal	short	1.0E15	1000万亿
+zh	decimal	long	1000.0	1000
+zh	decimal	long	2000.0	2000
+zh	decimal	long	3000.0	3000
+zh	decimal	long	6000.0	6000
+zh	decimal	long	10000.0	1万
+zh	decimal	long	21000.0	2.1万
+zh	decimal	long	100000.0	10万
+zh	decimal	long	1000000.0	100万
+zh	decimal	long	2000000.0	200万
+zh	decimal	long	3000000.0	300万
+zh	decimal	long	6000000.0	600万
+zh	decimal	long	1.0E7	1000万
+zh	decimal	long	2.1E7	2100万
+zh	decimal	long	1.0E8	1亿
+zh	decimal	long	1.0E9	10亿
+zh	decimal	long	1.0E10	100亿
+zh	decimal	long	1.0E11	1000亿
+zh	decimal	long	1.0E12	1万亿
+zh	decimal	long	1.0E13	10万亿
+zh	decimal	long	1.0E14	100万亿
+zh	decimal	long	1.0E15	1000万亿
+zh_Hant	decimal	short	1000.0	1000
+zh_Hant	decimal	short	2000.0	2000
+zh_Hant	decimal	short	3000.0	3000
+zh_Hant	decimal	short	6000.0	6000
+zh_Hant	decimal	short	10000.0	1萬
+zh_Hant	decimal	short	21000.0	2.1萬
+zh_Hant	decimal	short	100000.0	10萬
+zh_Hant	decimal	short	1000000.0	100萬
+zh_Hant	decimal	short	2000000.0	200萬
+zh_Hant	decimal	short	3000000.0	300萬
+zh_Hant	decimal	short	6000000.0	600萬
+zh_Hant	decimal	short	1.0E7	1000萬
+zh_Hant	decimal	short	2.1E7	2100萬
+zh_Hant	decimal	short	1.0E8	1億
+zh_Hant	decimal	short	1.0E9	10億
+zh_Hant	decimal	short	1.0E10	100億
+zh_Hant	decimal	short	1.0E11	1000億
+zh_Hant	decimal	short	1.0E12	1兆
+zh_Hant	decimal	short	1.0E13	10兆
+zh_Hant	decimal	short	1.0E14	100兆
+zh_Hant	decimal	short	1.0E15	1000兆
+zh_Hant	decimal	long	1000.0	1000
+zh_Hant	decimal	long	2000.0	2000
+zh_Hant	decimal	long	3000.0	3000
+zh_Hant	decimal	long	6000.0	6000
+zh_Hant	decimal	long	10000.0	1萬
+zh_Hant	decimal	long	21000.0	2.1萬
+zh_Hant	decimal	long	100000.0	10萬
+zh_Hant	decimal	long	1000000.0	100萬
+zh_Hant	decimal	long	2000000.0	200萬
+zh_Hant	decimal	long	3000000.0	300萬
+zh_Hant	decimal	long	6000000.0	600萬
+zh_Hant	decimal	long	1.0E7	1000萬
+zh_Hant	decimal	long	2.1E7	2100萬
+zh_Hant	decimal	long	1.0E8	1億
+zh_Hant	decimal	long	1.0E9	10億
+zh_Hant	decimal	long	1.0E10	100億
+zh_Hant	decimal	long	1.0E11	1000億
+zh_Hant	decimal	long	1.0E12	1兆
+zh_Hant	decimal	long	1.0E13	10兆
+zh_Hant	decimal	long	1.0E14	100兆
+zh_Hant	decimal	long	1.0E15	1000兆
+zh_Hant_HK	decimal	short	1000.0	1K
+zh_Hant_HK	decimal	short	2000.0	2K
+zh_Hant_HK	decimal	short	3000.0	3K
+zh_Hant_HK	decimal	short	6000.0	6K
+zh_Hant_HK	decimal	short	10000.0	10K
+zh_Hant_HK	decimal	short	21000.0	21K
+zh_Hant_HK	decimal	short	100000.0	100K
+zh_Hant_HK	decimal	short	1000000.0	1M
+zh_Hant_HK	decimal	short	2000000.0	2M
+zh_Hant_HK	decimal	short	3000000.0	3M
+zh_Hant_HK	decimal	short	6000000.0	6M
+zh_Hant_HK	decimal	short	1.0E7	10M
+zh_Hant_HK	decimal	short	2.1E7	21M
+zh_Hant_HK	decimal	short	1.0E8	100M
+zh_Hant_HK	decimal	short	1.0E9	1B
+zh_Hant_HK	decimal	short	1.0E10	10B
+zh_Hant_HK	decimal	short	1.0E11	100B
+zh_Hant_HK	decimal	short	1.0E12	1T
+zh_Hant_HK	decimal	short	1.0E13	10T
+zh_Hant_HK	decimal	short	1.0E14	100T
+zh_Hant_HK	decimal	short	1.0E15	1000T
+zh_Hant_HK	decimal	long	1000.0	1K
+zh_Hant_HK	decimal	long	2000.0	2K
+zh_Hant_HK	decimal	long	3000.0	3K
+zh_Hant_HK	decimal	long	6000.0	6K
+zh_Hant_HK	decimal	long	10000.0	10K
+zh_Hant_HK	decimal	long	21000.0	21K
+zh_Hant_HK	decimal	long	100000.0	100K
+zh_Hant_HK	decimal	long	1000000.0	1M
+zh_Hant_HK	decimal	long	2000000.0	2M
+zh_Hant_HK	decimal	long	3000000.0	3M
+zh_Hant_HK	decimal	long	6000000.0	6M
+zh_Hant_HK	decimal	long	1.0E7	10M
+zh_Hant_HK	decimal	long	2.1E7	21M
+zh_Hant_HK	decimal	long	1.0E8	100M
+zh_Hant_HK	decimal	long	1.0E9	1B
+zh_Hant_HK	decimal	long	1.0E10	10B
+zh_Hant_HK	decimal	long	1.0E11	100B
+zh_Hant_HK	decimal	long	1.0E12	1T
+zh_Hant_HK	decimal	long	1.0E13	10T
+zh_Hant_HK	decimal	long	1.0E14	100T
+zh_Hant_HK	decimal	long	1.0E15	1000T
+zu	decimal	short	1000.0	1K
+zu	decimal	short	2000.0	2K
+zu	decimal	short	3000.0	3K
+zu	decimal	short	6000.0	6K
+zu	decimal	short	10000.0	10K
+zu	decimal	short	21000.0	21K
+zu	decimal	short	100000.0	100K
+zu	decimal	short	1000000.0	1M
+zu	decimal	short	2000000.0	2M
+zu	decimal	short	3000000.0	3M
+zu	decimal	short	6000000.0	6M
+zu	decimal	short	1.0E7	10M
+zu	decimal	short	2.1E7	21M
+zu	decimal	short	1.0E8	100M
+zu	decimal	short	1.0E9	1B
+zu	decimal	short	1.0E10	10B
+zu	decimal	short	1.0E11	100B
+zu	decimal	short	1.0E12	1T
+zu	decimal	short	1.0E13	10T
+zu	decimal	short	1.0E14	100T
+zu	decimal	short	1.0E15	1000T
+zu	decimal	long	1000.0	1 inkulungwane
+zu	decimal	long	2000.0	2 inkulungwane
+zu	decimal	long	3000.0	3 inkulungwane
+zu	decimal	long	6000.0	6 inkulungwane
+zu	decimal	long	10000.0	10 inkulungwane
+zu	decimal	long	21000.0	21 inkulungwane
+zu	decimal	long	100000.0	100 inkulungwane
+zu	decimal	long	1000000.0	1 isigidi
+zu	decimal	long	2000000.0	2 isigidi
+zu	decimal	long	3000000.0	3 isigidi
+zu	decimal	long	6000000.0	6 isigidi
+zu	decimal	long	1.0E7	10 isigidi
+zu	decimal	long	2.1E7	21 isigidi
+zu	decimal	long	1.0E8	100 isigidi
+zu	decimal	long	1.0E9	1 isigidi sezigidi
+zu	decimal	long	1.0E10	10 isigidi sezigidi
+zu	decimal	long	1.0E11	100 isigidi sezigidi
+zu	decimal	long	1.0E12	1 isigidintathu
+zu	decimal	long	1.0E13	10 isigidintathu
+zu	decimal	long	1.0E14	100 isigidintathu
+zu	decimal	long	1.0E15	1000 isigidintathu

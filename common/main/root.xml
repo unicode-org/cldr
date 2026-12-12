@@ -2338,15 +2338,16 @@ Warnings: All cp values have U+FE0F characters removed. See /annotationsDerived/
 				</months>
 				<eras>
 					<eraNames>
-						<alias source="locale" path="../eraAbbr"/>
+						<era type="0">Myanmar Era</era>
+						<era type="0" alt="variant">Burmese Era</era>
 					</eraNames>
 					<eraAbbr>
 						<era type="0">ME</era>
-						<era type="1">ME</era>
-						<era type="2">ME</era>
+						<era type="0" alt="variant">BE</era>
 					</eraAbbr>
 					<eraNarrow>
-						<alias source="locale" path="../eraAbbr"/>
+						<era type="0">ME</era>
+						<era type="0" alt="variant">BE</era>
 					</eraNarrow>
 				</eras>
 			</calendar>

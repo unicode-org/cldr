@@ -562,6 +562,26 @@ public class Ldml2JsonConverter {
                 activeNumberingSystems.add(ns);
             }
         }
+        if (XMLSource.ROOT_ID.equals(file.getLocaleID())) {
+            // Include any numbering systems that define explicit non-alias data in root
+            // (e.g., arab and arabext), since root only lists latn in
+            // defaultNumberingSystem and otherNumberingSystems.
+            Matcher numberingSystemMatcher = LdmlConvertRules.NUMBERING_SYSTEM_PATTERN.matcher("");
+            CLDRFile unresolved = file.getUnresolved();
+            for (Iterator<String> it = unresolved.iteratorWithoutExtras("//ldml/numbers/", null);
+                    it.hasNext(); ) {
+                String path = it.next();
+                if (path.endsWith("/alias")) {
+                    continue;
+                }
+                if (numberingSystemMatcher.reset(path).matches()) {
+                    String ns = getNumberingSystem(path);
+                    if (ns != null && !ns.isEmpty()) {
+                        activeNumberingSystems.add(ns);
+                    }
+                }
+            }
+        }
         return activeNumberingSystems;
     }
 

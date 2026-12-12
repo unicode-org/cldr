@@ -275,6 +275,11 @@ public class FullUnitConverter {
      * Convert a rational source, using the source precision information. This converts the input
      * into a BoundRational, and processes from there.
      *
+     * <p>Warning, the precision supplied is applies to just the *final* value in source amounts. So
+     * trailing zero units, like 1 foot 0 inches. For example, with a precision of 4 sig. digits,
+     * (1, 0) can result in a different value than (1), because these are equivalent to (1,0.000) vs
+     * (1.000), respectively.
+     *
      * @param sourceAmounts When the source unit is unmixed, this will have exactly 1 value. When it
      *     is mixed (such as foot-and-inch), then it will have 1 or more values. Trailing 0 values
      *     may be omitted, so for 1 feet 0 inches either (1, 0) or (1) works. However leading zeros
@@ -322,58 +327,61 @@ public class FullUnitConverter {
         // Convert a BoundRational source and the converter's source unit to the target value
         // (in the target unit), modifying the input 'Converted' to contain the result.
 
-		BoundedNumber original = boundedRational.clone(); // for debugging
-		
-		if (invertSource) {
-		    boundedRational.invert();
-		    result.log("1/x", boundedRational.clone());
-		}
-		if (!boundedRational.getValue().isFinite() || boundedRational.getValue().hasZeroValue()) {
-		    result.setFinal(boundedRational.getValue(), 1, 1, boundedRational);
-		    if (boundedRational.getNegative() == Sign.negative) {
-		        result.negate();
-		    }
-		    return result;
-		}
-		
-		int last = toTargetFactors.size() - 1;
-		for (int i = 0; i <= last; ++i) {
-		    Rational conversionFactor = toTargetFactors.get(i);
-		    result.log("×", conversionFactor);
-		    boundedRational.multiply(conversionFactor);
-		    result.log("BN", boundedRational.clone());
-		
-		    if (i == last
-		            || boundedRational.getValue().compareTo(MAX_LONG_FROM_RATIONAL) > 0
-		            || boundedRational.boundsContainInteger()) {
-		        BoundedNumber old = boundedRational.clone(); // just for debugging
-		        boundedRational.adjustBounds();
-		        if (!old.equals(boundedRational)) {
-		            result.log("adjBN", boundedRational.clone());
-		        }
-		        int sigDigits = boundedRational.toSignificantDigits(result.getLog());
-		        result.log("SD", sigDigits);
-		
-		        result.log("RAW", boundedRational);
-		        OutputInt sigDigitsOutput = new OutputInt(sigDigits);
-		        Rational rounded =
-		                getBestRounded(boundedRational, sigDigitsOutput, result.getLog());
-		        result.setFinal(
-		                rounded, sigDigits - (maximumSFDigits - minimumSFDigits), sigDigitsOutput.value, boundedRational);
-		        result.log("TRG", result);
-		        break;
-		    } else {
-		        Rational floor = boundedRational.getFloorAndSubtract();
-		        result.log("⌊x⌋", floor);
-		        result.addToLeading(floor);
-		        result.log("rem", boundedRational);
-		    }
-		}
-		
-		if (boundedRational.getNegative() == Sign.negative) {
-		    result.negate();
-		}
-		return result;
+        BoundedNumber original = boundedRational.clone(); // for debugging
+
+        if (invertSource) {
+            boundedRational.invert();
+            result.log("1/x", boundedRational.clone());
+        }
+        if (!boundedRational.getValue().isFinite() || boundedRational.getValue().hasZeroValue()) {
+            result.setFinal(boundedRational.getValue(), 1, 1, boundedRational);
+            if (boundedRational.getNegative() == Sign.negative) {
+                result.negate();
+            }
+            return result;
+        }
+
+        int last = toTargetFactors.size() - 1;
+        for (int i = 0; i <= last; ++i) {
+            Rational conversionFactor = toTargetFactors.get(i);
+            result.log("×", conversionFactor);
+            boundedRational.multiply(conversionFactor);
+            result.log("BN", boundedRational.clone());
+
+            if (i == last
+                    || boundedRational.getValue().compareTo(MAX_LONG_FROM_RATIONAL) > 0
+                    || boundedRational.boundsContainInteger()) {
+                BoundedNumber old = boundedRational.clone(); // just for debugging
+                boundedRational.adjustBounds();
+                if (!old.equals(boundedRational)) {
+                    result.log("adjBN", boundedRational.clone());
+                }
+                int sigDigits = boundedRational.toSignificantDigits(result.getLog());
+                result.log("SD", sigDigits);
+
+                result.log("RAW", boundedRational);
+                OutputInt sigDigitsOutput = new OutputInt(sigDigits);
+                Rational rounded =
+                        getBestRounded(boundedRational, sigDigitsOutput, result.getLog());
+                result.setFinal(
+                        rounded,
+                        sigDigits - (maximumSFDigits - minimumSFDigits),
+                        sigDigitsOutput.value,
+                        boundedRational);
+                result.log("TRG", result);
+                break;
+            } else {
+                Rational floor = boundedRational.getFloorAndSubtract();
+                result.log("⌊x⌋", floor);
+                result.addToLeading(floor);
+                result.log("rem", boundedRational);
+            }
+        }
+
+        if (boundedRational.getNegative() == Sign.negative) {
+            result.negate();
+        }
+        return result;
     }
 
     /**
@@ -434,7 +442,7 @@ public class FullUnitConverter {
             if (ONE_SHOT) {
                 break;
             } else {
-            	int debug = 0;
+                int debug = 0;
             }
         }
         if (best == null) {
@@ -708,9 +716,9 @@ public class FullUnitConverter {
          *
          * <p>For example, if we have:
          * <li>UB: 10234
-         * <li>Value: 9876
-         *
-         *     <p>Then that can be cause problems for round-tripping, as described in the spec.
+         * <li>Value: 9876 <b> This wouldn't occur when the Bounded Number is first created, but can
+         *     result from multiplications in processing. Then that can be cause problems for
+         *     round-tripping, as described in the spec.
          */
         public void adjustBounds() {
             if (value.signum() == 0) {

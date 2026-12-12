@@ -665,4 +665,131 @@ public class TestFullConversion extends TestFmwk {
             lastDub = dub;
         }
     }
+
+    // a batch of tests suggested by AI
+
+    public void testNegativeRoundingModes() {
+        String[][] tests = {
+            // value, increment, mode, expectedResult
+            {"-1.5", "1", "CEILING", "-1"},
+            {"-1.5", "1", "FLOOR", "-2"},
+            {"-2.3", "1", "CEILING", "-2"},
+            {"-2.3", "1", "FLOOR", "-3"},
+            {"-0.7", "1", "CEILING", "0"},
+            {"-0.7", "1", "FLOOR", "-1"},
+        };
+
+        for (String[] test : tests) {
+            Rational value = Rational.of(test[0]);
+            Rational increment = Rational.of(test[1]);
+            RoundingMode mode = RoundingMode.valueOf(test[2]);
+            Rational expected = Rational.of(test[3]);
+
+            Rational actual = value.roundByIncrement(increment, mode);
+            assertEquals(Joiners.COMMA_SP.join(test), expected, actual);
+        }
+    }
+
+    public void testNegativeZeroOperations() {
+        // 1. Verify roundByIncrement on -0 across modes
+        for (RoundingMode mode : RoundingMode.values()) {
+            Rational rounded = Rational.NEGATIVE_ZERO.roundByIncrement(Rational.ONE, mode);
+            assertEquals("Rounding -0 with " + mode, Rational.NEGATIVE_ZERO, rounded);
+        }
+
+        // 2. Fundamental operations
+        assertEquals("abs(-0)", Rational.ZERO, Rational.NEGATIVE_ZERO.abs());
+        assertEquals("negate(-0)", Rational.ZERO, Rational.NEGATIVE_ZERO.negate());
+        assertEquals(
+                "reciprocal(-0)", Rational.NEGATIVE_INFINITY, Rational.NEGATIVE_ZERO.reciprocal());
+        assertEquals(
+                "reciprocal(-INF)",
+                Rational.NEGATIVE_ZERO,
+                Rational.NEGATIVE_INFINITY.reciprocal());
+
+        // 3. Multiplication sign rules
+        assertEquals(
+                "-0 * 2", Rational.NEGATIVE_ZERO, Rational.NEGATIVE_ZERO.multiply(Rational.TWO));
+        assertEquals(
+                "-0 * -2", Rational.ZERO, Rational.NEGATIVE_ZERO.multiply(Rational.TWO.negate()));
+    }
+
+    public void testMixedUnitOmittedZeros() {
+        FullUnitConverter converter = FullUnitConverter.getConverter("foot-and-inch", "meter");
+        HackLocalizedNumberFormatter hackLnf =
+                new HackLocalizedNumberFormatter(
+                        NumberFormatter.with().locale(Locale.ENGLISH),
+                        Locale.ENGLISH,
+                        PrecisionType.significant,
+                        3,
+                        3);
+
+        // [1 foot] (trailing 0 inch omitted) vs [1 foot, 0 inch]
+        Converted resultOmitted = converter.convert(List.of(Rational.ONE), hackLnf);
+        Converted resultExplicit = converter.convert(List.of(Rational.ONE, Rational.ZERO), hackLnf);
+
+        assertEquals(
+                "Omitted vs Explicit trailing zero value",
+                resultOmitted.getFinalValue(),
+                resultExplicit.getFinalValue());
+        assertEquals(
+                "Omitted vs Explicit formatted string",
+                converter.formattedNumbers(resultOmitted, hackLnf),
+                converter.formattedNumbers(resultExplicit, hackLnf));
+    }
+
+    public void testSpecialCompareToMatrix() {
+        Rational[] values = {
+            Rational.NEGATIVE_INFINITY,
+            Rational.of(-2),
+            Rational.NEGATIVE_ONE,
+            Rational.NEGATIVE_ZERO,
+            Rational.ZERO,
+            Rational.ONE,
+            Rational.TWO,
+            Rational.INFINITY,
+            Rational.NaN
+        };
+
+        for (int i = 0; i < values.length; ++i) {
+            for (int j = 0; j < values.length; ++j) {
+                int expected = Integer.compare(i, j);
+                int actual = values[i].compareTo(values[j]);
+                assertEquals(values[i] + " compareTo " + values[j], expected, actual);
+            }
+        }
+    }
+
+    public void testReciprocalSpecialConversions() {
+        Object[][] tests = {
+            // input, sourceUnit, targetUnit, expectedTarget
+            {Rational.ZERO, "mile-per-gallon", "liter-per-100-kilometer", "∞⟨1⟩"},
+            {Rational.NEGATIVE_ZERO, "mile-per-gallon", "liter-per-100-kilometer", "-∞⟨1⟩"},
+            {Rational.INFINITY, "mile-per-gallon", "liter-per-100-kilometer", "0⟨1⟩"},
+            {Rational.NEGATIVE_INFINITY, "mile-per-gallon", "liter-per-100-kilometer", "-0⟨1⟩"},
+            {Rational.NaN, "mile-per-gallon", "liter-per-100-kilometer", "NaN⟨1⟩"},
+        };
+
+        Locale locale = Locale.ENGLISH;
+        for (Object[] test : tests) {
+            Rational amount = (Rational) test[0];
+            String sourceUnit = (String) test[1];
+            String targetUnit = (String) test[2];
+            String expected = (String) test[3];
+
+            FullUnitConverter converter =
+                    FullUnitConverter.getConverter(sourceUnit, targetUnit, ucpu);
+            HackLocalizedNumberFormatter hackLnf =
+                    new HackLocalizedNumberFormatter(
+                            NumberFormatter.with().locale(locale),
+                            locale,
+                            PrecisionType.significant,
+                            1,
+                            1);
+
+            Converted converted = converter.convert(List.of(amount), hackLnf);
+            assertEquals(
+                    Joiners.COMMA_SP.join(Arrays.asList(test)), expected, converted.toString());
+        }
+    }
 }

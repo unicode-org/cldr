@@ -326,10 +326,7 @@ public final class Rational extends Number implements Comparable<Rational> {
         if (newNum.signum() == 0 && newDen.signum() != 0) {
             return resultNegative ? NEGATIVE_ZERO : ZERO;
         }
-
-        BigInteger newNumerator = numerator.multiply(other.numerator);
-        BigInteger newDenominator = denominator.multiply(other.denominator);
-        return Rational.of(newNumerator, newDenominator);
+        return Rational.of(newNum, newDen);
     }
 
     public Rational divide(Rational other) {
@@ -987,66 +984,75 @@ public final class Rational extends Number implements Comparable<Rational> {
      * 10 rounds to floor(23/10)*10 = 23
      */
     public Rational roundByIncrement(Rational increment, RoundingMode roundingMode) {
-        // TODO When increment = pow10(k), scaled numerator/denominator can be computed directly
-        final Rational scaled = divide(increment);
-        if (!scaled.isFinite()) {
-            return scaled;
+        if (this.isNaN() || increment.isNaN() || increment.signum() == 0 || !this.isFinite()) {
+            return this;
         }
-        BigInteger den = scaled.denominator; // den > 0
-        if (den.equals(BigInteger.ONE)) { // there will be no remainder
+
+        Rational scaled = this.divide(increment);
+        BigInteger num = scaled.numerator;
+        BigInteger den = scaled.denominator;
+
+        // Use absolute values to compute magnitude quotient (q) and remainder (r)
+        BigInteger absNum = num.abs();
+        BigInteger absDen = den.abs();
+        BigInteger[] divRem = absNum.divideAndRemainder(absDen);
+        BigInteger q = divRem[0];
+        BigInteger r = divRem[1];
+
+        // If there is no remainder (r == 0), scaled is already an exact integer multiple
+        if (r.signum() == 0) {
             return scaled.multiply(increment);
         }
-        // at this point there will be a non-zero remainder
-        final BigInteger num = scaled.numerator;
-        final boolean isNegative = num.signum() < 0;
-        final BigInteger absNum = num.abs();
-        final BigInteger[] divRem = absNum.divideAndRemainder(den);
-        final BigInteger q = divRem[0];
-        final BigInteger r = divRem[1];
 
-        boolean roundUp;
+        final boolean isNegative = num.signum() < 0;
+        boolean roundUp = false;
+
         switch (roundingMode) {
             case CEILING:
                 roundUp = !isNegative; // For negative numbers, do not increase magnitude
                 break;
+
             case FLOOR:
                 roundUp = isNegative; // For negative numbers, increase magnitude
                 break;
-            default:
-                // Compare 2*r with den:
-                // comp < 0: strictly closer to q
-                // comp > 0: strictly closer to q + 1
-                // comp == 0: exactly halfway between q and q + 1
-                int comp = r.shiftLeft(1).compareTo(den); // 2 * r - den
 
-                if (comp < 0) {
-                    roundUp = false;
-                } else if (comp > 0) {
+            case UP:
+                roundUp = true;
+                break;
+
+            case DOWN:
+                roundUp = false;
+                break;
+
+            case HALF_UP:
+            case HALF_DOWN:
+            case HALF_EVEN:
+                // Compare 2 * remainder against denominator
+                int cmp = r.shiftLeft(1).compareTo(absDen);
+                if (cmp > 0) {
                     roundUp = true;
-                } else {
-                    // Halfway tie-breaking
-                    switch (roundingMode) {
-                        case HALF_UP:
-                            roundUp = true;
-                            break;
-                        case HALF_DOWN:
-                            roundUp = false;
-                            break;
-                        case HALF_EVEN:
-                            roundUp = q.testBit(0); // true if odd, rounding to even neighbor
-                            break;
-                        default:
-                            throw new UnsupportedOperationException(
-                                    "Unsupported rounding mode: " + roundingMode);
+                } else if (cmp < 0) {
+                    roundUp = false;
+                } else { // Exactly halfway
+                    if (roundingMode == RoundingMode.HALF_UP) {
+                        roundUp = true;
+                    } else if (roundingMode == RoundingMode.HALF_DOWN) {
+                        roundUp = false;
+                    } else { // HALF_EVEN: round up if quotient q is odd
+                        roundUp = q.testBit(0);
                     }
                 }
                 break;
+
+            default:
+                throw new UnsupportedOperationException(
+                        "Unsupported rounding mode: " + roundingMode);
         }
 
-        final BigInteger roundedMagnitude = roundUp ? q.add(BigInteger.ONE) : q;
-        final BigInteger roundedInt = isNegative ? roundedMagnitude.negate() : roundedMagnitude;
+        BigInteger roundedMagnitude = roundUp ? q.add(BigInteger.ONE) : q;
+        BigInteger resultNum = isNegative ? roundedMagnitude.negate() : roundedMagnitude;
 
-        return Rational.of(roundedInt).multiply(increment);
+        return Rational.of(resultNum, BigInteger.ONE).multiply(increment);
     }
 
     public int firstDigitPosition() {

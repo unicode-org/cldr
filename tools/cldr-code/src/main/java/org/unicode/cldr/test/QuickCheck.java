@@ -1,10 +1,13 @@
 package org.unicode.cldr.test;
 
 import com.google.common.base.Joiner;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSortedSet;
 import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
+import com.google.common.collect.Sets;
 import com.ibm.icu.impl.Relation;
+import com.ibm.icu.impl.locale.XCldrStub.Splitter;
 import com.ibm.icu.text.DateFormatSymbols;
 import com.ibm.icu.text.RuleBasedNumberFormat;
 import com.ibm.icu.text.SimpleDateFormat;
@@ -20,6 +23,7 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -46,6 +50,7 @@ import org.unicode.cldr.util.Organization;
 import org.unicode.cldr.util.PathUtilities;
 import org.unicode.cldr.util.PatternCache;
 import org.unicode.cldr.util.PrettyPath;
+import org.unicode.cldr.util.SimpleFactory;
 import org.unicode.cldr.util.StandardCodes;
 import org.unicode.cldr.util.XMLFileReader;
 import org.unicode.cldr.util.XPathParts;
@@ -78,10 +83,156 @@ public class QuickCheck {
 
     private static boolean verbose;
 
-    public static void main(String[] args) throws IOException {
-        CLDRConfig testInfo = ToolConfig.getToolInstance();
-        Factory factory = testInfo.getCldrFactory();
+    static CLDRConfig testInfo = ToolConfig.getToolInstance();
+    static Factory factory = testInfo.getCldrFactory();
 
+    public static void main(String[] args) throws IOException {
+        // TODO add command line options
+        getCountNewAndChanged();
+        if (true) return;
+
+        findOddLocaleParents();
+        if (true) return;
+
+        checkOddAnnotations();
+
+        if (true) return;
+
+        checkDtds2();
+    }
+
+    private static void getCountNewAndChanged() {
+        System.out.println(
+                "TOTAL"
+                        + "\t"
+                        + "same"
+                        + "\t"
+                        + "sameResolved"
+                        + "\t"
+                        + "addedNew"
+                        + "\t"
+                        + "changedOld"
+                        + "\t"
+                        + "deletedOld");
+
+        String archive = CLDRPaths.ARCHIVE_DIRECTORY;
+        final File[] filePaths48 = {
+            new File(archive + "/cldr-48.2/common/main"),
+            new File(archive + "/cldr-48.2/common/annotations")
+            // skip derived annotations
+        };
+        Factory factory48 = SimpleFactory.make(filePaths48, ".*");
+        final File[] filePaths49 = {
+            new File(CLDRPaths.COMMON_DIRECTORY + "/main"),
+            new File(CLDRPaths.COMMON_DIRECTORY + "/annotations")
+            // skip derived annotations
+        };
+        Factory factory49 = SimpleFactory.make(filePaths49, ".*");
+
+        Set<String> mergedFiles = Sets.newTreeSet();
+        mergedFiles.addAll(factory48.getAvailable());
+        mergedFiles.addAll(factory49.getAvailable());
+        mergedFiles = ImmutableSet.copyOf(mergedFiles);
+        Multimap<String, String> newValueSet = LinkedHashMultimap.create();
+        Multimap<String, String> changedValueSet = LinkedHashMultimap.create();
+        Multimap<String, String> deletedValueSet = LinkedHashMultimap.create();
+
+        for (String locale : mergedFiles) {
+            boolean collectSets = locale.equals("af");
+            long newValue = 0;
+            long changedValue = 0;
+            long deletedValue = 0;
+            long sameValue = 0;
+            long sameResolvedValue = 0;
+            Set<String> mergedPaths = Sets.newTreeSet();
+            CLDRFile file48 = null;
+            CLDRFile file48Resolved = null;
+            try {
+                file48 = factory48.make(locale, false);
+                file48Resolved = factory48.make(locale, true);
+            } catch (Exception e) {
+            }
+            CLDRFile file49 = null;
+            CLDRFile file49Resolved = null;
+            try {
+                file49 = factory49.make(locale, false);
+                file49Resolved = factory49.make(locale, true);
+            } catch (Exception e) {
+            }
+            if (file48 != null) file48.iterator().forEachRemaining(mergedPaths::add);
+            if (file49 != null) file49.iterator().forEachRemaining(mergedPaths::add);
+            for (String path : mergedPaths) {
+                if (collectSets) {
+                    int debug = 0;
+                }
+                Iterator<String> it = Splitter.on("/").split(path).iterator();
+                it.next();
+                it.next();
+                it.next();
+                String key = it.next(); // 4th item
+                String value48 = file48 == null ? null : file48.getStringValue(path);
+                String value49 = file49 == null ? null : file49.getStringValue(path);
+                if (Objects.equals(value48, value49)) {
+                    sameValue++;
+                } else {
+                    value48 = file48 == null ? null : file48Resolved.getStringValue(path);
+                    value49 = file49 == null ? null : file49Resolved.getStringValue(path);
+                    if (Objects.equals(value48, value49)) {
+                        sameResolvedValue++;
+                    } else if (value48 == null) {
+                        newValue++;
+                        if (collectSets) newValueSet.put(key, "∅→" + value49);
+                    } else if (value49 == null) {
+                        deletedValue++;
+                        if (collectSets) deletedValueSet.put(key, value48 + "→∅");
+                    } else {
+                        changedValue++;
+                        if (collectSets) changedValueSet.put(key, value48 + "→" + value49);
+                    }
+                }
+            }
+            if (deletedValue + changedValue + newValue != 0) {
+                System.out.println(
+                        locale
+                                + "\t"
+                                + sameValue
+                                + "\t"
+                                + sameResolvedValue
+                                + "\t"
+                                + newValue
+                                + "\t"
+                                + changedValue
+                                + "\t"
+                                + deletedValue);
+            }
+        }
+        System.out.println(
+                "Samples (af)\n"
+                        //                        + showMultimap("same", sameValueSet)
+                        //                        + showMultimap("sameResolved",
+                        // sameResolvedValueSet)
+                        + showMultimap("new", newValueSet)
+                        + showMultimap("changed", changedValueSet)
+                        + showMultimap("deleted", deletedValueSet));
+    }
+
+    private static String showMultimap(String title, Multimap<String, String> deletedValueSet) {
+
+        return deletedValueSet.asMap().entrySet().stream()
+                .map(
+                        x ->
+                                title
+                                        + "\t"
+                                        + x.getKey()
+                                        + "\t"
+                                        + x.getValue().size()
+                                        + "\t"
+                                        + x.getValue()
+                                        + "\n")
+                .collect(Collectors.joining("\t"));
+    }
+
+    private static void findOddLocaleParents() {
         for (String locale : factory.getAvailable()) {
             CLDRLocale cLocale = CLDRLocale.getInstance(locale);
             String childLang = cLocale.getLanguage();
@@ -98,8 +249,9 @@ public class QuickCheck {
                 }
             }
         }
-        if (true) return;
+    }
 
+    private static void checkOddAnnotations() {
         Path annotationsDir = Path.of(CLDRPaths.ANNOTATIONS_DIRECTORY);
         Set<String> skipped = new TreeSet<>();
         Multimap<String, String> differs = LinkedHashMultimap.create();
@@ -208,9 +360,9 @@ public class QuickCheck {
                     keyCapValue);
         }
         differs.asMap().entrySet().stream().forEach(System.out::println);
+    }
 
-        if (true) return;
-
+    private static void checkDtds2() throws IOException {
         checkStock(factory);
         verbose = CldrUtility.getProperty("verbose", "false", "true").matches("(?i)T|TRUE");
         localeRegex = CldrUtility.getProperty("locale", ".*");

@@ -421,8 +421,7 @@ public class LikelySubtagsTest extends TestFmwk {
                 new HashSet<>(
                         Arrays.asList("zh_Hans_CN", "hnj_Hmnp_US", "hnj_Hmng_LA", "iu_Cans_CA"));
         for (String script : sorted) {
-            if (exceptions.contains(script) || script.equals("Latn") || script.equals("Dsrt")) {
-                // we minimize away und_X, when the code puts in en...US
+            if (exceptions.contains(script)) {
                 continue;
             }
             Info i = ScriptMetadata.getInfo(script);
@@ -695,54 +694,16 @@ public class LikelySubtagsTest extends TestFmwk {
             }
         }
         for (String script : scripts) {
-            if (script.equals("Latn")) {
-                assertTrue("contains und_" + script, likely.containsKey("und"));
-            } else if (!assertTrue("contains und_" + script, likely.containsKey("und_" + script))) {
-
-            }
+            assertTrue("contains und_" + script, likely.containsKey("und_" + script));
         }
 
-        // Note: this used to test for all combinations of und_ + territory code.
-        // But we are now dropping redundant items, so any case where und_XX expands to en_Latn_XX,
-        // the und_XX is dropped.
-        // The code is just commented out in case we change in the future.
-
-        //        LanguageTagParser ltp = new LanguageTagParser();
-        //        Set<String> possibleFixes = new TreeSet<>();
-        //        for (String region : regions) {
-        //            final String undRegion = "und_" + region;
-        //            if (region.equals("150") && likely.containsKey("und")) {
-        //                // skip
-        //            } else if (!assertTrue("contains und_" + region,
-        // likely.containsKey(undRegion))) {
-        //                Set<String> languages =
-        //
-        // SUPPLEMENTAL_DATA_INFO.getLanguagesForTerritoryWithPopulationData(region);
-        //                double biggest = -1;
-        //                String biggestLang = null;
-        //                for (String language : languages) {
-        //                    PopulationData popData =
-        //                            SUPPLEMENTAL_DATA_INFO.getLanguageAndTerritoryPopulationData(
-        //                                    language, region);
-        //                    if (popData.getLiteratePopulation() > biggest) {
-        //                        biggest = popData.getLiteratePopulation();
-        //                        biggestLang = language;
-        //                    }
-        //                }
-        //                if (biggestLang != null) {
-        //                    ltp.set(biggestLang);
-        //                    if (ltp.getScript().isEmpty()) {
-        //                        String biggestMax = likely.get(biggestLang);
-        //                        ltp.set(biggestMax);
-        //                    }
-        //                    ltp.setRegion(region);
-        //                    possibleFixes.add(
-        //                            "<likelySubtag from=\"" + undRegion + "\" to=\"" + ltp +
-        // "\"/>");
-        //                }
-        //            }
-        //        }
-        //        System.out.println("\t\t" + Joiner.on("\n\t\t").join(possibleFixes));
+        // All regular regions except uninhabited ones have likely subtags
+        Set<String> uninhabited = Set.of("AQ", "CP", "HM");
+        for (String region : regularCountries) {
+            if (!uninhabited.contains(region)) {
+                assertTrue("contains und_" + region, likely.containsKey("und_" + region));
+            }
+        }
     }
 
     public void testToAttributeValidityStatus() {

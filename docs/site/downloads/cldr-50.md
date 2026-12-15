@@ -113,6 +113,8 @@ For a full listing, see [Delta Data].
 
 The following changes have been made in CLDR 50. Please plan accordingly to avoid disruption.
 
+- The likely subtags mapping from `und` to `en_Latn_US` has been removed, so `und` no longer maximizes, nor does `und` with a script or region without likely subtags data (such as `und_001`). [CLDR-14524]
+    - Mappings that this fallback used to cover, such as `und_Latn` ➡ `en_Latn_US` and `und_GB` ➡ `en_Latn_GB`, are now explicit.
 - **TBD**
 
 ### Advanced warnings for CLDR 51 and beyond
@@ -178,6 +180,7 @@ For web pages with different views of CLDR data, see [http://cldr.unicode.org/in
 <!-- TODO: delete unused ones -->
 
 [CLDR-10769]: https://unicode-org.atlassian.net/browse/CLDR-10769
+[CLDR-14524]: https://unicode-org.atlassian.net/browse/CLDR-14524
 [CLDR-16004]: https://unicode-org.atlassian.net/browse/CLDR-16004
 [CLDR-18275]: https://unicode-org.atlassian.net/browse/CLDR-18275
 [CLDR-18303]: https://unicode-org.atlassian.net/browse/CLDR-18303

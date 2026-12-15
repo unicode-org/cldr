@@ -40,6 +40,14 @@ public class TestDecimalFormat extends TestFmwkPlus {
         }
     }
 
+    public void TestDecimalsCompactNumbersTsv() {
+        try {
+            runTsvTest(Path.of(CLDRPaths.TEST_DATA + "decimal", "decimals_compact_numbers.tsv"));
+        } catch (IOException e) {
+            errln("IOException: " + e.getMessage());
+        }
+    }
+
     private void runTsvTest(Path filePath) throws IOException {
         String filename = filePath.getFileName().toString();
         if (!Files.exists(filePath)) {

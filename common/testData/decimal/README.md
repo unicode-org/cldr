@@ -4,7 +4,7 @@ This directory contains Tab-Separated Values (TSV) files used for testing decima
 
 ## Test Data Files
 
-The test data is organized into three separate files to separate core verification from extended coverage:
+The test data is organized into four separate files to separate core verification from extended coverage:
 
 1. **`decimals.tsv`**
    Contains verification tests for a selected set of numbers and locales that illustrate most features of number formatting, covering standard number formats, compact format lengths, and representative numeric input values.
@@ -14,6 +14,9 @@ The test data is organized into three separate files to separate core verificati
 
 3. **`decimals_extended_numbers.tsv`**
    Contains extended numeric test inputs (covering edge cases, large numbers, and small fractions) across standard formats and selected locales for more comprehensive verification.
+
+4. **`decimals_compact_numbers.tsv`**
+   Contains tests of the compact formats (`short` and `long`) for all **modern-coverage** CLDR locales. The numbers are one for each power of 10 from 10^3 to 10^14 (one for each compact pattern), 10^15 (above the largest pattern), and 2, 3, 6 and 21 thousand and million. Together with 1 and 10, the counts 2, 3, 6 and 21 select every plural category that these locales have for whole numbers below 100. Rows that are already in `decimals_extended_numbers.tsv` are left out.
 
 ## File Format
 

@@ -46,6 +46,7 @@ For the full header and a general introduction, see [Unicode Common Locale Data 
 <!-- Updated spec date -->
 
 ### General
+<!-- CLDR-19649 added an acknowledgment in tr35-acknowledgments.md -->
 
 * Replaced “Common Locale Data Repository (CLDR)” by “Unicode Common Locale Data & Rules (CLDR)” 
 and the title of the specification “UTS #35: Unicode Locale Data Markup Language (LDML)” by “UTS #35: Unicode Common Locale Data & Rules (CLDR)”.

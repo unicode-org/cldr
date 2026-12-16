@@ -197,14 +197,14 @@
 			<dayPeriodRule type="evening1" from="18:00" before="22:00"/>	<!-- večer/večer -->
 			<dayPeriodRule type="night1" from="22:00" before="04:00"/>	<!-- noc/noc -->
 		</dayPeriodRules>
-		<dayPeriodRules locales="pl">
-			<dayPeriodRule type="midnight" at="00:00"/>	<!-- północ -->
-			<dayPeriodRule type="noon" at="12:00"/>	<!-- południe -->
-			<dayPeriodRule type="morning1" from="06:00" before="10:00"/>	<!-- rano -->
-			<dayPeriodRule type="morning2" from="10:00" before="12:00"/>	<!-- przedpołudnie -->
-			<dayPeriodRule type="afternoon1" from="12:00" before="18:00"/>	<!-- popołudnie -->
-			<dayPeriodRule type="evening1" from="18:00" before="21:00"/>	<!-- wieczór -->
-			<dayPeriodRule type="night1" from="21:00" before="06:00"/>	<!-- noc -->
+		<dayPeriodRules locales="eo pl">
+			<dayPeriodRule type="midnight" at="00:00"/>	<!-- meznokte/północ -->
+			<dayPeriodRule type="noon" at="12:00"/>	<!-- tagmeze/południe -->
+			<dayPeriodRule type="morning1" from="06:00" before="10:00"/>	<!-- matene/rano -->
+			<dayPeriodRule type="morning2" from="10:00" before="12:00"/>	<!-- antaŭtagmeze/przedpołudnie -->
+			<dayPeriodRule type="afternoon1" from="12:00" before="18:00"/>	<!-- posttagmeze/popołudnie -->
+			<dayPeriodRule type="evening1" from="18:00" before="21:00"/>	<!-- vespere/wieczór -->
+			<dayPeriodRule type="night1" from="21:00" before="06:00"/>	<!-- nokte/noc -->
 		</dayPeriodRules>
 		<dayPeriodRules locales="lv">
 			<dayPeriodRule type="midnight" at="00:00"/>	<!-- pusnakts -->
@@ -673,12 +673,12 @@
 			<dayPeriodRule type="evening1" from="18:00" before="22:00"/>	<!-- večer/večer -->
 			<dayPeriodRule type="night1" from="22:00" before="04:00"/>	<!-- noc/noc -->
 		</dayPeriodRules>
-		<dayPeriodRules locales="pl">
-			<dayPeriodRule type="morning1" from="06:00" before="10:00"/>	<!-- rano -->
-			<dayPeriodRule type="morning2" from="10:00" before="12:00"/>	<!-- przedpołudnie -->
-			<dayPeriodRule type="afternoon1" from="12:00" before="18:00"/>	<!-- popołudnie -->
-			<dayPeriodRule type="evening1" from="18:00" before="21:00"/>	<!-- wieczór -->
-			<dayPeriodRule type="night1" from="21:00" before="06:00"/>	<!-- noc -->
+		<dayPeriodRules locales="eo pl">
+			<dayPeriodRule type="morning1" from="06:00" before="10:00"/>	<!-- matene/rano -->
+			<dayPeriodRule type="morning2" from="10:00" before="12:00"/>	<!-- antaŭtagmeze/przedpołudnie -->
+			<dayPeriodRule type="afternoon1" from="12:00" before="18:00"/>	<!-- posttagmeze/popołudnie -->
+			<dayPeriodRule type="evening1" from="18:00" before="21:00"/>	<!-- vespere/wieczór -->
+			<dayPeriodRule type="night1" from="21:00" before="06:00"/>	<!-- nokte/noc -->
 		</dayPeriodRules>
 		<dayPeriodRules locales="bg">
 			<dayPeriodRule type="morning1" from="04:00" before="11:00"/>	<!-- сутринта -->

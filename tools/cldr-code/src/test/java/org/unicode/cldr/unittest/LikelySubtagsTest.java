@@ -697,10 +697,11 @@ public class LikelySubtagsTest extends TestFmwk {
             assertTrue("contains und_" + script, likely.containsKey("und_" + script));
         }
 
-        // All regular regions except uninhabited ones have likely subtags
-        Set<String> uninhabited = Set.of("AQ", "CP", "HM");
+        // All regular regions have likely subtags, except those without a known language (und in
+        // the population data, such as AQ)
+        Set<String> noLanguage = SUPPLEMENTAL_DATA_INFO.getTerritoriesForPopulationData("und");
         for (String region : regularCountries) {
-            if (!uninhabited.contains(region)) {
+            if (!noLanguage.contains(region)) {
                 assertTrue("contains und_" + region, likely.containsKey("und_" + region));
             }
         }

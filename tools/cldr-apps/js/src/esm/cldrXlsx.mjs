@@ -25,7 +25,11 @@ function getSurveyUrl(locale, strid, page) {
 }
 
 /**
- * Given an ArrayOfObjects, try to calculate the headers
+ * Given an ArrayOfObjects, try to calculate the headers.
+ * That is, if the aoo is `[{a:1,b:4,c:3},{b:1,d:8}]`
+ * will return `['a','b','c','d']` suitable for a header row.
+ * @param aoo array of objects
+ * @return array of strings for the header, in sorted order
  */
 function autoHeadersFromArray(aoo) {
   const headerSet = new Set();
@@ -39,10 +43,22 @@ function autoHeadersFromArray(aoo) {
   return headers;
 }
 
+/**
+ * Given a header, an array of objects, turn it into an array of arrays,
+ * suitable for the XLSX routines, including a header row
+ * @param headers headers such as from autoHeadersFromArray()
+ * @param aoo array of objects, without header
+ * @param fn optional function for string-izing the aoo.
+ * It receives parameters:
+ * - value for the value in question,
+ * - header for the name of the header of this value
+ * - row with the entire row
+ * @return array-of-arrays
+ */
 function autoRowsFromArray(headers, aoo, fn) {
   if (!fn) {
     // default
-    fn = (v, h, r) => v || "";
+    fn = (value, header, row) => v || "";
   }
   const out = aoo.map((r) => headers.map((c) => fn(r[c], c, r)));
   return out;

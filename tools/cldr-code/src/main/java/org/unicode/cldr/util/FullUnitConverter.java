@@ -20,6 +20,7 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import org.unicode.cldr.util.FullUnitConverter.BoundedNumber.PrecisionType;
+import org.unicode.cldr.util.Rational.RoundingResult;
 import org.unicode.cldr.util.UnitConverter.ConversionInfo;
 
 /**
@@ -351,22 +352,29 @@ public class FullUnitConverter {
             if (i == last
                     || boundedRational.getValue().compareTo(MAX_LONG_FROM_RATIONAL) > 0
                     || boundedRational.boundsContainInteger()) {
-                BoundedNumber old = boundedRational.clone(); // just for debugging
-                boundedRational.adjustBounds();
-                if (!old.equals(boundedRational)) {
-                    result.log("adjBN", boundedRational.clone());
-                }
-                int sigDigits = boundedRational.toSignificantDigits(result.getLog());
-                result.log("SD", sigDigits);
+                // The following was for roundtripping
+                //                BoundedNumber old = boundedRational.clone(); // just for debugging
+                // boundedRational.adjustBounds();
+                //                if (!old.equals(boundedRational)) {
+                //                    result.log("adjBN", boundedRational.clone());
+                //                }
+                //                int sigDigits =
+                // boundedRational.toSignificantDigits(result.getLog());
+                //                result.log("SD", sigDigits);
 
-                result.log("RAW", boundedRational);
-                OutputInt sigDigitsOutput = new OutputInt(sigDigits);
-                Rational rounded =
-                        getBestRounded(boundedRational, sigDigitsOutput, result.getLog());
+                RoundingResult roundingResult =
+                        boundedRational.value.computeSignificantDigits(
+                                boundedRational.lowerBound, boundedRational.upperBound);
+                result.log("RR", roundingResult);
+                //                OutputInt sigDigitsOutput = new OutputInt(sigDigits);
+                //
+                //                Rational rounded =
+                //                        getBestRounded(boundedRational, sigDigitsOutput,
+                // result.getLog());
                 result.setFinal(
-                        rounded,
-                        sigDigits - (maximumSFDigits - minimumSFDigits),
-                        sigDigitsOutput.value,
+                        roundingResult.result(),
+                        roundingResult.significantDigits() - (maximumSFDigits - minimumSFDigits),
+                        roundingResult.significantDigits(),
                         boundedRational);
                 result.log("TRG", result);
                 break;
@@ -605,6 +613,7 @@ public class FullUnitConverter {
             //            if (!plainString.equals(decimalString)) {
             //                sb.append("≅");
             sb.append(decimalString);
+            sb.append(' ');
             //            }
             sb.append(formatPrecision(finalMinSignificant, finalMaxSignificant));
             return sb.toString();
@@ -784,7 +793,10 @@ public class FullUnitConverter {
             source = source.roundByIncrement(increment);
             Rational delta = increment.divide(Rational.TWO);
 
-            Rational lowerBound = source.absIsPowerOfTen() ? source : source.subtract(delta);
+            // 			The following was for round-tripping
+            //          Rational lowerBound = source.absIsPowerOfTen() ? source :
+            // source.subtract(delta);
+            Rational lowerBound = source.subtract(delta);
             Rational upperBound = source.add(delta);
 
             return from(sign, lowerBound, source, upperBound);
@@ -963,7 +975,7 @@ public class FullUnitConverter {
                     .collect(Collectors.joining(separator));
         }
 
-        private String format(Object info) {
+        public static String format(Object info) {
             if (info instanceof Rational) {
                 return ((Rational) info).toString(MathContext.DECIMAL32);
             }
@@ -973,6 +985,10 @@ public class FullUnitConverter {
         @Override
         public String toString() {
             return toString(", ");
+        }
+
+        public void clear() {
+            items.clear();
         }
     }
 
@@ -1177,5 +1193,68 @@ public class FullUnitConverter {
             }
             return sb.append(":").append(finalFormatted).toString();
         }
+    }
+
+    /** preconditions are that 0 < lb < ub, and lb ≤ value ≤ ub */
+    public static Rational fewestSigDigs(
+            Rational lb,
+            boolean lbExclusive,
+            Rational value,
+            boolean ubExclusive,
+            Rational ub,
+            Log log) {
+        log.put(
+                "input",
+                Joiners.ES.join(
+                        Log.format(lb),
+                        showComp(lbExclusive),
+                        Log.format(value),
+                        showComp(ubExclusive),
+                        Log.format(ub)));
+        int UBoom = ub.orderOfMagnitude();
+        log.put("mag(UB)", UBoom);
+        Rational step = Rational.pow10(UBoom);
+        log.put("step", step);
+
+        while (true) {
+            Rational topLeqUB = ub.roundByIncrement(step, RoundingMode.HALF_EVEN);
+            log.put("topLeqUB", topLeqUB);
+            if (topLeqUB.compareTo(ub) > 0) {
+                topLeqUB = topLeqUB.subtract(step);
+                log.put("topLeqUB was > ub", topLeqUB);
+            }
+            if (geqOrGe(topLeqUB, lbExclusive, lb)) {
+                log.put("break, lb >/≥ ", topLeqUB);
+                break;
+            }
+            step = step.divide(Rational.TEN);
+            log.put("step", step);
+        }
+
+        Rational candidate = value.roundByIncrement(step, RoundingMode.HALF_EVEN);
+        log.put("candidate", candidate);
+
+        if (!geqOrGe(candidate, lbExclusive, lb)) {
+            log.put("!candidate >/≥ lb", candidate);
+            candidate = candidate.add(step);
+        } else if (!geqOrGe(ub, ubExclusive, candidate)) {
+            log.put("!up >/≥ candidate", candidate);
+            candidate = candidate.subtract(step);
+        }
+
+        return candidate;
+    }
+
+    private static String showComp(boolean lbExclusive) {
+        return lbExclusive ? " < " : " ≤ ";
+    }
+
+    /**
+     * Checks whether {@code value} satisfies a lower threshold {@code bound} ({@code value >=
+     * bound}, or {@code value > bound} when {@code exclusive} is true).
+     */
+    private static boolean geqOrGe(Rational a, boolean exclusive, Rational b) {
+        int cmp = a.compareTo(b);
+        return exclusive ? cmp > 0 : cmp >= 0;
     }
 }

@@ -476,6 +476,10 @@ public final class Rational extends Number implements Comparable<Rational> {
     static final String DIVIDER = "/";
 
     public String toString(MathContext mathContext) {
+        return toString(mathContext, false);
+    }
+
+    public String toString(MathContext mathContext, boolean usePrecision) {
         if (denominator.signum() == 0) {
             switch (numerator.signum()) {
                 case 0:
@@ -485,11 +489,27 @@ public final class Rational extends Number implements Comparable<Rational> {
                 case -1:
                     return "-∞";
             }
-        }
-        if (equals(NEGATIVE_ZERO)) {
+        } else if (equals(NEGATIVE_ZERO)) {
             return "-0";
         }
-        return toBigDecimal(mathContext).toString();
+
+        if (!usePrecision) {
+            return toBigDecimal(mathContext).toPlainString();
+        }
+        int sigDigits = mathContext.getPrecision();
+        BigDecimal bd =
+                toBigDecimal(new MathContext(sigDigits + 10, mathContext.getRoundingMode()))
+                        .round(mathContext);
+
+        // 4. Adjust scale to enforce trailing zeros up to X significant digits
+        int currentPrecision = bd.precision();
+        int currentScale = bd.scale();
+        int targetScale = sigDigits - (currentPrecision - currentScale);
+
+        if (targetScale > currentScale) {
+            bd = bd.setScale(targetScale, mathContext.getRoundingMode());
+        }
+        return bd.toPlainString();
     }
 
     public String toString(FormatStyle style) {
@@ -980,8 +1000,10 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     /**
-     * The rounding basically does a floor(this / increment) * increment. So 23 rounded by increment
-     * 10 rounds to floor(23/10)*10 = 23
+     * Round an number V to an increment in the following way: the result is a number R such that R
+     * is an integer multiple of increment, and |R - V| < increment. There may be one such number
+     * (where V == R), but there are typically 2 such numbers, and the roundingMode is used to
+     * choose between them.
      */
     public Rational roundByIncrement(Rational increment, RoundingMode roundingMode) {
         if (this.isNaN() || increment.isNaN() || increment.signum() == 0 || !this.isFinite()) {
@@ -1104,5 +1126,58 @@ public final class Rational extends Number implements Comparable<Rational> {
     /** matches zero or minus zero */
     public boolean hasZeroValue() {
         return numerator.signum() == 0 && denominator.signum() != 0;
+    }
+
+    public record RoundingResult(int significantDigits, Rational result) {
+        @Override
+        public final String toString() {
+            return significantDigits + " " + result.toString(MathContext.DECIMAL32);
+        }
+    }
+
+    /**
+     * Computes the minimum number of significant digits for this positive value (V > 0) such that
+     * rounding V to the closest value (using HALF_EVEN on ties) falls within the closed interval [V
+     * - deltaL, V + deltaU] and never rounds to 0.
+     *
+     * @param deltaL Lower uncertainty (V - lowerBound), strictly > 0
+     * @param deltaU Upper uncertainty (upperBound - V), strictly > 0
+     * @return RoundingResult containing the significant digits and the positive rounded Rational
+     */
+    public RoundingResult computeSignificantDigits(Rational lowerBound, Rational upperBound) {
+        int thisMag = orderOfMagnitude();
+        Rational deltaL = subtract(lowerBound);
+        Rational deltaU = upperBound.subtract(this);
+
+        // Get th tighter bound's magnitude (clamped by vm so candidate > 0).
+        int minDeltaMag = Math.min(deltaU.orderOfMagnitude(), deltaL.orderOfMagnitude());
+        int targetMagnitude = Math.min(thisMag, minDeltaMag) + 1;
+
+        Rational increment = pow10(targetMagnitude);
+
+        // Terminates in at most 2 iterations since
+        // 0.5 * 10^(minDeltaMag - 1) < min(deltaU, deltaL)
+        while (true) {
+            Rational candidate = roundByIncrement(increment, RoundingMode.HALF_EVEN);
+
+            if (candidate.compareTo(upperBound) <= 0 && candidate.compareTo(lowerBound) >= 0) {
+                int sigFigs = (candidate.orderOfMagnitude() - targetMagnitude) + 1;
+                return new RoundingResult(sigFigs, candidate);
+            }
+
+            targetMagnitude--;
+            increment = increment.divide(TEN);
+        }
+    }
+
+    private boolean isWithinBounds(
+            Rational upperBound, Rational lowerBound, boolean xU, boolean xL) {
+        int cmpUpper = compareTo(upperBound);
+        boolean validUpper = xU ? (cmpUpper < 0) : (cmpUpper <= 0);
+
+        int cmpLower = compareTo(lowerBound);
+        boolean validLower = xL ? (cmpLower > 0) : (cmpLower >= 0);
+
+        return validUpper && validLower;
     }
 }

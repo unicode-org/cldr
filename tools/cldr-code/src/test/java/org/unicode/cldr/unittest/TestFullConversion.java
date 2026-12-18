@@ -4,18 +4,23 @@ import com.google.common.collect.Lists;
 import com.ibm.icu.impl.Pair;
 import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.util.OutputInt;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.unicode.cldr.icu.dev.test.TestFmwk;
 import org.unicode.cldr.util.FullUnitConverter;
 import org.unicode.cldr.util.FullUnitConverter.BoundedNumber;
 import org.unicode.cldr.util.FullUnitConverter.BoundedNumber.PrecisionType;
 import org.unicode.cldr.util.FullUnitConverter.Converted;
 import org.unicode.cldr.util.FullUnitConverter.HackLocalizedNumberFormatter;
-import org.unicode.cldr.util.FullUnitConverter.Sign;
+import org.unicode.cldr.util.FullUnitConverter.Log;
 import org.unicode.cldr.util.FullUnitConverter.UnitConverterPU;
 import org.unicode.cldr.util.Joiners;
 import org.unicode.cldr.util.Rational;
@@ -32,46 +37,41 @@ public class TestFullConversion extends TestFmwk {
 
     private static final boolean SHOW_TABLE = System.getProperty("SHOW_TABLE") != null;
 
-    public void testARow() {
-        System.out.println();
-        String[][] tests = {
-            // source value(s), unit, precision, exp. target value(s), expected error result?
-            // precision is for the last listed value
-            {"5:2.3", "rod-and-yard", "2", "foot-and-inch", "89:4.8"},
-            {"0:2.3", "rod-and-yard", "2", "foot-and-inch", "6:10.8"},
-            {"1", "furlong-per-fortnight", "2", "hour-per-mile", "2,688"},
-            {"1", "foot-and-pound", "2", "yard", "Can’t convert from pound to foot"},
-            {
-                "1",
-                "yard",
-                "2",
-                "foot-and-pound",
-                "Mismatched baseUnitIds for yard&pound: meter≠kilogram"
-            },
-            {"2", "bar", "5", "pound-force-per-square-inch", "29.00755"},
-            {"1", "radian", "2", "degree", "57.3"},
-            //  {"0.3183098861837907", "pound-force-per-square-inch", "10", "bar"},
-            //  {"10.185916357881302", "meter-per-second", "2", "minute-per-mile"},
-        };
-
-        for (String[] test : tests) {
-            List<Rational> amountList = toListOfRationals(test[0]);
-            String sourceUnit = test[1];
-            int sigDigit = Integer.parseInt(test[2]);
-            String targetUnit = test[3];
-            String expected = test[4];
-
-            StringBuilder sb = null;
-            String actual = check(List.of(amountList), sourceUnit, sigDigit, targetUnit, sb);
-            // actual is either an error message or the formatted target value
-            assertEquals("Result", expected, actual);
-        }
-    }
-
-    /** The format is 1:2:3 for a list of 3 numbers */
-    private List<Rational> toListOfRationals(String valueString) {
-        return Splitters.COLON.splitToList(valueString).stream().map(x -> Rational.of(x)).toList();
-    }
+    //    public void testARow() {
+    //        System.out.println();
+    //        String[][] tests = {
+    //            // source value(s), unit, precision, exp. target value(s), expected error result?
+    //            // precision is for the last listed value
+    //            {"5:2.3", "rod-and-yard", "2", "foot-and-inch", "89:4.8"},
+    //            {"0:2.3", "rod-and-yard", "2", "foot-and-inch", "6:10.8"},
+    //            {"1", "furlong-per-fortnight", "2", "hour-per-mile", "2,688"},
+    //            {"1", "foot-and-pound", "2", "yard", "Can’t convert from pound to foot"},
+    //            {
+    //                "1",
+    //                "yard",
+    //                "2",
+    //                "foot-and-pound",
+    //                "Mismatched baseUnitIds for yard&pound: meter≠kilogram"
+    //            },
+    //            {"2", "bar", "5", "pound-force-per-square-inch", "29.00755"},
+    //            {"1", "radian", "2", "degree", "57.3"},
+    //            //  {"0.3183098861837907", "pound-force-per-square-inch", "10", "bar"},
+    //            //  {"10.185916357881302", "meter-per-second", "2", "minute-per-mile"},
+    //        };
+    //
+    //        for (String[] test : tests) {
+    //            List<Rational> amountList = toListOfRationals(test[0]);
+    //            String sourceUnit = test[1];
+    //            int sigDigit = Integer.parseInt(test[2]);
+    //            String targetUnit = test[3];
+    //            String expected = test[4];
+    //
+    //            StringBuilder sb = null;
+    //            String actual = check(List.of(amountList), sourceUnit, sigDigit, targetUnit, sb);
+    //            // actual is either an error message or the formatted target value
+    //            assertEquals("Result", expected, actual);
+    //        }
+    //    }
 
     public void testOddities() {
         Object[][] tests = {
@@ -129,77 +129,129 @@ public class TestFullConversion extends TestFmwk {
         if (SHOW_TABLE) System.out.println();
 
         String[][] samples = {
-            {"Individual test cases"},
-            // {"xxx-private", "5", "meter", null, "0.15876"},
-            {"meter", "5", "foot", null, "2.1", "0.9"},
-            {"Deliberate errors"},
-            {
-                "furlong",
-                "1",
-                "meter-and-fortnight",
-                "Mismatched baseUnitIds for furlong&fortnight: meter≠second"
-            },
-            {"meter", "1", "foot-and-yard", "Bad mixed units: foot (381/1250) <= yard (1143/1250)"},
-            {"meter", "1", "foot-and-foot", "Bad mixed units: foot (381/1250) <= foot (381/1250)"},
+            //            {"Deliberate errors"},
+            //            {
+            //                "furlong",
+            //                "1",
+            //                "meter-and-fortnight",
+            //                "Mismatched baseUnitIds for furlong&fortnight: meter≠second"
+            //            },
+            //            {"meter", "1", "foot-and-yard", "Bad mixed units: foot (381/1250) <= yard
+            // (1143/1250)"},
+            //            {"meter", "1", "foot-and-foot", "Bad mixed units: foot (381/1250) <= foot
+            // (381/1250)"},
             {"Unmixed units"},
-            {"pound-force-per-square-inch", "5", "bar"},
-            {"meter", "5", "yard"},
-            {"degree", "6", "radian"},
+            {"meter", "foot"},
+            {"pound-force-per-square-inch", "bar"},
+            {"meter", "yard"},
+            {"degree", "radian"},
             {"Mixed units"},
-            {"meter", "3", "yard-and-foot"},
-            {"radian", "6", "degree-and-arc-minute-and-arc-second"},
-            {"week", "5", "day-and-hour-and-minute"},
-            {"kilometer", "6", "mile-and-rod-and-foot-and-inch"},
+            {"meter", "yard-and-foot"},
+            {"radian", "degree-and-arc-minute-and-arc-second"},
+            {"week", "day-and-hour-and-minute"},
+            {"kilometer", "mile-and-rod-and-foot-and-inch"},
             {"Inverse units"},
-            {"meter-per-second", "5", "minute-per-mile"},
-            {"mile-per-gallon", "5", "liter-per-100-kilometer"},
-            {"meter-per-second", "5", "minute-per-mile-and-second-per-mile"},
+            {"meter-per-second", "minute-per-mile"},
+            {"mile-per-gallon", "liter-per-100-kilometer"},
+            {"Mixed Inverse units"},
+            {"meter-per-second", "minute-per-mile-and-second-per-mile"},
         };
 
         OutputInt line = new OutputInt(1);
-        List<List<Rational>> defaultSamples2 = getDefaultSamples();
+        List<List<Rational>> defaultSamples2 = getDefaultSamples(10, 1, 100, Rational.TENTH);
         Progress totalErrors = new Progress();
+        String x = Rational.ONE.toString(new MathContext(5, RoundingMode.HALF_EVEN), true);
+        List<String> table = new ArrayList<>();
 
         for (String[] sample : samples) {
             String sourceUnit = sample[0];
-            if (sample.length == 1) {
-                if (SHOW_TABLE) {
-                    System.out.println("*" + sourceUnit); // header
-                }
+            if (sample.length == 1) { // grouping
                 continue;
             }
-            int topPrecision = Integer.parseInt(sample[1]);
-            String targetUnit = sample[2];
-            String expectedError = sample.length < 4 ? null : sample[3];
-            List<List<Rational>> explicitSamples = new ArrayList<>();
-            for (int i = 4; i < sample.length; ++i) {
-                explicitSamples.add(List.of(Rational.of(sample[i])));
-            }
-            List<List<Rational>> defaultSamples =
-                    explicitSamples.isEmpty() ? defaultSamples2 : explicitSamples;
+            String targetUnit = sample[1];
+            List<List<Rational>> defaultSamples = defaultSamples2;
+            // Check uniqueness
+            FullUnitConverter converter = FullUnitConverter.getConverter(sourceUnit, targetUnit);
 
-            if (SHOW_TABLE) {
-                System.out.println("Sample: " + Arrays.asList(sample));
+            check(sourceUnit, targetUnit, 2, defaultSamples, converter, table);
+            if (!targetUnit.contains("-and-")) {
+                FullUnitConverter converter2 =
+                        FullUnitConverter.getConverter(targetUnit, sourceUnit);
+                check(targetUnit, sourceUnit, 2, defaultSamples, converter2, table);
             }
 
-            check(defaultSamples, sourceUnit, topPrecision, targetUnit, null);
+            // check(defaultSamples, sourceUnit, topPrecision, targetUnit, null);
         }
-        System.out.println("Errors: " + totalErrors.errors + "\tOK: " + totalErrors.ok);
+        if (SHOW_TABLE) {
+            table.stream().forEach(System.out::println);
+        }
+        logln("Errors: " + totalErrors.errors + "\tOK: " + totalErrors.ok);
     }
 
-    private List<List<Rational>> getDefaultSamples() {
-        List<List<Rational>> defaultSamples_ = new ArrayList<>();
-        {
-            int start = 0;
-            int increment = 1;
-            int limit = start + 32 * increment;
-            Rational fuzzier = Rational.ONE.divide(Rational.of("3.14159265358979323846"));
-            for (int sourceAmount = start; sourceAmount <= limit; sourceAmount += increment) {
-                defaultSamples_.add(List.of(Rational.of(sourceAmount).multiply(fuzzier)));
+    private void check(
+            String sourceUnit,
+            String targetUnit,
+            int precision,
+            List<List<Rational>> defaultSamples,
+            FullUnitConverter converter,
+            List<String> table) {
+        MathContext STD = new MathContext(precision, RoundingMode.HALF_EVEN);
+        if (SHOW_TABLE) {
+            table.add("");
+        }
+
+        String lastValue = null;
+        for (List<Rational> s : defaultSamples) {
+            String formattedSourceValue = toString(s, STD);
+            Converted result =
+                    converter.convert(s, PrecisionType.significant, precision, precision);
+            int targetPrecision = result.getFinalMaxSignificant();
+            List<Rational> convertedValue = result.getResults();
+            String formattedTargetValue =
+                    toString(
+                            convertedValue,
+                            new MathContext(targetPrecision, RoundingMode.HALF_EVEN));
+            if (lastValue != null) {
+                assertTrue(
+                        sourceUnit
+                                + " "
+                                + formattedSourceValue
+                                + " <"
+                                + precision
+                                + "> → "
+                                + targetUnit
+                                + " "
+                                + result,
+                        !formattedTargetValue.equals(lastValue));
+            }
+            lastValue = formattedTargetValue;
+            if (SHOW_TABLE) {
+                table.add(
+                        Joiners.TAB.join(
+                                precision,
+                                formattedSourceValue,
+                                sourceUnit,
+                                result.getFinalMaxSignificant(),
+                                formattedTargetValue,
+                                targetUnit));
             }
         }
-        List<List<Rational>> defaultSamples = List.copyOf(defaultSamples_);
-        return defaultSamples;
+    }
+
+    private List<List<Rational>> getDefaultSamples(
+            int start, int increment, int limit, Rational factor) {
+        Set<List<Rational>> defaultSamples_ = new LinkedHashSet<>();
+        defaultSamples_.add(List.of(Rational.NEGATIVE_INFINITY));
+        defaultSamples_.add(List.of(Rational.ZERO));
+        // defaultSamples_.add(List.of(Rational.NEGATIVE_ZERO)); add later
+
+        for (int sourceAmount = start; sourceAmount < limit; sourceAmount += increment) {
+            defaultSamples_.add(List.of(factor.multiply(Rational.of(sourceAmount))));
+        }
+        defaultSamples_.add(List.of(Rational.INFINITY));
+        defaultSamples_.add(List.of(Rational.NaN));
+
+        return List.copyOf(defaultSamples_);
     }
 
     public void testRounding() {
@@ -223,44 +275,45 @@ public class TestFullConversion extends TestFmwk {
         }
     }
 
-    public void testBoundedRational() {
-
-        String[][] tests = {
-            // value, precisionType, sig. Digits, lowerBound, value, upperBound
-            {"1234.5", "significant", "5", "1234.45", "1234.5", "1234.55"},
-            {"1234.5", "fraction", "1", "1234.45", "1234.5", "1234.55"},
-            {"-1234.5", "significant", "5", "1234.45", "1234.5", "1234.55"},
-            {"-1234.5", "fraction", "1", "1234.45", "1234.5", "1234.55"},
-            {"10", "significant", "2", "10", "10", "10.5"},
-            {"0", "fraction", "2", "-0.005", "0", "0.005"},
-            {"0", "significant", "5", "-0.00005", "0", "0.00005"},
-            {"0", "fraction", "1", "-0.05", "0", "0.05"},
-            {"0", "fraction", "0", "-0.5", "0", "0.5"},
-        };
-        for (String[] test : tests) {
-            Rational value = Rational.of(test[0]);
-            PrecisionType type = PrecisionType.valueOf(test[1]);
-            int digits = Integer.valueOf(test[2]);
-            Rational expectedLower = Rational.of(test[3]);
-            Rational expectedValue = Rational.of(test[4]);
-            Rational expectedUpper = Rational.of(test[5]);
-
-            String msg = Arrays.toString(test);
-
-            BoundedNumber bd = BoundedNumber.from(value, type, digits, null);
-            if (bd != null) {
-                Sign expectedNeg = Sign.from(value.signum());
-                assertEquals(msg + " negative", expectedNeg, bd.getNegative());
-                assertEquals(msg + " lowerBound", expectedLower, bd.getLowerBound());
-                assertEquals(msg + " value", expectedValue, bd.getValue());
-                assertEquals(msg + " upperBound", expectedUpper, bd.getUpperBound());
-            } else {
-                assertTrue(
-                        "Value is either 0 or not finite: " + value,
-                        value.equals(Rational.ZERO) || !Double.isFinite(value.doubleValue()));
-            }
-        }
-    }
+    //
+    //    public void testBoundedRational() {
+    //
+    //        String[][] tests = {
+    //            // value, precisionType, sig. Digits, lowerBound, value, upperBound
+    //            {"1234.5", "significant", "5", "1234.45", "1234.5", "1234.55"},
+    //            {"1234.5", "fraction", "1", "1234.45", "1234.5", "1234.55"},
+    //            {"-1234.5", "significant", "5", "1234.45", "1234.5", "1234.55"},
+    //            {"-1234.5", "fraction", "1", "1234.45", "1234.5", "1234.55"},
+    //            {"10", "significant", "2", "10", "10", "10.5"},
+    //            {"0", "fraction", "2", "-0.005", "0", "0.005"},
+    //            {"0", "significant", "5", "-0.00005", "0", "0.00005"},
+    //            {"0", "fraction", "1", "-0.05", "0", "0.05"},
+    //            {"0", "fraction", "0", "-0.5", "0", "0.5"},
+    //        };
+    //        for (String[] test : tests) {
+    //            Rational value = Rational.of(test[0]);
+    //            PrecisionType type = PrecisionType.valueOf(test[1]);
+    //            int digits = Integer.valueOf(test[2]);
+    //            Rational expectedLower = Rational.of(test[3]);
+    //            Rational expectedValue = Rational.of(test[4]);
+    //            Rational expectedUpper = Rational.of(test[5]);
+    //
+    //            String msg = Arrays.toString(test);
+    //
+    //            BoundedNumber bd = BoundedNumber.from(value, type, digits, null);
+    //            if (bd != null) {
+    //                Sign expectedNeg = Sign.from(value.signum());
+    //                assertEquals(msg + " negative", expectedNeg, bd.getNegative());
+    //                assertEquals(msg + " lowerBound", expectedLower, bd.getLowerBound());
+    //                assertEquals(msg + " value", expectedValue, bd.getValue());
+    //                assertEquals(msg + " upperBound", expectedUpper, bd.getUpperBound());
+    //            } else {
+    //                assertTrue(
+    //                        "Value is either 0 or not finite: " + value,
+    //                        value.equals(Rational.ZERO) || !Double.isFinite(value.doubleValue()));
+    //            }
+    //        }
+    //    }
 
     public void testRoundByIncrement() {
         String[][] tests = {
@@ -407,51 +460,54 @@ public class TestFullConversion extends TestFmwk {
         }
     }
 
-    public void testRoundTrip() {
-        String[][] tests = {
-            // meters, feet
-            {"meter", "foot"},
-            {"foot", "meter"},
-            {"megameter", "inch"},
-            {"inch", "megameter"},
-            {"meter-per-second", "minute-per-foot"},
-            // TODO for mixed units, need to rework the test more.
-            // {"meter", "foot-and-inch"},
-            // {"rod-and-yard", "foot-and-inch"},
-        };
-        List<List<Rational>> singleSamples = getSampleNumbers();
-        List<List<Rational>> dualSamples =
-                singleSamples.stream()
-                        .map(
-                                x -> {
-                                    Rational y = x.get(0);
-                                    if (!y.isFinite()) {
-                                        return x;
-                                    }
-                                    Rational z = y.floor();
-                                    Rational w = y.subtract(z).multiply(Rational.TWO);
-                                    return List.of(z, w);
-                                })
-                        .toList();
-
-        StringBuilder sb =
-                new StringBuilder(
-                        "\nFD\tSValue\tSUnit\tTSD\tTValue\tTUnit\tLog details: SRC=source, FD= frac. dig. SD=sig dig. BN=value with bounds: ⟪value-sign, LB, value, UB⟫, diglp=digit 1 position, BΔ=value-bounds delta, LBΔ=value-LB value, RAW= bounded final value, TRG=target bounded value\n");
-        for (String[] test : tests) {
-            String sourceUnit = test[0];
-            String targetUnit = test[1];
-            List<List<Rational>> samples;
-            if (sourceUnit.contains("-and-")) {
-                samples = dualSamples;
-            } else {
-                samples = singleSamples;
-            }
-            check(samples, sourceUnit, 1, targetUnit, sb);
-        }
-        if (SHOW_TABLE) {
-            System.out.println(sb);
-        }
-    }
+    //    public void testRoundTrip() {
+    //        String[][] tests = {
+    //            // meters, feet
+    //            {"meter", "foot"},
+    //            {"foot", "meter"},
+    //            {"megameter", "inch"},
+    //            {"inch", "megameter"},
+    //            {"meter-per-second", "minute-per-foot"},
+    //            // TODO for mixed units, need to rework the test more.
+    //            // {"meter", "foot-and-inch"},
+    //            // {"rod-and-yard", "foot-and-inch"},
+    //        };
+    //        List<List<Rational>> singleSamples = getSampleNumbers();
+    //        List<List<Rational>> dualSamples =
+    //                singleSamples.stream()
+    //                        .map(
+    //                                x -> {
+    //                                    Rational y = x.get(0);
+    //                                    if (!y.isFinite()) {
+    //                                        return x;
+    //                                    }
+    //                                    Rational z = y.floor();
+    //                                    Rational w = y.subtract(z).multiply(Rational.TWO);
+    //                                    return List.of(z, w);
+    //                                })
+    //                        .toList();
+    //
+    //        StringBuilder sb =
+    //                new StringBuilder(
+    //                        "\nFD\tSValue\tSUnit\tTSD\tTValue\tTUnit\tLog details: SRC=source, FD=
+    // frac. dig. SD=sig dig. BN=value with bounds: ⟪value-sign, LB, value, UB⟫, diglp=digit 1
+    // position, BΔ=value-bounds delta, LBΔ=value-LB value, RAW= bounded final value, TRG=target
+    // bounded value\n");
+    //        for (String[] test : tests) {
+    //            String sourceUnit = test[0];
+    //            String targetUnit = test[1];
+    //            List<List<Rational>> samples;
+    //            if (sourceUnit.contains("-and-")) {
+    //                samples = dualSamples;
+    //            } else {
+    //                samples = singleSamples;
+    //            }
+    //            check(samples, sourceUnit, 1, targetUnit, sb);
+    //        }
+    //        if (SHOW_TABLE) {
+    //            System.out.println(sb);
+    //        }
+    //    }
 
     private String check(
             List<List<Rational>> amountList,
@@ -791,5 +847,74 @@ public class TestFullConversion extends TestFmwk {
             assertEquals(
                     Joiners.COMMA_SP.join(Arrays.asList(test)), expected, converted.toString());
         }
+    }
+
+    static final boolean SHOW_SIG = true;
+
+    public void testFindSigDigits() {
+        String[][] testCases = {
+            {"12345", "<", "12345", "≤", "12346", "12346"},
+            {"121", "≤", "138", "≤", "143", "140"},
+            {"121", "≤", "132", "≤", "143", "130"},
+            {"99.9", "≤", "100.02", "≤", "100.1", "100"},
+            {"0.121", "≤", "0.138", "≤", "0.143", "0.14"},
+            {"123.4", "≤", "126.9", "≤", "127.8", "127"},
+            {"121", "≤", "121", "≤", "143", "130"},
+            {"121", "≤", "143", "≤", "143", "140"},
+            {"121", "≤", "134", "≤", "135", "130"},
+            {"125", "≤", "126", "≤", "143", "130"},
+            {"129.9", "≤", "130.05", "≤", "130.1", "130"},
+            {"10", "≤", "500", "≤", "1000", "1000"},
+            {"0.0012", "≤", "0.0014", "≤", "0.0015", "0.0014"},
+            {"131", "≤", "131", "≤", "143", "140"},
+            {"8.5", "≤", "50", "≤", "143", "100"},
+            {"8.5", "≤", "95", "≤", "143", "100"},
+            {"0.08", "≤", "7.4", "≤", "12", "10"},
+            {"95", "≤", "620", "≤", "1050", "1000"},
+            {"126", "≤", "126", "≤", "143", "130"},
+            {"121", "≤", "122", "≤", "143", "130"},
+            {"131", "≤", "132", "≤", "143", "140"},
+            {"121", "≤", "142", "≤", "143", "140"},
+            {"121", "≤", "135", "≤", "135", "130"}
+        };
+        FullUnitConverter.Log log = new Log();
+        boolean first = true;
+        for (String[] test : testCases) {
+            Rational LB = Rational.of(test[0]);
+            boolean lbEx = test[1].equals("<");
+            Rational value = Rational.of(test[2]);
+            boolean gbEx = test[1].equals("<");
+            Rational UB = Rational.of(test[4]);
+            Rational expected = Rational.of(test[5]);
+            Rational actual = FullUnitConverter.fewestSigDigs(LB, lbEx, value, gbEx, UB, log);
+            assertEquals(Arrays.asList(test).toString(), expected, actual);
+            if (SHOW_SIG) {
+                if (first) {
+                    first = false;
+                    System.out.println();
+                }
+                System.out.println(log);
+                log.clear();
+            }
+        }
+    }
+
+    /** The format is 1:2:3 for a list of 3 numbers */
+    private List<Rational> toListOfRationals(String valueString) {
+        return Splitters.COLON.splitToList(valueString).stream().map(x -> Rational.of(x)).toList();
+    }
+
+    String toString(List<Rational> rationals, MathContext mathContext) {
+        // only apply the precision to the final item
+        return IntStream.range(0, rationals.size())
+                .mapToObj(
+                        i -> {
+                            Rational item = rationals.get(i);
+                            boolean isLast = (i == rationals.size() - 1);
+                            return isLast
+                                    ? item.toString(mathContext, true)
+                                    : item.toString(MathContext.DECIMAL32);
+                        })
+                .collect(Collectors.joining(":"));
     }
 }

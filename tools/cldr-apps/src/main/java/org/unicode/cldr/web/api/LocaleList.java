@@ -2,6 +2,7 @@ package org.unicode.cldr.web.api;
 
 import static org.unicode.cldr.web.UserRegistry.levelAsStr;
 
+import com.google.common.base.Suppliers;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
@@ -34,6 +36,7 @@ import org.unicode.cldr.util.LocaleNormalizer;
 import org.unicode.cldr.util.LocaleSet;
 import org.unicode.cldr.util.Organization;
 import org.unicode.cldr.web.CookieSession;
+import org.unicode.cldr.web.SurveyAjax;
 import org.unicode.cldr.web.SurveyException;
 import org.unicode.cldr.web.UserRegistry;
 
@@ -403,6 +406,66 @@ public class LocaleList {
 
     public static class FixInvalidLocalesRequest {
         public Integer count;
+    }
+
+    // memoized supplier of the big locale list as a string
+    private static Supplier<String> jsonMapSupplier =
+            Suppliers.memoize(() -> SurveyAjax.getLocMapString(CookieSession.sm));
+
+    public static final class AllLocalesULocale {
+        public String localeID;
+    }
+
+    public static final class AllLocalesLocale {
+        public String bcp47;
+        public boolean extended;
+        public String dcParent;
+        public String highestParent;
+        public String name;
+        public String name_rgn;
+        public String parent;
+        public boolean readonly;
+        public boolean tc;
+        public String type;
+        public String special_comment;
+        public String special_comment_raw;
+        public String special_type;
+        public String unitGenders;
+        public String dir;
+        public String name_var;
+        public boolean readonly_in_limited;
+        public String sub[];
+    }
+
+    public static final class AllLocalesResponse {
+        public Map<String, AllLocalesLocale> locales;
+        public AllLocalesULocale surveyBaseLocale;
+        public String topLocales[];
+    }
+
+    @Path("/listAll")
+    @GET
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Return a list of Locales", description = "Return locale list")
+    @APIResponses(
+            value = {
+                @APIResponse(
+                        responseCode = "200",
+                        description = "Normalized response",
+                        content =
+                                @Content(
+                                        mediaType = "application/json",
+                                        schema =
+                                                @Schema(
+                                                        type = SchemaType.OBJECT,
+                                                        implementation = AllLocalesResponse.class)))
+            })
+    public Response listAll(@HeaderParam(Auth.SESSION_HEADER) String sessionString) {
+        CookieSession session = Auth.getSession(sessionString);
+        if (session == null) {
+            return Auth.noSessionResponse();
+        }
+        return Response.ok(jsonMapSupplier.get(), MediaType.APPLICATION_JSON).build();
     }
 
     @Path("/lookup")

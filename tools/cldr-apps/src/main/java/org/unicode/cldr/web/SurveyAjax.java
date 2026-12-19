@@ -766,6 +766,7 @@ public class SurveyAjax extends HttpServlet {
                     }
                 }
             } else if (what.equals(WHAT_LOCALE_MAP)) {
+                // TODO: CLDR-19940 this same object is available under a new API endpoint
                 final SurveyJSONWrapper r = newJSONStatusQuick();
                 r.put("locmap", getJSONLocMap(sm));
                 send(r, out);
@@ -1072,6 +1073,11 @@ public class SurveyAjax extends HttpServlet {
             logger.info(et + " - serializes to: " + gLocMap.toString().length() + "chars.");
         }
         return gLocMap;
+    }
+
+    /** get the LocMapString as JSON */
+    public static String getLocMapString(SurveyMain sm) throws JSONException {
+        return getJSONLocMap(sm).toJSONString();
     }
 
     public static boolean has(List<CheckStatus> result, CheckStatus.Type type) {

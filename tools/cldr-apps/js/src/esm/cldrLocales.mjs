@@ -38,6 +38,7 @@ async function fetchMap() {
 
 function getUrl() {
   // We use a simple URL here, no session, just loading the locale map
+  // TODO: CLDR-19940 use the new API instead
   const p = new URLSearchParams();
   p.append("what", "locmap");
   return cldrAjax.makeUrl(p);

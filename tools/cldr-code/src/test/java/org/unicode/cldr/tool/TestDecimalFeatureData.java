@@ -2,6 +2,8 @@ package org.unicode.cldr.tool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.common.base.Splitter;
@@ -40,11 +42,27 @@ public class TestDecimalFeatureData {
 
     /** The data guard of each feature: the CLDR facts that make its core set exercise it. */
     private final Map<String, Consumer<Feature>> guards =
-            ImmutableMap.of(
-                    "decimal_numbering_system_default_latn",
-                    f -> assertDefaultNumberingSystem(f, true),
-                    "decimal_numbering_system_default_other",
-                    f -> assertDefaultNumberingSystem(f, false));
+            ImmutableMap.<String, Consumer<Feature>>builder()
+                    .put(
+                            "decimal_numbering_system_default_latn",
+                            f -> assertDefaultNumberingSystem(f, true))
+                    .put(
+                            "decimal_numbering_system_default_other",
+                            f -> assertDefaultNumberingSystem(f, false))
+                    .put(
+                            "decimal_numbering_system_native",
+                            f -> assertNativeNumberingSystem(f, false))
+                    .put(
+                            "decimal_numbering_system_native_is_default",
+                            f -> assertNativeNumberingSystem(f, true))
+                    .put("decimal_numbering_system_latn", this::assertNativeDefaultOtherThanLatn)
+                    .put(
+                            "decimal_numbering_system_traditional_fallback",
+                            f -> assertFallback(f, "traditional"))
+                    .put(
+                            "decimal_numbering_system_finance_fallback",
+                            f -> assertFallback(f, "finance"))
+                    .build();
 
     @Test
     public void testDataGuards() throws IOException {
@@ -131,6 +149,59 @@ public class TestDecimalFeatureData {
                     NumberingSystemType.numeric,
                     SupplementalDataInfo.getInstance().getNumberingSystemType(system),
                     where + system + ", a numeric one");
+        }
+    }
+
+    /**
+     * The native numbering system of each locale of the core set is a numeric one, and it is the
+     * default numbering system exactly if the feature is about that case.
+     */
+    private void assertNativeNumberingSystem(Feature feature, boolean isDefault) {
+        for (String locale : feature.coreSet().get("locale")) {
+            String system = GenerateDecimalFeatureTestData.otherNumberingSystem(locale, "native");
+            String where = feature.id() + ": " + locale + " has the native numbering system ";
+            assertEquals(
+                    NumberingSystemType.numeric,
+                    SupplementalDataInfo.getInstance().getNumberingSystemType(system),
+                    where + system + ", a numeric one");
+            String defaultSystem = GenerateDecimalFeatureTestData.defaultNumberingSystem(locale);
+            assertEquals(
+                    isDefault,
+                    defaultSystem.equals(system),
+                    where + system + " and the default numbering system " + defaultSystem);
+        }
+    }
+
+    /**
+     * The default numbering system of each locale of the core set is its native one, and it isn't
+     * latn.
+     */
+    private void assertNativeDefaultOtherThanLatn(Feature feature) {
+        for (String locale : feature.coreSet().get("locale")) {
+            String system = GenerateDecimalFeatureTestData.defaultNumberingSystem(locale);
+            String where = feature.id() + ": the default numbering system of " + locale;
+            assertNotEquals("latn", system, where);
+            assertEquals(
+                    system,
+                    GenerateDecimalFeatureTestData.otherNumberingSystem(locale, "native"),
+                    where + " is its native one");
+        }
+    }
+
+    /**
+     * No locale of the core set has a numbering system of the category, and the native numbering
+     * system of each locale differs from its default one, so that the fallback shows.
+     */
+    private void assertFallback(Feature feature, String category) {
+        for (String locale : feature.coreSet().get("locale")) {
+            String where = feature.id() + ": " + locale;
+            assertNull(
+                    GenerateDecimalFeatureTestData.otherNumberingSystem(locale, category),
+                    where + " has no " + category + " numbering system");
+            assertNotEquals(
+                    GenerateDecimalFeatureTestData.defaultNumberingSystem(locale),
+                    GenerateDecimalFeatureTestData.otherNumberingSystem(locale, "native"),
+                    where + " has a native numbering system that isn't its default");
         }
     }
 }

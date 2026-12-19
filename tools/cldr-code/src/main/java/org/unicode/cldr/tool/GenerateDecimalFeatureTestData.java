@@ -25,17 +25,25 @@ import org.unicode.cldr.util.SupplementalDataInfo;
  * each feature in {@code features.tsv}, the file {@code core_<feature_id>.tsv} with every
  * combination of the feature's core set and the value that ICU4J formats for it.
  *
- * <p>The generator only has the dimensions that some feature needs.
+ * <p>The generator only has the dimensions and values that some feature needs. Comments name the
+ * features and clauses (such as S1.3a) that need them.
  */
 public class GenerateDecimalFeatureTestData {
     /** The test data category, which is also the name of its directory. */
     public static final String CATEGORY = "decimal";
 
-    /** The dimensions, in column order. A core set has values for each of them. */
-    public enum Dimension {
-        /** CLDR locale ID. */
+    /** A dimension or dimension value, with its label in the TSV files. */
+    interface Labeled {
+        String label();
+    }
+
+    /** The dimensions, in column order. An empty cell means the default value of the dimension. */
+    public enum Dimension implements Labeled {
+        /** CLDR locale ID. Required. */
         LOCALE("locale"),
-        /** The number to format. */
+        /** A {@link NumberingSystemKeyword}. The default is a locale without the keyword. */
+        NUMBERING_SYSTEM("numbering_system"),
+        /** The number to format. Required. */
         INPUT("input");
 
         private final String label;
@@ -44,7 +52,33 @@ public class GenerateDecimalFeatureTestData {
             this.label = label;
         }
 
-        /** Returns the name of the dimension in the TSV files. */
+        @Override
+        public String label() {
+            return label;
+        }
+    }
+
+    /**
+     * A value of the {@code -u-nu-} locale keyword. The default is a locale without the keyword.
+     */
+    public enum NumberingSystemKeyword implements Labeled {
+        // decimal_numbering_system_latn (S1.5)
+        LATN("latn"),
+        // decimal_numbering_system_native (S1.3a, S1.8)
+        // decimal_numbering_system_native_is_default (S1.3b)
+        NATIVE("native"),
+        // decimal_numbering_system_traditional_fallback (S1.6b)
+        TRADITIO("traditio"),
+        // decimal_numbering_system_finance_fallback (S1.7b)
+        FINANCE("finance");
+
+        private final String label;
+
+        NumberingSystemKeyword(String label) {
+            this.label = label;
+        }
+
+        @Override
         public String label() {
             return label;
         }
@@ -57,7 +91,10 @@ public class GenerateDecimalFeatureTestData {
                     .add("expected", "main_feature", "other_features")
                     .build();
 
-    /** One test case: the value of each dimension, in column order. */
+    private static final List<Dimension> REQUIRED =
+            ImmutableList.of(Dimension.LOCALE, Dimension.INPUT);
+
+    /** One test case: the value of each dimension, in column order, or "" for the default. */
     record TestCase(List<String> values) {
         String get(Dimension dimension) {
             return values.get(dimension.ordinal());
@@ -97,9 +134,13 @@ public class GenerateDecimalFeatureTestData {
     /** Returns every combination of the values in the feature's core set. */
     static List<TestCase> testCases(Feature feature) {
         Map<Dimension, List<String>> values = new EnumMap<>(Dimension.class);
-        feature.coreSet().forEach((label, list) -> values.put(dimension(label), list));
         for (Dimension dimension : Dimension.values()) {
-            if (!values.containsKey(dimension)) {
+            values.put(dimension, List.of(""));
+        }
+        feature.coreSet()
+                .forEach((label, list) -> values.put(fromLabel(Dimension.class, label), list));
+        for (Dimension dimension : REQUIRED) {
+            if (values.get(dimension).equals(List.of(""))) {
                 throw new IllegalArgumentException(
                         feature.id() + ": the core set has no " + dimension.label());
             }
@@ -118,7 +159,17 @@ public class GenerateDecimalFeatureTestData {
 
     /** Formats a test case with ICU4J, which provides the expected values for now. */
     static FormattedNumber format(TestCase testCase) {
-        return NumberFormatter.withLocale(new ULocale(testCase.get(Dimension.LOCALE)))
+        ULocale locale = new ULocale(testCase.get(Dimension.LOCALE));
+        String keyword = testCase.get(Dimension.NUMBERING_SYSTEM);
+        if (!keyword.isEmpty()) {
+            locale =
+                    new ULocale.Builder()
+                            .setLocale(locale)
+                            .setUnicodeLocaleKeyword(
+                                    "nu", fromLabel(NumberingSystemKeyword.class, keyword).label)
+                            .build();
+        }
+        return NumberFormatter.withLocale(locale)
                 .format(Double.parseDouble(testCase.get(Dimension.INPUT)));
     }
 
@@ -147,33 +198,84 @@ public class GenerateDecimalFeatureTestData {
         return ImmutableList.copyOf(features);
     }
 
+    /** A case of a numbering system feature, with the numbering system whose digits it shows. */
+    private record NumberingSystemCase(String feature, String system) {}
+
     /**
-     * Returns the default numbering system feature that the value exercises, or null if the value
-     * shows no digit.
+     * Returns the numbering system feature that the value exercises, or null if the value shows no
+     * digit or the locale and the keyword are not a case of any feature.
      *
-     * @throws IllegalArgumentException if a digit of the value isn't a digit of the locale's
-     *     default numbering system in CLDR
+     * @throws IllegalArgumentException if a digit of the value isn't a digit of the numbering
+     *     system that the feature is about
      */
     private static String numberingSystemFeature(TestCase testCase, FormattedNumber value) {
         int[] shown = value.toString().codePoints().filter(UCharacter::isDigit).toArray();
-        if (shown.length == 0) {
+        NumberingSystemCase found =
+                numberingSystemCase(
+                        testCase.get(Dimension.LOCALE), testCase.get(Dimension.NUMBERING_SYSTEM));
+        if (shown.length == 0 || found == null) {
             return null;
         }
-        String system = defaultNumberingSystem(testCase.get(Dimension.LOCALE));
-        String digits = SupplementalDataInfo.getInstance().getDigits(system);
+        String digits = SupplementalDataInfo.getInstance().getDigits(found.system());
         for (int digit : shown) {
             if (digits == null || digits.indexOf(digit) < 0) {
                 throw new IllegalArgumentException(
                         testCase.values()
                                 + ": "
                                 + value
-                                + " has a digit that isn't one of the default numbering system "
-                                + system);
+                                + " has a digit that isn't one of the numbering system "
+                                + found.system());
             }
         }
-        return system.equals("latn")
-                ? "decimal_numbering_system_default_latn" // S1.1a
-                : "decimal_numbering_system_default_other"; // S1.1b
+        return found.feature();
+    }
+
+    /**
+     * Returns the case of a numbering system feature that the locale and the keyword are in CLDR,
+     * or null if they are not a case of any feature.
+     *
+     * @param keyword the label of a {@link NumberingSystemKeyword}, or "" for no keyword
+     */
+    private static NumberingSystemCase numberingSystemCase(String locale, String keyword) {
+        String defaultSystem = defaultNumberingSystem(locale);
+        if (keyword.isEmpty()) {
+            return new NumberingSystemCase(
+                    defaultSystem.equals("latn")
+                            ? "decimal_numbering_system_default_latn" // S1.1a
+                            : "decimal_numbering_system_default_other", // S1.1b
+                    defaultSystem);
+        }
+        String nativeSystem = otherNumberingSystem(locale, "native");
+        boolean nativeIsDefault = defaultSystem.equals(nativeSystem);
+        switch (fromLabel(NumberingSystemKeyword.class, keyword)) {
+            case NATIVE:
+                return new NumberingSystemCase(
+                        nativeIsDefault
+                                ? "decimal_numbering_system_native_is_default" // S1.3b
+                                : "decimal_numbering_system_native", // S1.3a, S1.8
+                        nativeSystem);
+            case LATN:
+                // S1.5. The keyword only shows if the default numbering system is another one.
+                return defaultSystem.equals("latn")
+                        ? null
+                        : new NumberingSystemCase("decimal_numbering_system_latn", "latn");
+            case TRADITIO:
+                // S1.6b. Without a traditional numbering system, the native one is used. That only
+                // shows if the default numbering system is another one.
+                return otherNumberingSystem(locale, "traditional") == null && !nativeIsDefault
+                        ? new NumberingSystemCase(
+                                "decimal_numbering_system_traditional_fallback", nativeSystem)
+                        : null;
+            case FINANCE:
+                // S1.7b. Without a finance numbering system, the default one is used. That only
+                // shows if the native numbering system is another one.
+                return otherNumberingSystem(locale, "finance") == null && !nativeIsDefault
+                        ? new NumberingSystemCase(
+                                "decimal_numbering_system_finance_fallback", defaultSystem)
+                        : null;
+            default:
+                throw new AssertionError(keyword);
+        }
     }
 
     /** Returns the default numbering system of the locale in CLDR, such as {@code arab}. */
@@ -183,12 +285,24 @@ public class GenerateDecimalFeatureTestData {
                 .getStringValue("//ldml/numbers/defaultNumberingSystem");
     }
 
-    private static Dimension dimension(String label) {
-        for (Dimension dimension : Dimension.values()) {
-            if (dimension.label().equals(label)) {
-                return dimension;
+    /**
+     * Returns the numbering system that the locale has in CLDR for a category of
+     * otherNumberingSystems, or null if it has none.
+     *
+     * @param category {@code native}, {@code traditional} or {@code finance}
+     */
+    public static String otherNumberingSystem(String locale, String category) {
+        return CLDRConfig.getInstance()
+                .getCLDRFile(locale, true)
+                .getStringValue("//ldml/numbers/otherNumberingSystems/" + category);
+    }
+
+    static <E extends Enum<E> & Labeled> E fromLabel(Class<E> type, String label) {
+        for (E value : type.getEnumConstants()) {
+            if (value.label().equals(label)) {
+                return value;
             }
         }
-        throw new IllegalArgumentException("Unknown dimension: " + label);
+        throw new IllegalArgumentException("Unknown " + type.getSimpleName() + ": " + label);
     }
 }

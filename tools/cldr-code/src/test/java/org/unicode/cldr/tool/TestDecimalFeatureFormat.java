@@ -22,14 +22,16 @@ import org.unicode.cldr.tool.FeatureRegistry.Feature;
  */
 public class TestDecimalFeatureFormat {
 
+    private static final String INPUT = "; input=1234567890.0";
+
     @Test
     public void testLatnDefaultInsteadOfAnotherSystem() {
-        assertRejected("decimal_numbering_system_default_other", "locale=en; input=1234567890.0");
+        assertRejected("decimal_numbering_system_default_other", "locale=en" + INPUT);
     }
 
     @Test
     public void testAnotherDefaultInsteadOfLatn() {
-        assertRejected("decimal_numbering_system_default_latn", "locale=bn; input=1234567890.0");
+        assertRejected("decimal_numbering_system_default_latn", "locale=bn" + INPUT);
     }
 
     @Test
@@ -39,16 +41,99 @@ public class TestDecimalFeatureFormat {
 
     @Test
     public void testDigitsOfAnotherNumberingSystem() {
-        String id = "decimal_numbering_system_default_other";
-        Feature feature = feature(id, "locale=ar_EG; input=1234567890.0");
-        var input = GenerateDecimalFeatureTestData.testCases(feature).get(0);
-        FormattedNumber latn =
-                NumberFormatter.withLocale(new ULocale("ar_EG@numbers=latn")).format(1234567890);
+        assertWrongDigits(
+                "decimal_numbering_system_default_other",
+                "locale=ar_EG" + INPUT,
+                "ar_EG@numbers=latn",
+                "arab");
+    }
+
+    @Test
+    public void testNativeThatIsTheDefault() {
+        String id = "decimal_numbering_system_native";
+        assertRejected(id, "locale=en; numbering_system=native" + INPUT);
+        assertRejected(id, "locale=ar_EG; numbering_system=native" + INPUT);
+    }
+
+    @Test
+    public void testNativeThatIsNotTheDefault() {
+        assertRejected(
+                "decimal_numbering_system_native_is_default",
+                "locale=ar; numbering_system=native" + INPUT);
+    }
+
+    @Test
+    public void testLatnThatIsTheDefault() {
+        String id = "decimal_numbering_system_latn";
+        assertRejected(id, "locale=en; numbering_system=latn" + INPUT);
+        assertRejected(id, "locale=ar; numbering_system=latn" + INPUT);
+    }
+
+    @Test
+    public void testFallbackThatDoesNotShow() {
+        // The native numbering system of ar_EG is its default, so both fallbacks give arab.
+        assertRejected(
+                "decimal_numbering_system_traditional_fallback",
+                "locale=ar_EG; numbering_system=traditio" + INPUT);
+        assertRejected(
+                "decimal_numbering_system_finance_fallback",
+                "locale=ar_EG; numbering_system=finance" + INPUT);
+    }
+
+    @Test
+    public void testWrongFallback() {
+        // The value of a formatter that falls back to the default numbering system of ar (latn)
+        // for traditional, and one that falls back to the native one (arab) for finance.
+        assertWrongDigits(
+                "decimal_numbering_system_traditional_fallback",
+                "locale=ar; numbering_system=traditio" + INPUT,
+                "ar",
+                "arab");
+        assertWrongDigits(
+                "decimal_numbering_system_finance_fallback",
+                "locale=ar; numbering_system=finance" + INPUT,
+                "ar@numbers=arab",
+                "latn");
+    }
+
+    @Test
+    public void testCategoryThatTheLocaleHas() {
+        // ta has a traditional numbering system and zh a finance one, so there is no fallback.
+        assertRejected(
+                "decimal_numbering_system_traditional_fallback",
+                "locale=ta; numbering_system=traditio" + INPUT);
+        assertRejected(
+                "decimal_numbering_system_finance_fallback",
+                "locale=zh; numbering_system=finance" + INPUT);
+    }
+
+    @Test
+    public void testKeywordOfAnotherFeature() {
+        assertRejected(
+                "decimal_numbering_system_default_latn",
+                "locale=en; numbering_system=native" + INPUT);
+        assertRejected("decimal_numbering_system_native", "locale=ar" + INPUT);
+        assertRejected(
+                "decimal_numbering_system_native", "locale=ar; numbering_system=traditio" + INPUT);
+        assertRejected(
+                "decimal_numbering_system_traditional_fallback",
+                "locale=ar; numbering_system=finance" + INPUT);
+        assertRejected(
+                "decimal_numbering_system_finance_fallback",
+                "locale=ar; numbering_system=traditio" + INPUT);
+    }
+
+    @Test
+    public void testUnknownKeyword() {
+        Feature feature =
+                feature(
+                        "decimal_numbering_system_native",
+                        "locale=ar; numbering_system=arab" + INPUT);
         IllegalArgumentException error =
                 assertThrows(
                         IllegalArgumentException.class,
-                        () -> GenerateDecimalFeatureTestData.otherFeatures(input, latn, id));
-        assertTrue(error.getMessage().contains("arab"), error.getMessage());
+                        () -> GenerateDecimalFeatureTestData.coreFileLines(feature));
+        assertEquals("Unknown NumberingSystemKeyword: arab", error.getMessage());
     }
 
     /** The core set is valid, but its formatted value doesn't exercise the feature. */
@@ -61,6 +146,24 @@ public class TestDecimalFeatureFormat {
         assertTrue(
                 error.getMessage().startsWith(id)
                         && error.getMessage().endsWith("does not exercise the main feature"),
+                error.getMessage());
+    }
+
+    /**
+     * A value that another locale formats has digits that aren't the ones of the numbering system
+     * that the feature is about.
+     */
+    private static void assertWrongDigits(
+            String id, String coreSet, String otherLocale, String system) {
+        var testCase = GenerateDecimalFeatureTestData.testCases(feature(id, coreSet)).get(0);
+        FormattedNumber value =
+                NumberFormatter.withLocale(new ULocale(otherLocale)).format(1234567890);
+        IllegalArgumentException error =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () -> GenerateDecimalFeatureTestData.otherFeatures(testCase, value, id));
+        assertTrue(
+                error.getMessage().endsWith("isn't one of the numbering system " + system),
                 error.getMessage());
     }
 

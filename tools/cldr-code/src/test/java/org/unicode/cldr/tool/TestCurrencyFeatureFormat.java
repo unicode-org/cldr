@@ -53,6 +53,34 @@ public class TestCurrencyFeatureFormat {
         assertRejected("currency_group_separator_locale", "locale=de; currency=EUR; input=12345");
     }
 
+    @Test
+    public void testCurrencySignInsteadOfLetter() {
+        assertRejected(
+                "currency_alpha_next_to_number_compact",
+                "locale=en; currency=USD; currency_format_length=short; currency_display=symbol; input=1230");
+    }
+
+    @Test
+    public void testCodeInsteadOfCurrencySign() {
+        assertRejected(
+                "currency_alpha_next_to_number_compact_currency_sign",
+                "locale=en; currency=USD; currency_format_length=short; currency_display=code; input=1230");
+    }
+
+    @Test
+    public void testCodeInsteadOfCombiningMark() {
+        assertRejected(
+                "currency_alpha_next_to_number_compact_combining_mark",
+                "locale=kn; currency=RON; currency_format_length=short; currency_display=code; input=1230");
+    }
+
+    @Test
+    public void testCodeNextToNumberInsteadOfAbbreviation() {
+        assertRejected(
+                "currency_alpha_next_to_number_compact_abbreviation",
+                "locale=en; currency=USD; currency_format_length=short; currency_display=code; input=1230");
+    }
+
     private static void assertRejected(String id, String coreSet) {
         Feature feature = new Feature(id, FeatureRegistry.parseCoreSet(coreSet, id), "");
         IllegalArgumentException error =

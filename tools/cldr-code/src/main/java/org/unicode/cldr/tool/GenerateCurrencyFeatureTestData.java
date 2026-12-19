@@ -222,8 +222,12 @@ public class GenerateCurrencyFeatureTestData {
         if (field(value, NumberFormat.Field.DECIMAL_SEPARATOR) != null) {
             features.add(decimalSeparatorFeature(testCase, compact != null));
         }
-        if (field(value, NumberFormat.Field.GROUPING_SEPARATOR) != null) {
-            features.add(groupSeparatorFeature(testCase, compact != null));
+        ConstrainedFieldPosition grouping = new ConstrainedFieldPosition();
+        grouping.constrainField(NumberFormat.Field.GROUPING_SEPARATOR);
+        while (value.nextPosition(grouping)) {
+            String separator =
+                    value.subSequence(grouping.getStart(), grouping.getLimit()).toString();
+            features.add(groupSeparatorFeature(testCase, compact != null, separator));
         }
         if (compact != null) {
             addCompactFeature(value, compact, features);
@@ -293,8 +297,20 @@ public class GenerateCurrencyFeatureTestData {
         return "currency_decimal_separator_locale"; // S1.1a
     }
 
-    private static String groupSeparatorFeature(TestCase testCase, boolean compact) {
-        if (localeSymbol(testCase.get(Dimension.LOCALE), "currencyGroup") == null) {
+    private static String groupSeparatorFeature(TestCase testCase, boolean compact, String actual) {
+        String locale = testCase.get(Dimension.LOCALE);
+        String monetary = localeSymbol(locale, "currencyGroup");
+        String expected = monetary == null ? localeSymbol(locale, "group") : monetary;
+        if (!actual.equals(expected)) {
+            throw new IllegalArgumentException(
+                    testCase.values()
+                            + ": expected grouping separator '"
+                            + expected
+                            + "', got '"
+                            + actual
+                            + "'");
+        }
+        if (monetary == null) {
             return "currency_group_separator_regular"; // S1.4
         }
         if (compact) {

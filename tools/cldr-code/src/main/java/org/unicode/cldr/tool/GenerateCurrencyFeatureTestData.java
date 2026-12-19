@@ -211,21 +211,17 @@ public class GenerateCurrencyFeatureTestData {
      */
     static List<String> otherFeatures(
             TestCase testCase, FormattedNumber value, String mainFeature, Set<String> registered) {
-        boolean decimal = false;
-        boolean grouping = false;
-        boolean compact = false;
-        ConstrainedFieldPosition position = new ConstrainedFieldPosition();
-        while (value.nextPosition(position)) {
-            decimal |= position.getField() == NumberFormat.Field.DECIMAL_SEPARATOR;
-            grouping |= position.getField() == NumberFormat.Field.GROUPING_SEPARATOR;
-            compact |= position.getField() == NumberFormat.Field.COMPACT;
-        }
         Set<String> features = new LinkedHashSet<>();
-        if (decimal) {
+        boolean compact = field(value, NumberFormat.Field.COMPACT) != null;
+        if (field(value, NumberFormat.Field.DECIMAL_SEPARATOR) != null) {
             features.add(decimalSeparatorFeature(testCase, compact));
         }
-        if (grouping) {
-            features.add(groupSeparatorFeature(testCase, compact));
+        ConstrainedFieldPosition grouping = new ConstrainedFieldPosition();
+        grouping.constrainField(NumberFormat.Field.GROUPING_SEPARATOR);
+        while (value.nextPosition(grouping)) {
+            String separator =
+                    value.subSequence(grouping.getStart(), grouping.getLimit()).toString();
+            features.add(groupSeparatorFeature(testCase, compact, separator));
         }
         if (!features.remove(mainFeature)) {
             throw new IllegalArgumentException(
@@ -238,6 +234,12 @@ public class GenerateCurrencyFeatureTestData {
         }
         features.retainAll(registered);
         return ImmutableList.copyOf(features);
+    }
+
+    private static ConstrainedFieldPosition field(FormattedNumber value, NumberFormat.Field field) {
+        ConstrainedFieldPosition position = new ConstrainedFieldPosition();
+        position.constrainField(field);
+        return value.nextPosition(position) ? position : null;
     }
 
     private static String decimalSeparatorFeature(TestCase testCase, boolean compact) {
@@ -253,8 +255,20 @@ public class GenerateCurrencyFeatureTestData {
         return "currency_decimal_separator_locale"; // S1.1a
     }
 
-    private static String groupSeparatorFeature(TestCase testCase, boolean compact) {
-        if (localeSymbol(testCase.get(Dimension.LOCALE), "currencyGroup") == null) {
+    private static String groupSeparatorFeature(TestCase testCase, boolean compact, String actual) {
+        String locale = testCase.get(Dimension.LOCALE);
+        String monetary = localeSymbol(locale, "currencyGroup");
+        String expected = monetary == null ? localeSymbol(locale, "group") : monetary;
+        if (!actual.equals(expected)) {
+            throw new IllegalArgumentException(
+                    testCase.values()
+                            + ": expected grouping separator '"
+                            + expected
+                            + "', got '"
+                            + actual
+                            + "'");
+        }
+        if (monetary == null) {
             return "currency_group_separator_regular"; // S1.4
         }
         if (compact) {

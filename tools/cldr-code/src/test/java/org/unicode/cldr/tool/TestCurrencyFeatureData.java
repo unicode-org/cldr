@@ -1,4 +1,11 @@
-package org.unicode.cldr.unittest;
+package org.unicode.cldr.tool;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
@@ -13,11 +20,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import org.unicode.cldr.tool.FeatureRegistry;
+import org.junit.jupiter.api.Test;
 import org.unicode.cldr.tool.FeatureRegistry.CoverageRow;
 import org.unicode.cldr.tool.FeatureRegistry.Feature;
 import org.unicode.cldr.tool.FeatureRegistry.Status;
-import org.unicode.cldr.tool.GenerateCurrencyFeatureTestData;
 import org.unicode.cldr.util.CLDRConfig;
 import org.unicode.cldr.util.CLDRFile;
 
@@ -27,14 +33,9 @@ import org.unicode.cldr.util.CLDRFile;
  *
  * <p>A data guard fails when CLDR data changes so that a feature's core set no longer exercises the
  * feature. To fix it, put a new core set in {@code features.tsv} and run {@link
- * GenerateCurrencyFeatureTestData}; the feature ID stays the same. A data PR that breaks a guard
- * can mark it with {@code logKnownIssue} and leave the new core set to a follow-up.
+ * GenerateCurrencyFeatureTestData}; the feature ID stays the same.
  */
-public class TestCurrencyFeatureData extends TestFmwkPlus {
-
-    public static void main(String[] args) {
-        new TestCurrencyFeatureData().run(args);
-    }
+public class TestCurrencyFeatureData {
 
     private static final String CATEGORY = GenerateCurrencyFeatureTestData.CATEGORY;
     private static final Splitter TAB = Splitter.on('\t');
@@ -60,10 +61,11 @@ public class TestCurrencyFeatureData extends TestFmwkPlus {
                             f -> assertNoSymbol(f, "currencyDecimal"))
                     .build();
 
-    public void TestDataGuards() throws IOException {
+    @Test
+    public void testDataGuards() throws IOException {
         for (Feature feature : FeatureRegistry.read(CATEGORY)) {
             Consumer<Feature> guard = guards.get(feature.id());
-            if (guard != null) { // A missing guard is reported by TestCoverage.
+            if (guard != null) { // A missing guard is reported by testCoverage.
                 guard.accept(feature);
             }
         }
@@ -75,7 +77,8 @@ public class TestCurrencyFeatureData extends TestFmwkPlus {
      * a core TSV file with at least one row. The core TSV files only name features in the registry
      * and have no {@code "}.
      */
-    public void TestCoverage() throws IOException {
+    @Test
+    public void testCoverage() throws IOException {
         Path directory = FeatureRegistry.directory(CATEGORY);
         Set<String> ids =
                 FeatureRegistry.read(CATEGORY).stream()
@@ -85,25 +88,24 @@ public class TestCurrencyFeatureData extends TestFmwkPlus {
         for (CoverageRow row : FeatureRegistry.readCoverage(CATEGORY)) {
             if (row.status() == Status.COVERED) {
                 String where = row.clause() + ": the covered feature " + row.featureId();
-                if (assertTrue(where + " is in features.tsv", ids.contains(row.featureId()))) {
-                    covered.add(row.featureId());
-                }
+                assertTrue(ids.contains(row.featureId()), where + " is in features.tsv");
+                covered.add(row.featureId());
             } else {
                 String where = row.clause() + ": a " + row.status().label() + " row";
                 assertFalse(
-                        where + " names no feature in features.tsv", ids.contains(row.featureId()));
+                        ids.contains(row.featureId()), where + " names no feature in features.tsv");
             }
         }
         for (String id : ids) {
-            assertTrue(id + " is in a covered row of coverage.tsv", covered.contains(id));
-            assertTrue(id + " has a data guard", guards.containsKey(id));
+            assertTrue(covered.contains(id), id + " is in a covered row of coverage.tsv");
+            assertTrue(guards.containsKey(id), id + " has a data guard");
             Path file = directory.resolve(FeatureRegistry.coreFileName(id));
             assertTrue(
-                    id + " has a core TSV file with at least one row",
-                    Files.exists(file) && Files.readAllLines(file).size() > 1);
+                    Files.exists(file) && Files.readAllLines(file).size() > 1,
+                    id + " has a core TSV file with at least one row");
         }
         for (String id : guards.keySet()) {
-            assertTrue("The data guard " + id + " has a feature in features.tsv", ids.contains(id));
+            assertTrue(ids.contains(id), "The data guard " + id + " has a feature in features.tsv");
         }
 
         String header = "# " + String.join("\t", GenerateCurrencyFeatureTestData.COLUMNS);
@@ -112,23 +114,19 @@ public class TestCurrencyFeatureData extends TestFmwkPlus {
             for (Path file : files) {
                 String name = file.getFileName().toString();
                 String id = name.substring("core_".length(), name.length() - ".tsv".length());
-                if (!assertTrue(name + " belongs to a feature in features.tsv", ids.contains(id))) {
-                    continue;
-                }
+                assertTrue(ids.contains(id), name + " belongs to a feature in features.tsv");
                 List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-                assertEquals(name + ": header", header, lines.isEmpty() ? "" : lines.get(0));
+                assertEquals(header, lines.isEmpty() ? "" : lines.get(0), name + ": header");
                 for (int i = 1; i < lines.size(); i++) {
                     String where = name + ":" + (i + 1);
                     // GitHub's table view reads " as a quote and shows an error instead.
-                    assertFalse(where + ": no cell contains \"", lines.get(i).contains("\""));
+                    assertFalse(lines.get(i).contains("\""), where + ": no cell contains \"");
                     List<String> cells = TAB.splitToList(lines.get(i));
-                    if (!assertEquals(where + ": number of columns", columns, cells.size())) {
-                        continue;
-                    }
-                    assertEquals(where + ": main_feature", id, cells.get(columns - 2));
+                    assertEquals(columns, cells.size(), where + ": number of columns");
+                    assertEquals(id, cells.get(columns - 2), where + ": main_feature");
                     for (String other : COMMA.split(cells.get(columns - 1))) {
                         assertTrue(
-                                where + ": " + other + " is in features.tsv", ids.contains(other));
+                                ids.contains(other), where + ": " + other + " is in features.tsv");
                     }
                 }
             }
@@ -141,9 +139,8 @@ public class TestCurrencyFeatureData extends TestFmwkPlus {
             String own = GenerateCurrencyFeatureTestData.localeSymbol(locale, monetary);
             String regular = GenerateCurrencyFeatureTestData.localeSymbol(locale, general);
             String prefix = feature.id() + ": " + locale + " ";
-            if (assertNotNull(prefix + "has " + monetary, own)) {
-                assertNotEquals(prefix + monetary + " differs from " + general, regular, own);
-            }
+            assertNotNull(own, prefix + "has " + monetary);
+            assertNotEquals(regular, own, prefix + monetary + " differs from " + general);
         }
     }
 
@@ -151,8 +148,8 @@ public class TestCurrencyFeatureData extends TestFmwkPlus {
     private void assertNoSymbol(Feature feature, String monetary) {
         for (String locale : feature.coreSet().get("locale")) {
             assertNull(
-                    feature.id() + ": " + locale + " has no " + monetary,
-                    GenerateCurrencyFeatureTestData.localeSymbol(locale, monetary));
+                    GenerateCurrencyFeatureTestData.localeSymbol(locale, monetary),
+                    feature.id() + ": " + locale + " has no " + monetary);
         }
     }
 
@@ -175,9 +172,8 @@ public class TestCurrencyFeatureData extends TestFmwkPlus {
                                         + "\"][@count=\"other\"]");
                 String message =
                         feature.id() + ": " + locale + " has a compact pattern for " + type;
-                if (assertNotNull(message, pattern)) {
-                    assertNotEquals(message + " that isn't \"0\"", "0", pattern);
-                }
+                assertNotNull(pattern, message);
+                assertNotEquals("0", pattern, message + " that isn't \"0\"");
             }
         }
     }

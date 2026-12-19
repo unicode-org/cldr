@@ -37,5 +37,5 @@ From the root of the repository:
 
 ```sh
 mvn compile exec:java -pl tools/cldr-code -DCLDR_DIR=$(pwd) -Dexec.mainClass=org.unicode.cldr.tool.GenerateCurrencyFeatureTestData
-mvn test -pl tools/cldr-code -Dtest=TestShim -Dsurefire.failIfNoSpecifiedTests=false "-Dorg.unicode.cldr.unittest.testArgs=-f:TestCurrencyFeature -n"
+mvn test -pl tools/cldr-code -Dtest=TestCurrencyFeatureData,TestCurrencyFeatureFormat
 ```

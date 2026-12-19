@@ -435,6 +435,8 @@ public class LocaleList {
         public String name_var;
         public boolean readonly_in_limited;
         public String sub[];
+        public String encompassed;
+        public String encompassed_name;
     }
 
     public static final class AllLocalesResponse {

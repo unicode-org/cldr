@@ -1049,6 +1049,18 @@ public class SurveyAjax extends HttpServlet {
                     locale.put("sub", subLocales);
                 }
             }
+            String encompassed = sdi.getEncompassedMacrolanguage(loc.getLanguage());
+            if (encompassed != null) {
+                locale.put("encompassed", encompassed);
+                try {
+                    CLDRLocale encLocale = CLDRLocale.getInstance(encompassed);
+                    if (encLocale != null) {
+                        locale.put("encompassed_name", encLocale.getDisplayName());
+                    }
+                } catch (Throwable t) {
+                    // ignored
+                }
+            }
             locales.put(loc.getBaseName(), locale); // note, this is in sorted (baseline) order.
         }
 

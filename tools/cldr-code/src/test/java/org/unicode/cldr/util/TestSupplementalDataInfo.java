@@ -2,6 +2,7 @@ package org.unicode.cldr.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ibm.icu.impl.Relation;
@@ -12,6 +13,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.unicode.cldr.util.SupplementalCalendarData.CalendarData;
 import org.unicode.cldr.util.SupplementalDataInfo.ApprovalRequirementMatcher;
 import org.unicode.cldr.util.SupplementalDataInfo.ParentLocaleComponent;
@@ -179,5 +182,22 @@ public class TestSupplementalDataInfo {
         assertTrue(
                 badSkipTypes.isEmpty(),
                 () -> "getBcp47SkipTypes() has unexpected content:" + badSkipTypes.toString());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "zh, cmn", // zh -> cmn (encompassed)
+        "syr, cld", // syr -> cld
+        "csw, null", // not a macro
+        "zh-CN, null", // not a language
+    })
+    void testGetEncompassedLanguage(final String macro, String expected) {
+        final SupplementalDataInfo sdi = CLDRConfig.getInstance().getSupplementalDataInfo();
+        final String actual = sdi.getEncompassedMacrolanguage(macro);
+        if (expected.equals("null")) {
+            assertNull(actual);
+        } else {
+            assertEquals(expected, actual);
+        }
     }
 }

@@ -3,6 +3,7 @@ package org.unicode.cldr.tool;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.ibm.icu.impl.LocaleIDParser;
+import com.ibm.icu.impl.Row.R2;
 import com.ibm.icu.util.ULocale;
 import java.util.List;
 import java.util.Map;
@@ -202,6 +203,8 @@ public class CheckLocaleStatus {
     private void analyzeCldrLocale(LocaleInfo info) {
         // first, canonicalize
         String check = canonicalizer.transform(info.original);
+        Map<String, R2<List<String>, String>> languageAliases =
+                sdi.getLocaleAliasInfo().get("language");
         if (config.getCommonSeedExemplarsFactory().getAvailable().contains(check)) {
             // short cut: original locale id works
             info.cldrLocale = check;
@@ -216,18 +219,32 @@ public class CheckLocaleStatus {
                 info.localeNote = "not found";
             }
         }
+        final LocaleIDParser updateParser = new LocaleIDParser(check);
+        final String finalLanguage = updateParser.getLanguage();
         if (!check.equals(info.original) && info.localeNote == null) {
             // see if we can determine why this changed
             LocaleIDParser origParser = new LocaleIDParser(info.original, false);
-            LocaleIDParser updateParser = new LocaleIDParser(check);
-            if (!origParser.getLanguage().equals(updateParser.getLanguage())) {
+            if (!origParser.getLanguage().equals(finalLanguage)) {
                 // the language changed, let's see why.
-                String reason =
-                        sdi.getLocaleAliasInfo()
-                                .get("language")
-                                .get(origParser.getLanguage())
-                                .get1();
-                info.localeNote = reason;
+                // example, cmn -> zh
+                R2<List<String>, String> row = languageAliases.get(origParser.getLanguage());
+                if (row != null) {
+                    final String reason = row.get1();
+                    if (reason != null) info.localeNote = reason;
+                }
+            }
+        }
+        if (info.localeNote == null) {
+            // see if we are in an encompassed language
+            String encompassed = sdi.getEncompassedMacrolanguage(finalLanguage);
+            if (encompassed != null) {
+                info.localeNote = "Encompassed: " + encompassed;
+                try {
+                    info.localeNote =
+                            info.localeNote + " " + nameGetter.getNameFromIdentifier(encompassed);
+                } catch (Throwable t) {
+                    // ignored
+                }
             }
         }
     }

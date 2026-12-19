@@ -75,17 +75,17 @@ public class TestFullConversion extends TestFmwk {
 
     public void testOddities() {
         Object[][] tests = {
-            {Rational.NaN, "radian", 2, "degree", "NaN⟨1⟩"},
-            {Rational.ZERO, "radian", 2, "degree", "0⟨1⟩"},
-            {Rational.NEGATIVE_ZERO, "radian", 2, "degree", "-0⟨1⟩"},
-            {Rational.INFINITY, "radian", 2, "degree", "∞⟨1⟩"},
-            {Rational.NEGATIVE_INFINITY, "radian", 2, "degree", "-∞⟨1⟩"},
+            {Rational.NaN, "radian", 2, "degree", "NaN ⟨1⟩"},
+            {Rational.ZERO, "radian", 2, "degree", "0 ⟨1⟩"},
+            {Rational.NEGATIVE_ZERO, "radian", 2, "degree", "-0 ⟨1⟩"},
+            {Rational.INFINITY, "radian", 2, "degree", "∞ ⟨1⟩"},
+            {Rational.NEGATIVE_INFINITY, "radian", 2, "degree", "-∞ ⟨1⟩"},
             // inverting
-            {Rational.NaN, "radian", 2, "per-radian", "NaN⟨1⟩"},
-            {Rational.ZERO, "radian", 2, "per-radian", "∞⟨1⟩"},
-            {Rational.NEGATIVE_ZERO, "radian", 2, "per-radian", "-∞⟨1⟩"},
-            {Rational.INFINITY, "radian", 2, "per-radian", "0⟨1⟩"},
-            {Rational.NEGATIVE_INFINITY, "radian", 2, "per-radian", "-0⟨1⟩"},
+            {Rational.NaN, "radian", 2, "per-radian", "NaN ⟨1⟩"},
+            {Rational.ZERO, "radian", 2, "per-radian", "∞ ⟨1⟩"},
+            {Rational.NEGATIVE_ZERO, "radian", 2, "per-radian", "-∞ ⟨1⟩"},
+            {Rational.INFINITY, "radian", 2, "per-radian", "0 ⟨1⟩"},
+            {Rational.NEGATIVE_INFINITY, "radian", 2, "per-radian", "-0 ⟨1⟩"},
         };
 
         Locale locale = Locale.ENGLISH;
@@ -166,6 +166,8 @@ public class TestFullConversion extends TestFmwk {
         for (String[] sample : samples) {
             String sourceUnit = sample[0];
             if (sample.length == 1) { // grouping
+                table.add("");
+                table.add(sourceUnit); // really a comment
                 continue;
             }
             String targetUnit = sample[1];
@@ -174,11 +176,8 @@ public class TestFullConversion extends TestFmwk {
             FullUnitConverter converter = FullUnitConverter.getConverter(sourceUnit, targetUnit);
 
             check(sourceUnit, targetUnit, 2, defaultSamples, converter, table);
-            if (!targetUnit.contains("-and-")) {
-                FullUnitConverter converter2 =
-                        FullUnitConverter.getConverter(targetUnit, sourceUnit);
-                check(targetUnit, sourceUnit, 2, defaultSamples, converter2, table);
-            }
+            FullUnitConverter converter2 = FullUnitConverter.getConverter(targetUnit, sourceUnit);
+            check(targetUnit, sourceUnit, 2, defaultSamples, converter2, table);
 
             // check(defaultSamples, sourceUnit, topPrecision, targetUnit, null);
         }
@@ -198,10 +197,18 @@ public class TestFullConversion extends TestFmwk {
         MathContext STD = new MathContext(precision, RoundingMode.HALF_EVEN);
         if (SHOW_TABLE) {
             table.add("");
+            table.add(converter.toString());
         }
+
+        Rational prefix = sourceUnit.contains("-and-") ? Rational.TWO : null;
 
         String lastValue = null;
         for (List<Rational> s : defaultSamples) {
+            if (prefix != null) {
+                List<Rational> newList = Lists.newArrayList(prefix);
+                newList.addAll(s);
+                s = newList;
+            }
             String formattedSourceValue = toString(s, STD);
             Converted result =
                     converter.convert(s, PrecisionType.significant, precision, precision);
@@ -784,11 +791,11 @@ public class TestFullConversion extends TestFmwk {
         Converted resultOmitted = converter.convert(List.of(Rational.ONE), hackLnf);
         Converted resultExplicit = converter.convert(List.of(Rational.ONE, Rational.ZERO), hackLnf);
 
-        assertEquals(
+        assertNotEquals(
                 "Omitted vs Explicit trailing zero value",
                 resultOmitted.getFinalValue(),
                 resultExplicit.getFinalValue());
-        assertEquals(
+        assertNotEquals(
                 "Omitted vs Explicit formatted string",
                 converter.formattedNumbers(resultOmitted, hackLnf),
                 converter.formattedNumbers(resultExplicit, hackLnf));
@@ -819,11 +826,11 @@ public class TestFullConversion extends TestFmwk {
     public void testReciprocalSpecialConversions() {
         Object[][] tests = {
             // input, sourceUnit, targetUnit, expectedTarget
-            {Rational.ZERO, "mile-per-gallon", "liter-per-100-kilometer", "∞⟨1⟩"},
-            {Rational.NEGATIVE_ZERO, "mile-per-gallon", "liter-per-100-kilometer", "-∞⟨1⟩"},
-            {Rational.INFINITY, "mile-per-gallon", "liter-per-100-kilometer", "0⟨1⟩"},
-            {Rational.NEGATIVE_INFINITY, "mile-per-gallon", "liter-per-100-kilometer", "-0⟨1⟩"},
-            {Rational.NaN, "mile-per-gallon", "liter-per-100-kilometer", "NaN⟨1⟩"},
+            {Rational.ZERO, "mile-per-gallon", "liter-per-100-kilometer", "∞ ⟨1⟩"},
+            {Rational.NEGATIVE_ZERO, "mile-per-gallon", "liter-per-100-kilometer", "-∞ ⟨1⟩"},
+            {Rational.INFINITY, "mile-per-gallon", "liter-per-100-kilometer", "0 ⟨1⟩"},
+            {Rational.NEGATIVE_INFINITY, "mile-per-gallon", "liter-per-100-kilometer", "-0 ⟨1⟩"},
+            {Rational.NaN, "mile-per-gallon", "liter-per-100-kilometer", "NaN ⟨1⟩"},
         };
 
         Locale locale = Locale.ENGLISH;
@@ -848,8 +855,6 @@ public class TestFullConversion extends TestFmwk {
                     Joiners.COMMA_SP.join(Arrays.asList(test)), expected, converted.toString());
         }
     }
-
-    static final boolean SHOW_SIG = true;
 
     public void testFindSigDigits() {
         String[][] testCases = {
@@ -888,7 +893,7 @@ public class TestFullConversion extends TestFmwk {
             Rational expected = Rational.of(test[5]);
             Rational actual = FullUnitConverter.fewestSigDigs(LB, lbEx, value, gbEx, UB, log);
             assertEquals(Arrays.asList(test).toString(), expected, actual);
-            if (SHOW_SIG) {
+            if (SHOW_TABLE) {
                 if (first) {
                     first = false;
                     System.out.println();

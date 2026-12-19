@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import org.unicode.cldr.util.FullUnitConverter.Log;
 
 /**
  * Rational number class, for higher precision. Uses two BigIntegers internally.
@@ -1140,17 +1141,26 @@ public final class Rational extends Number implements Comparable<Rational> {
      * rounding V to the closest value (using HALF_EVEN on ties) falls within the closed interval [V
      * - deltaL, V + deltaU] and never rounds to 0.
      *
+     * @param log
      * @param deltaL Lower uncertainty (V - lowerBound), strictly > 0
      * @param deltaU Upper uncertainty (upperBound - V), strictly > 0
      * @return RoundingResult containing the significant digits and the positive rounded Rational
      */
-    public RoundingResult computeSignificantDigits(Rational lowerBound, Rational upperBound) {
+    public RoundingResult computeSignificantDigits(
+            Rational lowerBound, Rational upperBound, Log log) {
         int thisMag = orderOfMagnitude();
+        log.put("VMag", thisMag);
         Rational deltaL = subtract(lowerBound);
         Rational deltaU = upperBound.subtract(this);
+        log.put(
+                "Δ",
+                Pair.of(
+                        deltaL.toString(MathContext.DECIMAL32),
+                        deltaU.toString(MathContext.DECIMAL32)));
 
         // Get th tighter bound's magnitude (clamped by vm so candidate > 0).
         int minDeltaMag = Math.min(deltaU.orderOfMagnitude(), deltaL.orderOfMagnitude());
+        log.put("ΔMag", minDeltaMag);
         int targetMagnitude = Math.min(thisMag, minDeltaMag) + 1;
 
         Rational increment = pow10(targetMagnitude);
@@ -1158,12 +1168,14 @@ public final class Rational extends Number implements Comparable<Rational> {
         // Terminates in at most 2 iterations since
         // 0.5 * 10^(minDeltaMag - 1) < min(deltaU, deltaL)
         while (true) {
+            log.put("Inc", increment);
             Rational candidate = roundByIncrement(increment, RoundingMode.HALF_EVEN);
 
             if (candidate.compareTo(upperBound) <= 0 && candidate.compareTo(lowerBound) >= 0) {
                 int sigFigs = (candidate.orderOfMagnitude() - targetMagnitude) + 1;
                 return new RoundingResult(sigFigs, candidate);
             }
+            log.put("TRL", candidate);
 
             targetMagnitude--;
             increment = increment.divide(TEN);

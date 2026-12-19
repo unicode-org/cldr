@@ -230,7 +230,7 @@ public class FullUnitConverter {
 
     @Override
     public String toString() {
-        Rational current = Rational.TWO;
+        Rational current = Rational.TEN;
         StringBuilder sb = new StringBuilder().append(sourceUnitIds.get(sourceUnitIds.size() - 1));
         StringBuilder example = new StringBuilder().append(current);
         for (int i = fromSourceFactors.size() - 1; i >= 0; --i) {
@@ -350,27 +350,11 @@ public class FullUnitConverter {
             result.log("BN", boundedRational.clone());
 
             if (i == last
-                    || boundedRational.getValue().compareTo(MAX_LONG_FROM_RATIONAL) > 0
+                    // || boundedRational.getValue().compareTo(MAX_LONG_FROM_RATIONAL) > 0
                     || boundedRational.boundsContainInteger()) {
-                // The following was for roundtripping
-                //                BoundedNumber old = boundedRational.clone(); // just for debugging
-                // boundedRational.adjustBounds();
-                //                if (!old.equals(boundedRational)) {
-                //                    result.log("adjBN", boundedRational.clone());
-                //                }
-                //                int sigDigits =
-                // boundedRational.toSignificantDigits(result.getLog());
-                //                result.log("SD", sigDigits);
-
                 RoundingResult roundingResult =
                         boundedRational.value.computeSignificantDigits(
-                                boundedRational.lowerBound, boundedRational.upperBound);
-                result.log("RR", roundingResult);
-                //                OutputInt sigDigitsOutput = new OutputInt(sigDigits);
-                //
-                //                Rational rounded =
-                //                        getBestRounded(boundedRational, sigDigitsOutput,
-                // result.getLog());
+                                boundedRational.lowerBound, boundedRational.upperBound, result.log);
                 result.setFinal(
                         roundingResult.result(),
                         roundingResult.significantDigits() - (maximumSFDigits - minimumSFDigits),

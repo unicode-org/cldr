@@ -561,6 +561,12 @@ $wordBoundary = [^[:L:][:M:][:N:]] ;
 ፤ ↔ ';';
 ፡ ↔ ' : ';
 
+########################################################################
+# Latin to Ethiopic: the rules match composed letters (ä, č, …), so compose
+# the input first.  Written last, so that it is the first backward step.
+########################################################################
+:: (NFC) ;
+
 			]]></tRule>
 		</transform>
 	</transforms>

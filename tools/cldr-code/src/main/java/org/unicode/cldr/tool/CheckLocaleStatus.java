@@ -2,6 +2,7 @@ package org.unicode.cldr.tool;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.ibm.icu.impl.LocaleIDParser;
 import com.ibm.icu.util.ULocale;
 import java.util.List;
 import java.util.Map;
@@ -213,6 +214,20 @@ public class CheckLocaleStatus {
                 info.cldrLocale = fromLsr;
             } else {
                 info.localeNote = "not found";
+            }
+        }
+        if (!check.equals(info.original) && info.localeNote == null) {
+            // see if we can determine why this changed
+            LocaleIDParser origParser = new LocaleIDParser(info.original, false);
+            LocaleIDParser updateParser = new LocaleIDParser(check);
+            if (!origParser.getLanguage().equals(updateParser.getLanguage())) {
+                // the language changed, let's see why.
+                String reason =
+                        sdi.getLocaleAliasInfo()
+                                .get("language")
+                                .get(origParser.getLanguage())
+                                .get1();
+                info.localeNote = reason;
             }
         }
     }

@@ -19,10 +19,14 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -34,11 +38,14 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.unicode.cldr.draft.FileUtilities;
 import org.unicode.cldr.draft.ScriptMetadata;
 import org.unicode.cldr.draft.ScriptMetadata.Info;
@@ -154,11 +161,11 @@ public class Ldml2JsonConverter {
     private static final StandardCodes sc = StandardCodes.make();
     private Set<String> defaultContentLocales =
             SupplementalDataInfo.getInstance().getDefaultContentLocales();
-    private Set<String> skippedDefaultContentLocales = new TreeSet<>();
+    private Set<String> skippedDefaultContentLocales = new ConcurrentSkipListSet<>();
 
     private class AvailableLocales {
-        Set<String> modern = new TreeSet<>();
-        Set<String> full = new TreeSet<>();
+        Set<String> modern = new ConcurrentSkipListSet<>();
+        Set<String> full = new ConcurrentSkipListSet<>();
     }
 
     private AvailableLocales avl = new AvailableLocales();
@@ -217,6 +224,12 @@ public class Ldml2JsonConverter {
                             "(true|false)",
                             "false",
                             "Include redundant data from code-fallback and constructed")
+                    .add(
+                            "minimizePlurals",
+                            'z',
+                            "(true|false)",
+                            "true",
+                            "With resolved data, omit plural forms whose values are the same as the count=\"other\" form")
                     .add(
                             "draftstatus",
                             's',
@@ -331,6 +344,7 @@ public class Ldml2JsonConverter {
                         Boolean.parseBoolean(options.get("bcp47-no-subtags").getValue()),
                         Boolean.parseBoolean(options.get("Modern").getValue()),
                         Boolean.parseBoolean(options.get("Redundant").getValue()),
+                        Boolean.parseBoolean(options.get("minimizePlurals").getValue()),
                         Optional.ofNullable(options.get("license-file").getValue())
                                 .filter(s -> !s.isEmpty()));
 
@@ -357,6 +371,8 @@ public class Ldml2JsonConverter {
     private final RunType type;
     // include Redundant data such as apc="apc", en_US="en (US)"
     private boolean includeRedundant;
+    // Whether to drop plural forms that are the same as count="other" (resolved data only)
+    private boolean minimizePlurals;
 
     static class JSONSection implements Comparable<JSONSection> {
         public String section;
@@ -394,6 +410,7 @@ public class Ldml2JsonConverter {
             boolean skipBcp47LocalesWithSubtags,
             boolean writeModernPackage,
             boolean includeRedundant,
+            boolean minimizePlurals,
             Optional<String> licenseFile) {
         this.writeModernPackage = writeModernPackage;
         this.strictBcp47 = strictBcp47;
@@ -420,8 +437,9 @@ public class Ldml2JsonConverter {
         configFileReader.read(configFile, type);
         this.dependencies = configFileReader.getDependencies();
         this.sections = configFileReader.getSections();
-        this.packages = new TreeSet<>();
+        this.packages = new ConcurrentSkipListSet<>();
         this.includeRedundant = includeRedundant;
+        this.minimizePlurals = minimizePlurals;
         this.licenseFile = licenseFile;
     }
 
@@ -679,6 +697,14 @@ public class Ldml2JsonConverter {
             }
         }
 
+        // Resolved output has no inheritance, so a plural form that is the same as the
+        // count="other" form of the same item is redundant.
+        if (minimizePlurals && file.isResolved()) {
+            for (List<CldrItem> items : sectionItems.values()) {
+                removeRedundantPluralForms(items);
+            }
+        }
+
         // TODO: move matcher out of inner loop
         final Matcher versionInfoMatcher = VERSION_INFO_PATTERN.matcher("");
         // Automatically copy the version info to any sections that had real data in them.
@@ -717,6 +743,34 @@ public class Ldml2JsonConverter {
 
     static final Pattern VERSION_INFO_PATTERN = PatternCache.get(".*/(identity|version).*");
     static final Pattern HAS_SUBTAG = PatternCache.get(".*-[a-z]-.*");
+
+    /**
+     * Plural keyword counts. Explicit counts such as count="1" are excluded: they take precedence
+     * over the keyword, so dropping one could change the result even if it equals "other".
+     */
+    static final Pattern PLURAL_KEYWORD_COUNT =
+            PatternCache.get("\\[@count=\"(zero|one|two|few|many)\"]");
+
+    /**
+     * Remove items with a plural keyword count whose value is the same as the item with
+     * count="other" that is otherwise identical. Consumers fall back to "other" for missing plural
+     * forms. The count="other" item must itself be present, so it is never lost.
+     */
+    private static void removeRedundantPluralForms(List<CldrItem> items) {
+        Map<String, String> valueByPath = new HashMap<>();
+        for (CldrItem item : items) {
+            valueByPath.put(item.getUntransformedPath(), item.getValue());
+        }
+        items.removeIf(
+                item -> {
+                    Matcher m = PLURAL_KEYWORD_COUNT.matcher(item.getUntransformedPath());
+                    if (!m.find()) {
+                        return false;
+                    }
+                    String otherPath = m.replaceFirst("[@count=\"other\"]");
+                    return item.getValue().equals(valueByPath.get(otherPath));
+                });
+    }
 
     /**
      * Convert CLDR's XML data to JSON format.
@@ -1788,6 +1842,23 @@ public class Ldml2JsonConverter {
         outf.close();
     }
 
+    public void writePathCoverage(String outputDir) throws IOException {
+        Path sourceDir = Path.of(cldrCommonDir, "pathCoverage");
+        Path targetDir = Path.of(outputDir, "cldr-core", "pathCoverage");
+        System.out.println(PACKAGE_ICON + " Copying path coverage files => " + targetDir);
+        Files.createDirectories(targetDir);
+        try (Stream<Path> stream = Files.list(sourceDir)) {
+            for (Path sourceFile : (Iterable<Path>) stream::iterator) {
+                if (Files.isRegularFile(sourceFile)) {
+                    Files.copy(
+                            sourceFile,
+                            targetDir.resolve(sourceFile.getFileName()),
+                            StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+        }
+    }
+
     public void writePackageList(String outputDir) throws IOException {
         final boolean includeModern = Boolean.parseBoolean(options.get("Modern").getValue());
         PrintWriter outf =
@@ -2384,7 +2455,7 @@ public class Ldml2JsonConverter {
                         .collect(Collectors.toSet());
         final int total = files.size();
         AtomicInteger readCount = new AtomicInteger(0);
-        Map<String, Throwable> errs = new TreeMap<>();
+        Map<String, Throwable> errs = new ConcurrentSkipListMap<>();
 
         // This takes a long time (minutes, in 2020), so run it in parallel forkJoinPool threads.
         // The result of this pipeline is an array of toString()-able filenames of XML files which
@@ -2525,6 +2596,7 @@ public class Ldml2JsonConverter {
                 writeCoverageLevels(outputDir);
             } else if (type == RunType.supplemental) {
                 writeScriptMetadata(outputDir);
+                writePathCoverage(outputDir);
                 if (Boolean.parseBoolean(options.get("packagelist").getValue())) {
                     writePackageList(outputDir);
                 }

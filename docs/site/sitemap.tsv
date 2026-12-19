@@ -8,6 +8,7 @@
 #	There must be a single 'index' entry here at the root.
 index
 	index/downloads
+		downloads/cldr-50
 		downloads/cldr-49
 		downloads/cldr-48
 		downloads/cldr-47
@@ -49,6 +50,7 @@ index
 		index/process
 		index/process/cldr-data-retention-policy
 		index/process/keyboard-repository-process
+		index/process/opening-for-ddl
 		index/requesting-additionsupdates-to-cldr-languagepopulation-data
 		covered-by-other-projects
 	index/draft-schedule
@@ -122,6 +124,7 @@ index
 		cldr-tc/conformance_wg
 		cldr-tc/design-wg
 		cldr-tc/message-format-wg
+		cldr-tc/orthographic-sequences-wg
 		cldr-tc/person-name-wg
 		cldr-tc/infrastructure-wg
 		index/keyboard-workgroup
@@ -145,6 +148,8 @@ index
 			development/dtd_annotations
 			development/GenerateTestData
 			development/generate-algorithmic-locales
+			development/tools
+				development/tools/GenerateProductionData
 		development/cldr-big-red-switch
 			development/cldr-big-red-switch/commit-checker
 			development/cldr-big-red-switch/survey-tool-push-to-production

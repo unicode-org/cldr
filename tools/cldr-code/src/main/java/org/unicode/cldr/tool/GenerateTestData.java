@@ -14,5 +14,6 @@ public class GenerateTestData {
         GenerateDecimalFormatTestData.main(args);
         GenerateCurrencyFormatTestData.main(args);
         GenerateCurrencyFeatureTestData.main(args);
+        GenerateDecimalFeatureTestData.main(args);
     }
 }

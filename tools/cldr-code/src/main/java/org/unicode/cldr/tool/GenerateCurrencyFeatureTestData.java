@@ -261,8 +261,13 @@ public class GenerateCurrencyFeatureTestData {
             return;
         }
         String symbol = value.subSequence(currency.getStart(), currency.getLimit()).toString();
-        if ((currency.getLimit() == compact.getStart() && symbol.matches(".*\\p{L}\\p{M}*"))
-                || (compact.getLimit() == currency.getStart() && symbol.matches("\\p{L}.*"))) {
+        String abbreviation = value.subSequence(compact.getStart(), compact.getLimit()).toString();
+        if ((currency.getLimit() == compact.getStart()
+                        && symbol.matches(".*\\p{L}\\p{M}*")
+                        && abbreviation.matches("\\p{L}.*"))
+                || (compact.getLimit() == currency.getStart()
+                        && abbreviation.matches(".*\\p{L}\\p{M}*")
+                        && symbol.matches("\\p{L}.*"))) {
             features.add("currency_alpha_next_to_number_compact_abbreviation"); // S2.3b
             return;
         }
@@ -271,16 +276,14 @@ public class GenerateCurrencyFeatureTestData {
         if (integer == null || currency.getLimit() > integer.getStart()) {
             return;
         }
+        // In these core sets the regular pattern has ¤0 and the alt adds a no-break space.
         String gap = value.subSequence(currency.getLimit(), integer.getStart()).toString();
         if (gap.isEmpty() && symbol.matches(".*\\p{Sc}")) {
             features.add("currency_alpha_next_to_number_compact_currency_sign"); // S2.2b
-        } else if (gap.equals(
-                " ")) { // The distinct alt patterns in these core sets add a no-break space.
-            if (symbol.matches(".*\\p{L}\\p{M}+")) {
-                features.add("currency_alpha_next_to_number_compact_combining_mark"); // S2.2d
-            } else if (symbol.matches(".*\\p{L}")) {
-                features.add("currency_alpha_next_to_number_compact"); // S2.2a
-            }
+        } else if (gap.equals(" ") && symbol.matches(".*\\p{L}\\p{M}+")) {
+            features.add("currency_alpha_next_to_number_compact_combining_mark"); // S2.2d
+        } else if (gap.equals(" ") && symbol.matches(".*\\p{L}")) {
+            features.add("currency_alpha_next_to_number_compact"); // S2.2a
         }
     }
 

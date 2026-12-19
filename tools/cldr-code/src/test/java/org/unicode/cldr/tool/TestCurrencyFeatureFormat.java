@@ -102,6 +102,13 @@ public class TestCurrencyFeatureFormat {
     }
 
     @Test
+    public void testCodeSeparatedFromAbbreviation() {
+        assertRejected(
+                "currency_alpha_next_to_number_compact_abbreviation",
+                "locale=fr_CH; currency=USD; currency_format_length=short; currency_display=code; input=1230");
+    }
+
+    @Test
     public void testCodeNextToNumberInsteadOfAbbreviation() {
         assertRejected(
                 "currency_alpha_next_to_number_compact_abbreviation",

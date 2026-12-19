@@ -42,6 +42,17 @@ public class TestCurrencyFeatureFormat {
                 "locale=fr_CH; currency=EUR; currency_display=symbol; input=1.2");
     }
 
+    @Test
+    public void testAmountWithoutGrouping() {
+        assertRejected(
+                "currency_group_separator_regular", "locale=en; currency=USD; input=1234,12");
+    }
+
+    @Test
+    public void testRegularGroupingInsteadOfCurrencyGrouping() {
+        assertRejected("currency_group_separator_locale", "locale=de; currency=EUR; input=12345");
+    }
+
     private static void assertRejected(String id, String coreSet) {
         Feature feature = new Feature(id, FeatureRegistry.parseCoreSet(coreSet, id), "");
         IllegalArgumentException error =

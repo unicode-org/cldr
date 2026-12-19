@@ -1,6 +1,7 @@
 package org.unicode.cldr.tool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -19,6 +20,36 @@ import org.unicode.cldr.tool.FeatureRegistry.Feature;
  * regenerate the files.
  */
 public class TestCurrencyFeatureFormat {
+
+    @Test
+    public void testCompactAmountWithoutDecimalSeparator() {
+        assertRejected(
+                "currency_decimal_separator_locale_compact",
+                "locale=fr_CH; currency=EUR; currency_format_length=short; input=1230,1000");
+    }
+
+    @Test
+    public void testShortFormatWithoutCompactSuffix() {
+        assertRejected(
+                "currency_decimal_separator_locale_compact",
+                "locale=fr_CH; currency=EUR; currency_format_length=short; input=1.2");
+    }
+
+    @Test
+    public void testSymbolInsteadOfDisplayName() {
+        assertRejected(
+                "currency_decimal_separator_locale_name",
+                "locale=fr_CH; currency=EUR; currency_display=symbol; input=1.2");
+    }
+
+    private static void assertRejected(String id, String coreSet) {
+        Feature feature = new Feature(id, FeatureRegistry.parseCoreSet(coreSet, id), "");
+        IllegalArgumentException error =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () -> GenerateCurrencyFeatureTestData.coreFileLines(feature, Set.of(id)));
+        assertTrue(error.getMessage().contains(id), error.getMessage());
+    }
 
     @Test
     public void testCoreFilesMatchGenerator() throws IOException {

@@ -12,7 +12,7 @@ Test data for currency formatting ([UTS #35 Part 3: Numbers](../../../../docs/ld
     - `summary`: what the clause requires, in our own words.
     - `feature_id`: empty if no feature tests the clause.
     - `status`: `covered`, `todo`, `waiting` (for a second source of expected values) or `out_of_scope`. `note` gives the ticket or the reason.
-- `core_<feature_id>.tsv`: the test cases of one feature, one per combination of its core set. Generated, so don't edit by hand.
+- `core_<feature_id>.tsv`: one test case per combination of the feature's core set. The generator rejects combinations that don't exercise the feature. Fix the core set in `features.tsv`, not the generated file.
 
 All files are UTF-8 and tab-separated. Every line, including the `#` header, has the same number of tabs, and no cell contains `"`.
 

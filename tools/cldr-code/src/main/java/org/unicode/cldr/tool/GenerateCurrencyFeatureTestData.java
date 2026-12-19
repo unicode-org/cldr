@@ -94,7 +94,7 @@ public class GenerateCurrencyFeatureTestData {
         SYMBOL_NARROW("symbolNarrow", UnitWidth.NARROW),
         // currency_decimal_separator_locale (S1.1a)
         CODE("code", UnitWidth.ISO_CODE),
-        // currency_decimal_separator_locale_name (S1.1c)
+        // currency_decimal_separator_locale_name (S1.1c, S9.8c)
         NAME("name", UnitWidth.FULL_NAME);
 
         private final String label;
@@ -232,7 +232,7 @@ public class GenerateCurrencyFeatureTestData {
             return "currency_decimal_separator_locale_compact"; // S1.1b
         }
         if (testCase.get(Dimension.CURRENCY_DISPLAY).equals(CurrencyDisplay.NAME.label)) {
-            return "currency_decimal_separator_locale_name"; // S1.1c
+            return "currency_decimal_separator_locale_name"; // S1.1c, S9.8c
         }
         return "currency_decimal_separator_locale"; // S1.1a
     }

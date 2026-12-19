@@ -94,7 +94,7 @@ public class GenerateCurrencyFeatureTestData {
         SYMBOL_NARROW("symbolNarrow", UnitWidth.NARROW),
         // currency_decimal_separator_locale (S1.1a), currency_group_separator_locale (S1.3a)
         CODE("code", UnitWidth.ISO_CODE),
-        // currency_decimal_separator_locale_name (S1.1c)
+        // currency_decimal_separator_locale_name (S1.1c, S9.8c)
         NAME("name", UnitWidth.FULL_NAME);
 
         private final String label;
@@ -146,6 +146,7 @@ public class GenerateCurrencyFeatureTestData {
      * Returns the lines of the core TSV file of a feature, starting with the header.
      *
      * @param registered the IDs of all features in the registry
+     * @throws IllegalArgumentException if a combination doesn't exercise the feature
      */
     public static List<String> coreFileLines(Feature feature, Set<String> registered) {
         List<String> lines = new ArrayList<>();
@@ -212,41 +213,51 @@ public class GenerateCurrencyFeatureTestData {
             TestCase testCase, FormattedNumber value, String mainFeature, Set<String> registered) {
         boolean decimal = false;
         boolean grouping = false;
+        boolean compact = false;
         ConstrainedFieldPosition position = new ConstrainedFieldPosition();
         while (value.nextPosition(position)) {
             decimal |= position.getField() == NumberFormat.Field.DECIMAL_SEPARATOR;
             grouping |= position.getField() == NumberFormat.Field.GROUPING_SEPARATOR;
+            compact |= position.getField() == NumberFormat.Field.COMPACT;
         }
         Set<String> features = new LinkedHashSet<>();
         if (decimal) {
-            features.add(decimalSeparatorFeature(testCase));
+            features.add(decimalSeparatorFeature(testCase, compact));
         }
         if (grouping) {
-            features.add(groupSeparatorFeature(testCase));
+            features.add(groupSeparatorFeature(testCase, compact));
         }
-        features.remove(mainFeature);
+        if (!features.remove(mainFeature)) {
+            throw new IllegalArgumentException(
+                    mainFeature
+                            + ": "
+                            + testCase.values()
+                            + " formats as "
+                            + value
+                            + " and does not exercise the main feature");
+        }
         features.retainAll(registered);
         return ImmutableList.copyOf(features);
     }
 
-    private static String decimalSeparatorFeature(TestCase testCase) {
+    private static String decimalSeparatorFeature(TestCase testCase, boolean compact) {
         if (localeSymbol(testCase.get(Dimension.LOCALE), "currencyDecimal") == null) {
             return "currency_decimal_separator_regular"; // S1.2
         }
-        if (!testCase.get(Dimension.CURRENCY_FORMAT_LENGTH).isEmpty()) {
+        if (compact) {
             return "currency_decimal_separator_locale_compact"; // S1.1b
         }
         if (testCase.get(Dimension.CURRENCY_DISPLAY).equals(CurrencyDisplay.NAME.label)) {
-            return "currency_decimal_separator_locale_name"; // S1.1c
+            return "currency_decimal_separator_locale_name"; // S1.1c, S9.8c
         }
         return "currency_decimal_separator_locale"; // S1.1a
     }
 
-    private static String groupSeparatorFeature(TestCase testCase) {
+    private static String groupSeparatorFeature(TestCase testCase, boolean compact) {
         if (localeSymbol(testCase.get(Dimension.LOCALE), "currencyGroup") == null) {
             return "currency_group_separator_regular"; // S1.4
         }
-        if (!testCase.get(Dimension.CURRENCY_FORMAT_LENGTH).isEmpty()) {
+        if (compact) {
             return "currency_group_separator_locale_compact"; // S1.3b, not a feature yet
         }
         if (testCase.get(Dimension.CURRENCY_DISPLAY).equals(CurrencyDisplay.NAME.label)) {

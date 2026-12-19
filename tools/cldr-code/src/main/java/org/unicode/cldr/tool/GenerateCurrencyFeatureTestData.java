@@ -90,9 +90,9 @@ public class GenerateCurrencyFeatureTestData {
     /** How the currency is shown. The default is {@code symbol}. */
     public enum CurrencyDisplay implements Labeled {
         SYMBOL("symbol", UnitWidth.SHORT),
-        // currency_decimal_separator_locale (S1.1a)
+        // currency_decimal_separator_locale (S1.1a), currency_group_separator_locale (S1.3a)
         SYMBOL_NARROW("symbolNarrow", UnitWidth.NARROW),
-        // currency_decimal_separator_locale (S1.1a)
+        // currency_decimal_separator_locale (S1.1a), currency_group_separator_locale (S1.3a)
         CODE("code", UnitWidth.ISO_CODE),
         // currency_decimal_separator_locale_name (S1.1c, S9.8c)
         NAME("name", UnitWidth.FULL_NAME);
@@ -206,21 +206,22 @@ public class GenerateCurrencyFeatureTestData {
 
     /**
      * Returns the registered features, other than the main one, that a test case exercises: a value
-     * with a decimal separator exercises the decimal separator feature that applies to the test
-     * case.
+     * with a decimal (or grouping) separator exercises the decimal (or group) separator feature
+     * that applies to the test case.
      */
     static List<String> otherFeatures(
             TestCase testCase, FormattedNumber value, String mainFeature, Set<String> registered) {
-        boolean decimal = false;
-        boolean compact = false;
-        ConstrainedFieldPosition position = new ConstrainedFieldPosition();
-        while (value.nextPosition(position)) {
-            decimal |= position.getField() == NumberFormat.Field.DECIMAL_SEPARATOR;
-            compact |= position.getField() == NumberFormat.Field.COMPACT;
-        }
         Set<String> features = new LinkedHashSet<>();
-        if (decimal) {
+        boolean compact = field(value, NumberFormat.Field.COMPACT) != null;
+        if (field(value, NumberFormat.Field.DECIMAL_SEPARATOR) != null) {
             features.add(decimalSeparatorFeature(testCase, compact));
+        }
+        ConstrainedFieldPosition grouping = new ConstrainedFieldPosition();
+        grouping.constrainField(NumberFormat.Field.GROUPING_SEPARATOR);
+        while (value.nextPosition(grouping)) {
+            String separator =
+                    value.subSequence(grouping.getStart(), grouping.getLimit()).toString();
+            features.add(groupSeparatorFeature(testCase, compact, separator));
         }
         if (!features.remove(mainFeature)) {
             throw new IllegalArgumentException(
@@ -235,6 +236,12 @@ public class GenerateCurrencyFeatureTestData {
         return ImmutableList.copyOf(features);
     }
 
+    private static ConstrainedFieldPosition field(FormattedNumber value, NumberFormat.Field field) {
+        ConstrainedFieldPosition position = new ConstrainedFieldPosition();
+        position.constrainField(field);
+        return value.nextPosition(position) ? position : null;
+    }
+
     private static String decimalSeparatorFeature(TestCase testCase, boolean compact) {
         if (localeSymbol(testCase.get(Dimension.LOCALE), "currencyDecimal") == null) {
             return "currency_decimal_separator_regular"; // S1.2
@@ -246,6 +253,31 @@ public class GenerateCurrencyFeatureTestData {
             return "currency_decimal_separator_locale_name"; // S1.1c, S9.8c
         }
         return "currency_decimal_separator_locale"; // S1.1a
+    }
+
+    private static String groupSeparatorFeature(TestCase testCase, boolean compact, String actual) {
+        String locale = testCase.get(Dimension.LOCALE);
+        String monetary = localeSymbol(locale, "currencyGroup");
+        String expected = monetary == null ? localeSymbol(locale, "group") : monetary;
+        if (!actual.equals(expected)) {
+            throw new IllegalArgumentException(
+                    testCase.values()
+                            + ": expected grouping separator '"
+                            + expected
+                            + "', got '"
+                            + actual
+                            + "'");
+        }
+        if (monetary == null) {
+            return "currency_group_separator_regular"; // S1.4
+        }
+        if (compact) {
+            return "currency_group_separator_locale_compact"; // S1.3b, not a feature yet
+        }
+        if (testCase.get(Dimension.CURRENCY_DISPLAY).equals(CurrencyDisplay.NAME.label)) {
+            return "currency_group_separator_locale_name"; // S1.3c, not a feature yet
+        }
+        return "currency_group_separator_locale"; // S1.3a
     }
 
     /**

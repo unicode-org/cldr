@@ -81,13 +81,16 @@ public class TestDecimalFeatureFormat {
 
     @Test
     public void testFallbackThatDoesNotShow() {
-        // The native numbering system of ar_EG is its default, so both fallbacks give arab.
-        assertRejected(
-                "decimal_numbering_system_traditional_fallback",
-                "locale=ar_EG; numbering_system=traditio" + INPUT);
-        assertRejected(
-                "decimal_numbering_system_finance_fallback",
-                "locale=ar_EG; numbering_system=finance" + INPUT);
+        // The native numbering system of en (latn) and ar_EG (arab) is their default, so both
+        // fallbacks give the same digits as no keyword.
+        for (String locale : List.of("en", "ar_EG")) {
+            assertRejected(
+                    "decimal_numbering_system_traditional_fallback",
+                    "locale=" + locale + "; numbering_system=traditio" + INPUT);
+            assertRejected(
+                    "decimal_numbering_system_finance_fallback",
+                    "locale=" + locale + "; numbering_system=finance" + INPUT);
+        }
     }
 
     @Test
@@ -117,12 +120,16 @@ public class TestDecimalFeatureFormat {
                 error(
                         "decimal_numbering_system_traditional_fallback",
                         "locale=ta; numbering_system=traditio" + INPUT);
-        assertTrue(traditional.endsWith("isn't one of the numbering system taml"), traditional);
+        assertTrue(
+                traditional.endsWith("has digits, but the numbering system taml is algorithmic"),
+                traditional);
         String finance =
                 error(
                         "decimal_numbering_system_finance_fallback",
                         "locale=zh; numbering_system=finance" + INPUT);
-        assertTrue(finance.endsWith("isn't one of the numbering system hansfin"), finance);
+        assertTrue(
+                finance.endsWith("has digits, but the numbering system hansfin is algorithmic"),
+                finance);
     }
 
     @Test

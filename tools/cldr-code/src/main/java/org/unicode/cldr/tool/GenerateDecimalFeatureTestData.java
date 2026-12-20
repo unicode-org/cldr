@@ -176,10 +176,11 @@ public class GenerateDecimalFeatureTestData {
     }
 
     /**
-     * Checks that the value exercises the main feature, and returns the other features that it
-     * exercises.
+     * Checks the value against the CLDR data of the locale, and returns the features that it
+     * exercises other than the main feature.
      *
-     * @throws IllegalArgumentException if the value doesn't exercise the main feature
+     * @throws IllegalArgumentException if the value disagrees with the CLDR data or doesn't
+     *     exercise the main feature
      */
     static List<String> otherFeatures(
             TestCase testCase, FormattedNumber value, String mainFeature) {
@@ -188,9 +189,9 @@ public class GenerateDecimalFeatureTestData {
         String system = numberingSystem(locale, keyword);
         Set<String> features = new LinkedHashSet<>();
         if (showsDigits(testCase, value, system)) {
-            String numberingSystem = numberingSystemFeature(locale, keyword);
-            if (numberingSystem != null) {
-                features.add(numberingSystem);
+            String feature = numberingSystemFeature(locale, keyword);
+            if (feature != null) {
+                features.add(feature);
             }
         }
         if (showsDecimalSeparator(testCase, value, system)) {
@@ -211,8 +212,8 @@ public class GenerateDecimalFeatureTestData {
     /**
      * Returns whether the value shows digits, after checking them against the numbering system.
      *
-     * @throws IllegalArgumentException if a digit of the value isn't a digit that CLDR has for the
-     *     numbering system; an algorithmic numbering system has no digits
+     * @throws IllegalArgumentException if the numbering system is algorithmic, which has no digits
+     *     in CLDR, or if a digit of the value isn't one that CLDR has for the numbering system
      */
     private static boolean showsDigits(TestCase testCase, FormattedNumber value, String system) {
         int[] shown =
@@ -220,9 +221,21 @@ public class GenerateDecimalFeatureTestData {
                         .codePoints()
                         .filter(GenerateDecimalFeatureTestData::isDigit)
                         .toArray();
+        if (shown.length == 0) {
+            return false;
+        }
         String digits = SupplementalDataInfo.getInstance().getDigits(system);
+        if (digits == null) {
+            throw new IllegalArgumentException(
+                    testCase.values()
+                            + ": "
+                            + value
+                            + " has digits, but the numbering system "
+                            + system
+                            + " is algorithmic");
+        }
         for (int digit : shown) {
-            if (digits == null || digits.indexOf(digit) < 0) {
+            if (digits.indexOf(digit) < 0) {
                 throw new IllegalArgumentException(
                         testCase.values()
                                 + ": "
@@ -231,7 +244,7 @@ public class GenerateDecimalFeatureTestData {
                                 + system);
             }
         }
-        return shown.length > 0;
+        return true;
     }
 
     /**
@@ -307,8 +320,8 @@ public class GenerateDecimalFeatureTestData {
     }
 
     /**
-     * Returns the numbering system feature that the locale and the keyword are a case of in CLDR,
-     * or null if they are not a case of any feature.
+     * Returns the numbering system feature that the locale and the keyword exercise in CLDR, or
+     * null if they exercise none. The comment of each keyword says when its feature counts.
      *
      * @param keyword the label of a {@link NumberingSystemKeyword}, or "" for no keyword
      */
@@ -333,13 +346,15 @@ public class GenerateDecimalFeatureTestData {
                         : null;
             case TRADITIO:
                 // S1.6b. The fallback to the native numbering system only shows if the default
-                // is another one.
+                // is another one. A locale that has a traditional numbering system doesn't get
+                // here with a value that shows digits: CLDR only has algorithmic ones.
                 return otherNumberingSystem(locale, "traditional") == null && !nativeIsDefault
                         ? "decimal_numbering_system_traditional_fallback"
                         : null;
             case FINANCE:
                 // S1.7b. The fallback to the default numbering system only shows if the native
-                // one is another one.
+                // one is another one. As for traditional, CLDR only has algorithmic finance
+                // numbering systems.
                 return otherNumberingSystem(locale, "finance") == null && !nativeIsDefault
                         ? "decimal_numbering_system_finance_fallback"
                         : null;

@@ -39,3 +39,13 @@ From the root of the repository:
 mvn compile exec:java -pl tools/cldr-code -DCLDR_DIR=$(pwd) -Dexec.mainClass=org.unicode.cldr.tool.GenerateCurrencyFeatureTestData
 mvn test -pl tools/cldr-code -Dtest=TestCurrencyFeatureData,TestCurrencyFeatureFormat
 ```
+
+## When a Test Fails
+
+The tests fail on purpose when the files no longer test what they say.
+
+- `TestCurrencyFeatureData` fails when CLDR data changes so that a core set no longer exercises its feature, for example if `fr_CH` loses its `currencyDecimal`. The message names the feature and the locale. Put a core set that exercises the feature in `features.tsv` and regenerate. The feature ID stays the same.
+- `TestCurrencyFeatureFormat` fails when a core file differs from what the generator writes, for example after an ICU4J update. Regenerate.
+- `TestCurrencyFeatureFormat` also fails when CLDR data of a locale changes so that the generator rejects a core set, or accepts a case that a test expects it to reject. Use another locale in `features.tsv` or in the test.
+
+`GenerateTestData` runs the generator. A core set that the generator rejects therefore also makes the CLDR Modify workflow (`.github/workflows/cldr-modify.yml`) fail, until `features.tsv` is fixed.

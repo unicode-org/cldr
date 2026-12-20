@@ -1,6 +1,7 @@
 package org.unicode.cldr.tool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,6 +47,12 @@ public class TestDecimalFeatureFormat {
                 "locale=ar_EG" + INPUT,
                 "ar_EG@numbers=latn",
                 "arab");
+        // The digits of hanidec, such as 〇, are not decimal numbers (Nd) in Unicode.
+        assertWrongDigits(
+                "decimal_numbering_system_default_latn",
+                "locale=zh" + INPUT,
+                "zh@numbers=hanidec",
+                "latn");
     }
 
     @Test
@@ -63,10 +70,13 @@ public class TestDecimalFeatureFormat {
     }
 
     @Test
-    public void testLatnThatIsTheDefault() {
+    public void testLatnWithoutNativeDefault() {
         String id = "decimal_numbering_system_latn";
+        // The default numbering system of en and ar is latn. The one of bho is deva, and its
+        // native one is latn.
         assertRejected(id, "locale=en; numbering_system=latn" + INPUT);
         assertRejected(id, "locale=ar; numbering_system=latn" + INPUT);
+        assertRejected(id, "locale=bho; numbering_system=latn" + INPUT);
     }
 
     @Test
@@ -98,13 +108,21 @@ public class TestDecimalFeatureFormat {
 
     @Test
     public void testCategoryThatTheLocaleHas() {
-        // ta has a traditional numbering system and zh a finance one, so there is no fallback.
-        assertRejected(
-                "decimal_numbering_system_traditional_fallback",
-                "locale=ta; numbering_system=traditio" + INPUT);
-        assertRejected(
-                "decimal_numbering_system_finance_fallback",
-                "locale=zh; numbering_system=finance" + INPUT);
+        // ta has the traditional numbering system taml, and zh the finance one hansfin, so they
+        // have no fallback. Both are algorithmic: CLDR has no digits for them, and ICU4J formats
+        // with latn digits.
+        assertNull(GenerateDecimalFeatureTestData.numberingSystemFeature("ta", "traditio"));
+        assertNull(GenerateDecimalFeatureTestData.numberingSystemFeature("zh", "finance"));
+        String traditional =
+                error(
+                        "decimal_numbering_system_traditional_fallback",
+                        "locale=ta; numbering_system=traditio" + INPUT);
+        assertTrue(traditional.endsWith("isn't one of the numbering system taml"), traditional);
+        String finance =
+                error(
+                        "decimal_numbering_system_finance_fallback",
+                        "locale=zh; numbering_system=finance" + INPUT);
+        assertTrue(finance.endsWith("isn't one of the numbering system hansfin"), finance);
     }
 
     @Test
@@ -125,33 +143,33 @@ public class TestDecimalFeatureFormat {
 
     @Test
     public void testUnknownKeyword() {
-        Feature feature =
-                feature(
+        assertEquals(
+                "Unknown NumberingSystemKeyword: arab",
+                error(
                         "decimal_numbering_system_native",
-                        "locale=ar; numbering_system=arab" + INPUT);
-        IllegalArgumentException error =
-                assertThrows(
-                        IllegalArgumentException.class,
-                        () -> GenerateDecimalFeatureTestData.coreFileLines(feature));
-        assertEquals("Unknown NumberingSystemKeyword: arab", error.getMessage());
+                        "locale=ar; numbering_system=arab" + INPUT));
     }
 
     /** The core set is valid, but its formatted value doesn't exercise the feature. */
     private static void assertRejected(String id, String coreSet) {
-        Feature feature = feature(id, coreSet);
-        IllegalArgumentException error =
-                assertThrows(
-                        IllegalArgumentException.class,
-                        () -> GenerateDecimalFeatureTestData.coreFileLines(feature));
+        String message = error(id, coreSet);
         assertTrue(
-                error.getMessage().startsWith(id)
-                        && error.getMessage().endsWith("does not exercise the main feature"),
-                error.getMessage());
+                message.startsWith(id) && message.endsWith("does not exercise the main feature"),
+                message);
+    }
+
+    /** Returns the message of the error that the generator has for the core set. */
+    private static String error(String id, String coreSet) {
+        Feature feature = feature(id, coreSet);
+        return assertThrows(
+                        IllegalArgumentException.class,
+                        () -> GenerateDecimalFeatureTestData.coreFileLines(feature))
+                .getMessage();
     }
 
     /**
      * A value that another locale formats has digits that aren't the ones of the numbering system
-     * that the feature is about.
+     * that the core set selects.
      */
     private static void assertWrongDigits(
             String id, String coreSet, String otherLocale, String system) {

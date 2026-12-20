@@ -6,3 +6,4 @@ decimal_numbering_system_native_is_default	locale=en,ar_EG; numbering_system=nat
 decimal_numbering_system_latn	locale=ar_EG,bn; numbering_system=latn; input=-1230.05,1234567890.0	With -u-nu-latn, a locale whose default is its native numbering system uses the digits 0 to 9.
 decimal_numbering_system_traditional_fallback	locale=ar,hi; numbering_system=traditio; input=-1230.05,1234567890.0	With -u-nu-traditio, a locale without a traditional numbering system uses its native one.
 decimal_numbering_system_finance_fallback	locale=ar,ta; numbering_system=finance; input=-1230.05,1234567890.0	With -u-nu-finance, a locale without a finance numbering system uses its default one.
+decimal_decimal_separator	locale=en,de,ar_EG; input=1.2,-1230.05	The locale's decimal symbol separates the integer digits from the fraction digits.

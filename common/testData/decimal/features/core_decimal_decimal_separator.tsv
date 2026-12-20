@@ -1,0 +1,7 @@
+# locale	numbering_system	input	expected	main_feature	other_features
+en		1.2	1.2	decimal_decimal_separator	decimal_numbering_system_default_latn
+en		-1230.05	-1,230.05	decimal_decimal_separator	decimal_numbering_system_default_latn
+de		1.2	1,2	decimal_decimal_separator	decimal_numbering_system_default_latn
+de		-1230.05	-1.230,05	decimal_decimal_separator	decimal_numbering_system_default_latn
+ar_EG		1.2	١٫٢	decimal_decimal_separator	decimal_numbering_system_default_other
+ar_EG		-1230.05	؜-١٬٢٣٠٫٠٥	decimal_decimal_separator	decimal_numbering_system_default_other

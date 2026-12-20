@@ -982,7 +982,7 @@ public final class Rational extends Number implements Comparable<Rational> {
         if (!isFinite()) {
             return this;
         }
-        int firstDigitPosition = firstDigitPosition();
+        int firstDigitPosition = orderOfMagnitude() + 1;
         Rational increment = getIncrement(firstDigitPosition, significantDigits);
         return roundByIncrement(increment, roundingMode);
     }
@@ -1078,10 +1078,6 @@ public final class Rational extends Number implements Comparable<Rational> {
         return Rational.of(resultNum, BigInteger.ONE).multiply(increment);
     }
 
-    public int firstDigitPosition() {
-        return orderOfMagnitude() + 1;
-    }
-
     /**
      * Returns floor(log10(|x|)), one minus the first digit position, where 10 -> 2, 1 -> 1, ….
      *
@@ -1141,7 +1137,7 @@ public final class Rational extends Number implements Comparable<Rational> {
      * rounding V to the closest value (using HALF_EVEN on ties) falls within the closed interval [V
      * - deltaL, V + deltaU] and never rounds to 0.
      *
-     * @param log
+     * @param log internal for logging changes for debugging and describing examples of processing.
      * @param deltaL Lower uncertainty (V - lowerBound), strictly > 0
      * @param deltaU Upper uncertainty (upperBound - V), strictly > 0
      * @return RoundingResult containing the significant digits and the positive rounded Rational
@@ -1180,16 +1176,5 @@ public final class Rational extends Number implements Comparable<Rational> {
             targetMagnitude--;
             increment = increment.divide(TEN);
         }
-    }
-
-    private boolean isWithinBounds(
-            Rational upperBound, Rational lowerBound, boolean xU, boolean xL) {
-        int cmpUpper = compareTo(upperBound);
-        boolean validUpper = xU ? (cmpUpper < 0) : (cmpUpper <= 0);
-
-        int cmpLower = compareTo(lowerBound);
-        boolean validLower = xL ? (cmpLower > 0) : (cmpLower >= 0);
-
-        return validUpper && validLower;
     }
 }

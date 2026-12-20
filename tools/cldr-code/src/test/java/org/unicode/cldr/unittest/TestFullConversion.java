@@ -1,13 +1,15 @@
 package org.unicode.cldr.unittest;
 
+import com.google.common.base.Splitter;
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.ibm.icu.impl.Pair;
 import com.ibm.icu.number.NumberFormatter;
-import com.ibm.icu.util.OutputInt;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +26,6 @@ import org.unicode.cldr.util.FullUnitConverter.Log;
 import org.unicode.cldr.util.FullUnitConverter.UnitConverterPU;
 import org.unicode.cldr.util.Joiners;
 import org.unicode.cldr.util.Rational;
-import org.unicode.cldr.util.Splitters;
 
 public class TestFullConversion extends TestFmwk {
 
@@ -101,7 +102,6 @@ public class TestFullConversion extends TestFmwk {
 
             FullUnitConverter converter =
                     FullUnitConverter.getConverter(sourceUnit, targetUnit, ucpu);
-            OutputInt line = new OutputInt();
 
             HackLocalizedNumberFormatter hackLnf =
                     new HackLocalizedNumberFormatter(
@@ -145,6 +145,8 @@ public class TestFullConversion extends TestFmwk {
             {"pound-force-per-square-inch", "bar"},
             {"meter", "yard"},
             {"degree", "radian"},
+            {"Formatting mixed unit"},
+            {"degree", "degree-and-arc-minute-and-arc-second"},
             {"Mixed units"},
             {"meter", "yard-and-foot"},
             {"radian", "degree-and-arc-minute-and-arc-second"},
@@ -157,7 +159,6 @@ public class TestFullConversion extends TestFmwk {
             {"meter-per-second", "minute-per-mile-and-second-per-mile"},
         };
 
-        OutputInt line = new OutputInt(1);
         List<List<Rational>> defaultSamples2 = getDefaultSamples(10, 1, 100, Rational.TENTH);
         Progress totalErrors = new Progress();
         String x = Rational.ONE.toString(new MathContext(5, RoundingMode.HALF_EVEN), true);
@@ -200,11 +201,13 @@ public class TestFullConversion extends TestFmwk {
             table.add(converter.toString());
         }
 
-        Rational prefix = sourceUnit.contains("-and-") ? Rational.TWO : null;
+        int andCount = Iterables.size(Splitter.on("-and-").split(sourceUnit)) - 1;
+
+        List<Rational> prefix = Collections.nCopies(andCount, Rational.TWO);
 
         String lastValue = null;
         for (List<Rational> s : defaultSamples) {
-            if (prefix != null) {
+            if (!prefix.isEmpty()) {
                 List<Rational> newList = Lists.newArrayList(prefix);
                 newList.addAll(s);
                 s = newList;
@@ -441,7 +444,6 @@ public class TestFullConversion extends TestFmwk {
             String metersString = test[0];
             Rational metersValue = Rational.of(metersString);
             String feetString = test[1];
-            Rational feetValue = Rational.of(feetString);
             int meterSig = sigDigitsFromString(metersString);
             int footSig = sigDigitsFromString(feetString);
             Converted converted =
@@ -515,137 +517,6 @@ public class TestFullConversion extends TestFmwk {
     //            System.out.println(sb);
     //        }
     //    }
-
-    private String check(
-            List<List<Rational>> amountList,
-            String sourceUnit,
-            int fractionDigits,
-            String targetUnit,
-            StringBuilder log) {
-        FullUnitConverter converter;
-        FullUnitConverter converterBack;
-        try {
-            converter = FullUnitConverter.getConverter(sourceUnit, targetUnit, ucpu);
-            converterBack = FullUnitConverter.getConverter(targetUnit, sourceUnit, ucpu);
-        } catch (Exception e) {
-            return e.getMessage();
-        }
-
-        String result = null;
-        for (List<Rational> sourceValue : amountList) {
-            if (sourceValue.getLast().isInteger()) {
-                result =
-                        check(
-                                sourceValue,
-                                sourceUnit,
-                                0,
-                                targetUnit,
-                                converter,
-                                converterBack,
-                                log);
-            }
-            result =
-                    check(
-                            sourceValue,
-                            sourceUnit,
-                            fractionDigits,
-                            targetUnit,
-                            converter,
-                            converterBack,
-                            log);
-        }
-        return result; // is the last result
-    }
-
-    private String check(
-            List<Rational> sourceValue,
-            String sourceUnit,
-            int sourceSD,
-            String targetUnit,
-            FullUnitConverter converter,
-            FullUnitConverter converterBack,
-            StringBuilder sb) {
-        Converted converted =
-                converter.convert(
-                        sourceValue, BoundedNumber.PrecisionType.fraction, sourceSD, sourceSD);
-        //        Rational targetValue = converted.getFinalValue();
-        int targetSD = converted.getFinalMaxSignificant();
-        //        Rational targetRounded = targetValue.roundToSignificant(targetSD);
-        List<Rational> targetValue = converted.getResults();
-        Converted convertedBack =
-                converterBack.convert(
-                        targetValue, BoundedNumber.PrecisionType.significant, targetSD, targetSD);
-
-        List<Rational> sourceBackValue = convertedBack.getResults();
-
-        HackLocalizedNumberFormatter hackLnfS =
-                new HackLocalizedNumberFormatter(
-                        NumberFormatter.with().locale(Locale.ENGLISH),
-                        Locale.ENGLISH,
-                        PrecisionType.fraction,
-                        sourceSD,
-                        sourceSD);
-        HackLocalizedNumberFormatter hackLnfT =
-                new HackLocalizedNumberFormatter(
-                        NumberFormatter.with().locale(Locale.ENGLISH),
-                        Locale.ENGLISH,
-                        PrecisionType.significant,
-                        targetSD,
-                        targetSD);
-        String sourceValueString = hackLnfS.formatToString(sourceValue);
-        String targetValueString = hackLnfT.formatToString(targetValue);
-        String sourceBackValueString = hackLnfS.formatToString(sourceBackValue);
-
-        if (SHOW_TABLE && sb != null) {
-            sb.append(
-                    Joiners.TAB.join(
-                                    sourceSD,
-                                    sourceValueString,
-                                    sourceUnit,
-                                    targetSD,
-                                    targetValueString,
-                                    targetUnit,
-                                    converted.logToStringWith(" "))
-                            + "\n");
-        }
-        if (!assertEquals(
-                Joiners.ES.join(
-                        converter,
-                        "\n⟨",
-                        sourceSD,
-                        "⟩ ",
-                        sourceValueString,
-                        " ",
-                        sourceUnit,
-                        " → ",
-                        "⟨",
-                        sourceSD,
-                        "⟩ ",
-                        targetValueString,
-                        " ",
-                        targetUnit,
-                        " → ",
-                        sourceUnit),
-                sourceValueString,
-                sourceBackValueString)) {
-            System.out.println(
-                    converted.logToStringWith("\n")
-                            + (converterBack == null
-                                    ? ""
-                                    : "\n*BACK*\n" + convertedBack.logToStringWith("\n")));
-        }
-        return targetValueString;
-    }
-
-    private List<List<Rational>> getSampleNumbers() {
-        List<List<Rational>> result = Lists.newArrayList();
-        result.add(List.of(Rational.NEGATIVE_INFINITY));
-        for (int i = -99; i <= 99; ++i) {
-            result.add(List.of(Rational.of(i, 10)));
-        }
-        result.add(List.of(Rational.INFINITY));
-        return result;
-    }
 
     private int sigDigitsFromString(String test) {
         String temp = test.replace(".", "").replaceFirst("^0+", "");
@@ -902,11 +773,6 @@ public class TestFullConversion extends TestFmwk {
                 log.clear();
             }
         }
-    }
-
-    /** The format is 1:2:3 for a list of 3 numbers */
-    private List<Rational> toListOfRationals(String valueString) {
-        return Splitters.COLON.splitToList(valueString).stream().map(x -> Rational.of(x)).toList();
     }
 
     String toString(List<Rational> rationals, MathContext mathContext) {

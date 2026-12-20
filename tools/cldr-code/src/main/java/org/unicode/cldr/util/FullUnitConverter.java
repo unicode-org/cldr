@@ -9,8 +9,6 @@ import com.ibm.icu.number.FractionPrecision;
 import com.ibm.icu.number.LocalizedNumberFormatter;
 import com.ibm.icu.number.Precision;
 import com.ibm.icu.util.Output;
-import com.ibm.icu.util.OutputInt;
-import java.math.BigInteger;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -31,14 +29,7 @@ import org.unicode.cldr.util.UnitConverter.ConversionInfo;
  */
 public class FullUnitConverter {
 
-    private static final Rational MAX_LONG_FROM_RATIONAL =
-            Rational.of(BigInteger.valueOf(1L << 53));
-
     private static final UnitConverterPU UNIT_CONVERTER = new UnitConverterPU();
-
-    // In deriving significant digits, just base it on first digit positions
-    // Don't try fewer digits
-    private static final boolean ONE_SHOT = true;
 
     private final boolean invertSource;
     private final List<Rational> toTargetFactors; // largest first
@@ -377,74 +368,6 @@ public class FullUnitConverter {
     }
 
     /**
-     * Produces a rounded value and significant digits from a BoundedNumber
-     *
-     * @param log
-     */
-    private static Rational getBestRounded(
-            BoundedNumber boundedRational, OutputInt sigDigitsOutput, Log log) {
-        int startingSigDigits = sigDigitsOutput.value;
-        if (startingSigDigits < 1) {
-            throw new IllegalArgumentException("initial sig digits < 1");
-        }
-
-        // We need to adjust the bounds if they have different magnitudes
-
-        Rational lowerBound = boundedRational.lowerBound;
-        Rational value = boundedRational.value;
-        Rational upperBound = boundedRational.upperBound;
-
-        int valueDigit1 = value.firstDigitPosition();
-        int upperBoundDigit1 = upperBound.firstDigitPosition();
-        if (upperBoundDigit1 != valueDigit1) {
-            // Set to one higher magnitude
-            // and failure test to be <=
-        }
-
-        // Note: the following case catches the problem where the rounded item goes out of
-        // bounds.
-        // It has to be within the bounds to accurately reflect the source,
-        // and to round-trip to the source.
-        // We do have the guarantee that lowerBound < upperBound, so there is some room
-        // between them.
-        Rational best = null;
-        Rational rounded = null;
-        for (int attemptedSignficantDigits = startingSigDigits;
-                attemptedSignficantDigits > 0;
-                --attemptedSignficantDigits) {
-            rounded = value.roundToSignificant(attemptedSignficantDigits, RoundingMode.HALF_EVEN);
-            // There should be at least one rounded value between the lowerBound and the upperBound
-            // The worst case should be when one of the deltas is zer0
-            // upperBound: 12400
-            // value:      12349
-            // lowerDelta:     0
-            //
-            if (boundedRational.belowLowerBound(rounded)) {
-                rounded = value.roundToSignificant(attemptedSignficantDigits, RoundingMode.CEILING);
-            } else if (boundedRational.aboveUpperBound(rounded)) {
-                rounded = value.roundToSignificant(attemptedSignficantDigits, RoundingMode.FLOOR);
-            }
-            // verify if ok
-            if (!boundedRational.inBounds(rounded)) {
-                break; // we failed with this attempt, so return the best so far
-            }
-            // record the best so far
-            best = rounded;
-            sigDigitsOutput.value = attemptedSignficantDigits;
-            if (ONE_SHOT) {
-                break;
-            } else {
-                int debug = 0;
-            }
-        }
-        if (best == null) {
-            boundedRational.toSignificantDigits(log);
-            throw new UnitException("failed");
-        }
-        return best;
-    }
-
-    /**
      * produces a basic formatted mixed or unmixed unit amount, for testing.
      *
      * @internal
@@ -497,8 +420,6 @@ public class FullUnitConverter {
      * process of conversion.
      */
     public static class Converted {
-
-        private static final int MAX_MIXED_UNITS = 4;
 
         private List<Rational> leadingValues = new ArrayList<>();
         private Rational finalRoundedValue = Rational.ZERO;
@@ -768,9 +689,9 @@ public class FullUnitConverter {
             // So for 1234, with 2 sig digits, the value is 10;
             // For 1.234 with 2 sig digits, the value is 0.01
             int firstDigitPosition =
-                    type == PrecisionType.fraction ? 0 : source.firstDigitPosition();
+                    type == PrecisionType.fraction ? 0 : source.orderOfMagnitude() + 1;
             if (log != null && type == PrecisionType.fraction) {
-                log.put("FD:" + maxDigits, "SD:" + (source.firstDigitPosition() + maxDigits));
+                log.put("FD:" + maxDigits, "SD:" + (source.orderOfMagnitude() + 1 + maxDigits));
             }
             Rational increment = Rational.getIncrement(firstDigitPosition, maxDigits);
 
@@ -840,47 +761,6 @@ public class FullUnitConverter {
         public boolean boundsContainInteger() {
             Rational lowerBoundCeiling = lowerBound.ceil();
             return lowerBoundCeiling.compareTo(upperBound.floor()) <= 0;
-        }
-
-        /** Get the significant digits from the bounds. */
-        public int toSignificantDigits(Log log) {
-            // The logic is a bit complicated, but also broken out due to logging.
-            // TODO: use inclusive flags
-            Rational lowerDiff = value.subtract(lowerBound);
-            Rational upperDiff = upperBound.subtract(value);
-            boolean deltasSame = lowerDiff.equals(upperDiff);
-            if (deltasSame) {
-                log.put("BΔ", lowerDiff.toString(MathContext.DECIMAL32));
-            } else {
-                log.put("LBΔ", lowerDiff.toString(MathContext.DECIMAL32));
-                log.put("UBΔ", upperDiff.toString(MathContext.DECIMAL32));
-            }
-
-            if (lowerDiff.signum() < 0 || upperDiff.signum() < 0) {
-                if (!value.isFinite()) {
-                    return 1;
-                }
-                throw new UnitException("bounds problem");
-            }
-
-            int minFirstSigDigitPlace = lowerDiff.firstDigitPosition();
-            log.put("LBΔ dig1p", String.valueOf(minFirstSigDigitPlace));
-            int valueFirstSigDigitPlace = value.firstDigitPosition();
-            log.put("val dig1p", String.valueOf(valueFirstSigDigitPlace));
-            if (!deltasSame) {
-                int upperFirstSigDigitPlace = upperDiff.firstDigitPosition();
-                if (lowerDiff.signum() == 0) {
-                    minFirstSigDigitPlace = upperFirstSigDigitPlace;
-                } else {
-                    minFirstSigDigitPlace =
-                            Math.min(minFirstSigDigitPlace, upperFirstSigDigitPlace);
-                }
-                log.put("minΔ digit1Pos", String.valueOf(minFirstSigDigitPlace));
-            }
-
-            int result = valueFirstSigDigitPlace - minFirstSigDigitPlace + 1;
-            result = Math.max(result, 1);
-            return result;
         }
 
         /**

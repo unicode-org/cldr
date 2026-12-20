@@ -78,13 +78,13 @@ The mechanism for converting units can also be used for formatting a mixed unit 
   * A single value is just a special case of a mixed radix number, with one value.   
   * For example: 13:2:15.2 when applied to the unit `yard-and-foot-and-inch` means 13 yards 2 feet 15.2 inches (= \~14.09 yards (exactly 14 4/45 yards).   
   * There must be at most one minus sign, and only on the first (highest) value. Thus negative (3 foot 6 inch) is represented as \-3:6 `foot-and-inch`.  
-  * When a mixed number and its mixed unit is formatted, the result may omit subunits where their corresponding numbers are 0\. For example, 7;0 `foot-and-inch` → “7 feet”; 0;3.2 `foot-and-inch` → “3.2 inches”; 7;0;3.2 `yard-and-foot-and-inch` → “7 yards 3.2 inches”  
+  * When a mixed number and its mixed unit is formatted, the result may omit subunits where their corresponding numbers are 0\. For example, 7:0 `foot-and-inch` → “7 feet”; 0:3.2 `foot-and-inch` → “3.2 inches”; 7:0:3.2 `yard-and-foot-and-inch` → “7 yards 3.2 inches”  
 * **normalized mixed number** — for a given mixed unit, a mixed number where no value exceeds an amount that would carry over to the next higher unit, all values but the last are integers, and all values have the same sign.   
   * For example 1.5;-34.5 `foot-and-inch` (“1.5 feet \-34.5 inches”) normalizes to \-1; 4.5 `foot-and-inch` (“-1 feet 4.5 inches”).  
   * Implementations can restrict input to being normalized — or at least not allowing mixed signs. The output should always be normalized.  
-* **magnitude of** X — largest integer exponent *n* such that 10n\|X\|.  
+* **magnitude of** X — largest integer exponent *n* such that 10*ⁿ* ≤ \|X\|.  
   * This is equivalent to ⌊log₁₀\|X\|⌋, and differs somewhat from the order of magnitude used in physics.  
-* **bounded value** — A value with its bounds may represented with the notation ⟪sign lower-bound relation2 value relation2 upper-bound⟫, where each relation could be \< or ≤.   
+* **bounded value** — A value with its bounds may represented with the notation ⟪sign lower-bound ≤ value ≤ upper-bound⟫. The sign applies to each value.  
   * For example, ⟪- 8.15 ≤ 8.2 ≤ 8.25⟫
 
 # **Overview** {#overview}

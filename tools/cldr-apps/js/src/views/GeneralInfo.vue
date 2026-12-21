@@ -2,14 +2,13 @@
   <div>
     <div class="warnText" v-if="localeSpecialNote" v-html="localeSpecialNote" />
     <div class="warnText" v-if="encompassed">
-      In CLDR, the
-      <a
+      CLDR does not distinguish between a BCP47 ”macrolanguage” code 
+      <span class="isocode">{{ currentLanguage }}</span> and the primary
+      “encompassed” language code
+      <span class="isocode">{{ encompassed }}</span> ({{ encompassed_name }})
+       in accessing locale data. See <a
         href="https://cldr.unicode.org/index/cldr-spec/picking-the-right-language-code#macrolanguages"
-        >Macrolanguage</a
-      >
-      BCP47 <span class="isocode">{{ currentLanguage }}</span> refers to the
-      particular encompassed ISO 639 language tag
-      <span class="isocode">{{ encompassed }}</span> ({{ encompassed_name }}).
+        >Macrolanguages</a>. 
     </div>
     <div class="warnText" v-if="betaNote" v-html="betaNote" />
     <p class="special_general" v-if="specialGeneral" v-html="specialGeneral" />

@@ -3759,6 +3759,22 @@ public class ExampleGenerator {
                     // only do this if the value is not a stand-alone form
                     String tag = "language".equals(nameType) ? type : "und_" + type;
                     String max = LikelySubtags.maximize(tag, likely);
+                    if (max == null && (tag.equals("und") || tag.startsWith("und_"))) {
+                        // There is no likely subtags data for und, or for some scripts and
+                        // regions (such as 001), so use English as an example.
+                        LanguageTagParser fallback = new LanguageTagParser().set(tag);
+                        max =
+                                fallback.setLanguage("en")
+                                        .setScript(
+                                                fallback.getScript().isEmpty()
+                                                        ? "Latn"
+                                                        : fallback.getScript())
+                                        .setRegion(
+                                                fallback.getRegion().isEmpty()
+                                                        ? "US"
+                                                        : fallback.getRegion())
+                                        .toString();
+                    }
                     if (max == null) {
                         return;
                     }

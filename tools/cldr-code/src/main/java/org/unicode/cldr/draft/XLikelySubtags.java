@@ -212,8 +212,9 @@ public class XLikelySubtags {
                 }
             }
         }
-        // hack
-        set(result, "und", "Latn", "", "en", "Latn", "US", internCache);
+        // hack: the matching code needs a value for "und", which is not in the data anymore
+        // (CLDR-14524)
+        set(result, "und", "", "", "en", "Latn", "US", internCache);
 
         // hack, ensure that if und-YY => und-Xxxx-YY, then we add Xxxx=>YY to the table
         // <likelySubtag from="und_GH" to="ak_Latn_GH"/>

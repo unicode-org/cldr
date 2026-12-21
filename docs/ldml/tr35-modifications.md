@@ -17,6 +17,7 @@ For the full header and a general introduction, see [Unicode Common Locale Data 
 ## <a name="Contents" href="#Contents">Contents of Appendix A, Modifications</a>
 
 * [Modifications](#modifications)
+  * [Changes in CLDR Version 50 (Differences from Version 49.0)](#changes-in-cldr-version-50-differences-from-version-490)
   * [Changes in CLDR Version 49 (Differences from Version 48.0)](#changes-in-cldr-version-49-differences-from-version-480)
   * [General](#general)
   * [Locales](#locales)
@@ -41,6 +42,11 @@ For the full header and a general introduction, see [Unicode Common Locale Data 
       - revised Part_7_Links in tr35.md
       - fix duplicate anchors
 -->
+
+### Changes in CLDR Version 50 (Differences from Version 49.0)
+
+* [Language Matching](tr35.md#LanguageMatching) Changed the example for the special handling of `und`, because `und` itself no longer has likely subtags.
+<!-- CLDR-14524 -->
 
 ### Changes in CLDR Version 49 (Differences from Version 48.0)
 <!-- Updated spec date -->

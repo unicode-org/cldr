@@ -62,15 +62,13 @@ public class GenerateLikelyTestData {
                 final CLDRLocale source = CLDRLocale.getInstance(testRaw);
                 final String test = source.toLanguageTag();
 
-                // if the maxLang is empty, we have no data for the language
+                // FAIL if we have no data for the language, or nothing matches
                 String lang = source.getLanguage();
-                String maxLang = likely.maximize(lang);
-                if (maxLang == null || maxLang.isEmpty()) {
+                final String maximize = likely.maximize(test);
+                if (maximize == null || (!lang.equals("und") && likely.maximize(lang) == null)) {
                     showLine(pw, test, "FAIL", "FAIL", "FAIL");
                     continue;
                 }
-
-                final String maximize = likely.maximize(test);
                 final String max = CLDRLocale.getInstance(maximize).toLanguageTag();
                 final CLDRLocale minFavorScriptLocale =
                         CLDRLocale.getInstance(likely.setFavorRegion(false).minimize(test));

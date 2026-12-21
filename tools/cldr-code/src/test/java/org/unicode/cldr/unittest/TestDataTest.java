@@ -341,10 +341,9 @@ public class TestDataTest extends TestFmwkPlus {
         String source = parts.get(0);
         final String expectedMax = parts.get(1);
 
-        // if the maxLang is empty, we have no data for the language
+        // FAIL if we have no data for the language (und itself has no data)
         String lang = CLDRLocale.getInstance(source.replace('-', '_')).getLanguage();
-        String maxLang = likelyFavorScript.maximize(lang);
-        final boolean fails = maxLang == null;
+        final boolean fails = !lang.equals("und") && likelyFavorScript.maximize(lang) == null;
 
         final String maximized = fails ? null : likelyFavorScript.maximize(source);
         final String minimizedFavorRegion = fails ? null : likelyFavorRegion.minimize(source);

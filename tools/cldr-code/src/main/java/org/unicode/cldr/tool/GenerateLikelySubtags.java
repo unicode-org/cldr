@@ -294,7 +294,6 @@ public class GenerateLikelySubtags {
                             "bss_Latn_CM",
                             "gez_Ethi_ET",
                             "ken_Latn_CM",
-                            "und_Arab_PK",
                             "wa_Latn_BE",
                             "fub_Arab_CM",
                             "fuf_Latn_GN",
@@ -315,7 +314,6 @@ public class GenerateLikelySubtags {
                             "rhg_Arab_MM",
                             "rhg_Rohg_MM",
                             "no_Latn_NO",
-                            "tok_Latn_001",
                             "prg_Latn_PL",
                             "ie_Latn_EE",
                             // kyw=Kurmali: Devanagari not Chis=Chisoi
@@ -334,9 +332,7 @@ public class GenerateLikelySubtags {
     private static final Map<String, String> LANGUAGE_OVERRIDES =
             CldrUtility.asMap(
                     DROP_HARDCODED
-                            ? new String[][] {
-                                {LocaleNames.UND, "en_Latn_US"},
-                            }
+                            ? new String[][] {}
                             : new String[][] {
                                 {"cic", "cic_Latn_US"},
                                 {"cic_Latn", "cic_Latn_US"},
@@ -398,7 +394,8 @@ public class GenerateLikelySubtags {
                                 // {"swc", "swc_Latn_CD"},
                                 {"ti", "ti_Ethi_ET"},
                                 {"ti_Ethi", "ti_Ethi_ET"},
-                                {LocaleNames.UND, "en_Latn_US"},
+                                {"tok", "tok_Latn_001"},
+                                {"tok_Latn", "tok_Latn_001"},
                                 {"und_Adlm", "ff_Adlm_GN"},
                                 {"und_Adlm_GN", "ff_Adlm_GN"},
                                 {"und_Arab", "ar_Arab_EG"},
@@ -414,10 +411,6 @@ public class GenerateLikelySubtags {
                                 {"und_Kana", "ja_Kana_JP"},
                                 {"und_Kana_JP", "ja_Kana_JP"},
                                 {"und_Latn", "en_Latn_US"},
-                                {"und_001", "en_Latn_001"}, // to not be overridden by tok_Latn_001
-                                {
-                                    "und_Latn_001", "en_Latn_001"
-                                }, // to not be overridden by tok_Latn_001
                                 {"und_Latn_ET", "en_Latn_ET"},
                                 {"und_Latn_NE", "ha_Latn_NE"},
                                 {"und_Latn_PH", "fil_Latn_PH"},
@@ -476,6 +469,7 @@ public class GenerateLikelySubtags {
 
                                 // new additions for compatibility with old
                                 {"und_419", "es_Latn_419"},
+                                {"und_Latn_419", "es_Latn_419"},
                                 {"und_CC", "ms_Arab_CC"},
                                 {"und_SS", "ar_Arab_SS"},
 
@@ -1015,7 +1009,9 @@ public class GenerateLikelySubtags {
             }
             final String result = likelyLanguage + "_" + script + "_" + originCountry;
             add("und_" + script, result, toMaximized, "S->LR•", LocaleOverride.KEEP_EXISTING);
-            add(likelyLanguage, result, toMaximized, "L->SR•", LocaleOverride.KEEP_EXISTING);
+            if (!likelyLanguage.equals(LocaleNames.UND)) {
+                add(likelyLanguage, result, toMaximized, "L->SR•", LocaleOverride.KEEP_EXISTING);
+            }
         }
 
         // add overrides
@@ -1371,9 +1367,6 @@ public class GenerateLikelySubtags {
             removals.clear();
             for (Entry<String, String> entry : toMinimize.entrySet()) {
                 String source = entry.getKey();
-                if (source.equals("und")) {
-                    continue; // never remove
-                }
                 String target = entry.getValue();
                 if (source.equals("aa_DJ") || source.equals("und_Arab_AF")) {
                     int debug = 0;
@@ -1393,7 +1386,7 @@ public class GenerateLikelySubtags {
 
                 // und_Cyrl_RU => ru_Cyrl_RU, but und_Cyrl => ru_Cyrl_RU
                 // und_Latn_DE => de_Latn_DE, but und_DE => de_Latn_DE
-                // und_Latn_US => en_Latn_US, but und => en_Latn_US
+                // und_Latn_US => en_Latn_US, but und_Latn => en_Latn_US
 
                 if (!sourceParser.getScript().isEmpty() && !sourceParser.getRegion().isEmpty()) {
                     trial =

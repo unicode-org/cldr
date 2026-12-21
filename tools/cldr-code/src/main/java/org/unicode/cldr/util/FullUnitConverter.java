@@ -25,7 +25,7 @@ import org.unicode.cldr.util.UnitConverter.ConversionInfo;
  * Code for converting from an unmixed or mixed unit to either an unmixed or mixed unit, and back,
  * maintaining exact Rational numbers throughout the pipeline.
  *
- * <p>TODO: extend to offsets (eg, temperature) and bizarre units (eg, Beaufort).
+ * <p>Supports affine offsets (eg, temperature). TODO: extend to bizarre units (eg, Beaufort).
  */
 public class FullUnitConverter {
 
@@ -33,6 +33,7 @@ public class FullUnitConverter {
 
     private final boolean invertSource;
     private final List<Rational> toTargetFactors; // largest first
+    private final Rational toTargetOffset; // applied when converting source to first target unit
     private final List<Rational> fromSourceFactors; // largest first: size = sourceUnitIds.size - 1
     private final List<String> sourceUnitIds;
     private final List<String> targetUnitIds;
@@ -44,12 +45,14 @@ public class FullUnitConverter {
             List<String> targetUnitsIds,
             List<Rational> fromSourceFactors,
             List<Rational> toTargetFactors,
+            Rational toTargetOffset,
             boolean invertSource,
             UnitConverterPU unitConverter) {
         this.sourceUnitIds = sourceUnitIds;
         this.targetUnitIds = targetUnitsIds;
         this.fromSourceFactors = List.copyOf(fromSourceFactors); // copy for safety
         this.toTargetFactors = List.copyOf(toTargetFactors);
+        this.toTargetOffset = toTargetOffset;
         this.invertSource = invertSource;
 
         this.unitConverter = unitConverter; // not part of the identity
@@ -63,18 +66,22 @@ public class FullUnitConverter {
                 && targetUnitIds.equals(that.targetUnitIds)
                 && fromSourceFactors.equals(that.fromSourceFactors)
                 && toTargetFactors.equals(that.toTargetFactors)
+                && toTargetOffset.equals(that.toTargetOffset)
                 && invertSource == that.invertSource;
     }
 
     @Override
     public int hashCode() {
         return getSourceUnitId().hashCode()
-                + (((((invertSource ? 31 : 0) + sourceUnitIds.hashCode()) * 31
-                                                                + targetUnitIds.hashCode())
+                + ((((((invertSource ? 31 : 0) + sourceUnitIds.hashCode()) * 31
+                                                                                + targetUnitIds
+                                                                                        .hashCode())
+                                                                        * 31
+                                                                + fromSourceFactors.hashCode())
                                                         * 31
-                                                + fromSourceFactors.hashCode())
+                                                + toTargetFactors.hashCode())
                                         * 31
-                                + toTargetFactors.hashCode())
+                                + toTargetOffset.hashCode())
                         * 31;
     }
 
@@ -97,9 +104,21 @@ public class FullUnitConverter {
         List<String> sourceSubunits = Splitter.on("-and-").splitToList(sourceUnit_);
         List<String> targetSubunits = Splitter.on("-and-").splitToList(targetUnit);
 
+        boolean isMixed = sourceSubunits.size() > 1 || targetSubunits.size() > 1;
+
         // Compute conversion factors between adjacent source subunits (from smallest to largest)
         List<Rational> fromSourceConversions = new ArrayList<>();
+        Output<String> baseUnitId = new Output<>();
         for (int i = sourceSubunits.size() - 1; i > 0; --i) {
+            ConversionInfo subInfo =
+                    unitConverter.parseUnitId(sourceSubunits.get(i), baseUnitId, false);
+            if (subInfo == null || baseUnitId.value == null) {
+                throw new UnitException("Unit not recognized: " + sourceSubunits.get(i));
+            }
+            if (!subInfo.offset.hasZeroValue()) {
+                throw new UnitException(
+                        "Mixed units with offsets are not supported: " + sourceUnit_);
+            }
             Rational factor =
                     unitConverter.convert(
                             Rational.ONE, sourceSubunits.get(i), sourceSubunits.get(i - 1), false);
@@ -115,23 +134,30 @@ public class FullUnitConverter {
 
         List<Rational> toTargetConversions = new ArrayList<>();
 
-        Output<String> baseUnitId = new Output<>();
-        ConversionInfo info = unitConverter.parseUnitId(sourceSubunits.get(0), baseUnitId, false);
-        if (baseUnitId.value == null) {
+        ConversionInfo sourceInfo =
+                unitConverter.parseUnitId(sourceSubunits.get(0), baseUnitId, false);
+        if (sourceInfo == null || baseUnitId.value == null) {
             throw new UnitException("Unit not recognized: " + sourceUnit_);
+        }
+        if (isMixed && !sourceInfo.offset.hasZeroValue()) {
+            throw new UnitException("Mixed units with offsets are not supported: " + sourceUnit_);
         }
         String normalizedSourceUnitId = unitConverter.getReducedUnit(baseUnitId.value);
 
         Rational lastFactor = null;
         String lastUnit = null;
+        ConversionInfo firstTargetInfo = null;
         boolean invertSource = false;
 
         // Compute conversion factors from largest source to largest target,
         // then from largest target to next-largest target, and so on to the smallest target subunit
         for (String unit : targetSubunits) {
-            info = unitConverter.parseUnitId(unit, baseUnitId, false);
-            if (baseUnitId.value == null) {
+            ConversionInfo info = unitConverter.parseUnitId(unit, baseUnitId, false);
+            if (info == null || baseUnitId.value == null) {
                 throw new UnitException("Unit not recognized: " + unit);
+            }
+            if (isMixed && !info.offset.hasZeroValue()) {
+                throw new UnitException("Mixed units with offsets are not supported: " + unit);
             }
             String normalizedBaseUnitID = unitConverter.getReducedUnit(baseUnitId.value);
             if (!normalizedBaseUnitID.equals(normalizedSourceUnitId)) {
@@ -153,20 +179,40 @@ public class FullUnitConverter {
             if (lastFactor == null) {
                 lastFactor = info.factor;
                 lastUnit = unit;
+                firstTargetInfo = info;
             } else if (info.factor.compareTo(lastFactor) >= 0) {
                 throw new UnitException(badMixed(info, lastFactor, lastUnit, unit));
             }
         }
 
-        List<String> targetUnits = new ArrayList<>();
-        targetUnits.add(sourceSubunits.get(0));
-        targetUnits.addAll(targetSubunits);
+        boolean hasOffset =
+                !sourceInfo.offset.hasZeroValue() || !firstTargetInfo.offset.hasZeroValue();
+        if (invertSource && hasOffset) {
+            throw new UnitException(
+                    "Can’t invert units with offsets: " + sourceUnit_ + " → " + targetUnit);
+        }
 
-        for (int i = 1; i < targetUnits.size(); ++i) {
-            Rational conversion =
-                    unitConverter.convert(
-                            Rational.ONE, targetUnits.get(i - 1), targetUnits.get(i), false);
-            toTargetConversions.add(conversion); // Keep conversion factor exact as Rational
+        Rational toTargetOffset = Rational.ZERO;
+        if (hasOffset && sourceInfo.special == null && firstTargetInfo.special == null) {
+            // b = s * sFactor + sOffset, t = (b - tOffset) / tFactor
+            Rational factor = sourceInfo.factor.divide(firstTargetInfo.factor);
+            toTargetOffset =
+                    sourceInfo
+                            .offset
+                            .subtract(firstTargetInfo.offset)
+                            .divide(firstTargetInfo.factor);
+            toTargetConversions.add(factor);
+        } else {
+            List<String> targetUnits = new ArrayList<>();
+            targetUnits.add(sourceSubunits.get(0));
+            targetUnits.addAll(targetSubunits);
+
+            for (int i = 1; i < targetUnits.size(); ++i) {
+                Rational conversion =
+                        unitConverter.convert(
+                                Rational.ONE, targetUnits.get(i - 1), targetUnits.get(i), false);
+                toTargetConversions.add(conversion); // Keep conversion factor exact as Rational
+            }
         }
 
         return new FullUnitConverter(
@@ -174,6 +220,7 @@ public class FullUnitConverter {
                 targetSubunits,
                 fromSourceConversions,
                 toTargetConversions,
+                toTargetOffset,
                 invertSource,
                 unitConverter);
     }
@@ -241,8 +288,17 @@ public class FullUnitConverter {
                 sb.append(" rem");
             }
             Rational conversionFactor = toTargetFactors.get(i);
-            sb.append(" ÷ ").append(conversionFactor).append(" → ").append(targetUnitIds.get(i));
+            sb.append(" ÷ ").append(conversionFactor);
             current = current.multiply(conversionFactor);
+            if (i == 0 && !toTargetOffset.hasZeroValue()) {
+                if (toTargetOffset.compareTo(Rational.ZERO) < 0) {
+                    sb.append(" - ").append(toTargetOffset.abs());
+                } else {
+                    sb.append(" + ").append(toTargetOffset);
+                }
+                current = current.add(toTargetOffset);
+            }
+            sb.append(" → ").append(targetUnitIds.get(i));
             example.append(" → ").append(current.toString(MathContext.DECIMAL32));
         }
         return sb.toString() + " (ie, " + example + ")";
@@ -321,15 +377,23 @@ public class FullUnitConverter {
 
         BoundedNumber original = boundedRational.clone(); // for debugging
 
+        if (!boundedRational.getValue().isFinite()) {
+            if (invertSource) {
+                boundedRational.invert();
+                result.log("1/x", boundedRational.clone());
+            }
+            result.setFinal(boundedRational.getValue(), 1, 1, boundedRational);
+            return result;
+        }
         if (invertSource) {
             boundedRational.invert();
             result.log("1/x", boundedRational.clone());
-        }
-        if (!boundedRational.getValue().isFinite() || boundedRational.getValue().hasZeroValue()) {
-            result.setFinal(boundedRational.getValue(), 1, 1, boundedRational);
-            if (boundedRational.getNegative() == Sign.negative) {
-                result.negate();
+            if (!boundedRational.getValue().isFinite()) {
+                result.setFinal(boundedRational.getValue(), 1, 1, boundedRational);
+                return result;
             }
+        } else if (boundedRational.getValue().hasZeroValue() && toTargetOffset.hasZeroValue()) {
+            result.setFinal(boundedRational.getValue(), 1, 1, boundedRational);
             return result;
         }
 
@@ -338,6 +402,10 @@ public class FullUnitConverter {
             Rational conversionFactor = toTargetFactors.get(i);
             result.log("×", conversionFactor);
             boundedRational.multiply(conversionFactor);
+            if (i == 0 && !toTargetOffset.hasZeroValue()) {
+                result.log("+", toTargetOffset);
+                boundedRational.add(toTargetOffset);
+            }
             result.log("BN", boundedRational.clone());
 
             if (i == last
@@ -345,7 +413,11 @@ public class FullUnitConverter {
                     || boundedRational.boundsContainInteger()) {
                 RoundingResult roundingResult =
                         boundedRational.value.computeSignificantDigits(
-                                boundedRational.lowerBound, boundedRational.upperBound, result.log);
+                                boundedRational.lowerBound,
+                                boundedRational.lowerInclusive,
+                                boundedRational.upperBound,
+                                boundedRational.upperInclusive,
+                                result.log);
                 result.setFinal(
                         roundingResult.result(),
                         roundingResult.significantDigits() - (maximumSFDigits - minimumSFDigits),
@@ -354,16 +426,13 @@ public class FullUnitConverter {
                 result.log("TRG", result);
                 break;
             } else {
-                Rational floor = boundedRational.getFloorAndSubtract();
-                result.log("⌊x⌋", floor);
-                result.addToLeading(floor);
+                Rational leading = boundedRational.getLeadingAndSubtract();
+                result.log("⌊x⌋", leading);
+                result.addToLeading(leading);
                 result.log("rem", boundedRational);
             }
         }
 
-        if (boundedRational.getNegative() == Sign.negative) {
-            result.negate();
-        }
         return result;
     }
 
@@ -545,42 +614,21 @@ public class FullUnitConverter {
         }
     }
 
-    /** Utility so that we don't have just a bare boolean */
-    public enum Sign {
-        positive("+"),
-        negative("-");
-        private final String symbol;
-
-        private Sign(String name) {
-            this.symbol = name;
-        }
-
-        public static Sign from(int i) {
-            return i < 0 ? Sign.negative : Sign.positive;
-        }
-
-        @Override
-        public String toString() {
-            return symbol;
-        }
-    }
-
     /**
-     * A Rational value and its exact upper/lower bounds, with lower ≤ value ≤ upper, and lower <
-     * upper. It is mutable so that it can be altered in-place, without having to create new
-     * objects. A negative number is represented by setting a flag, and reversing the polarity of
-     * the value.
+     * A signed Rational value and its exact upper/lower bounds, with lower ≤ value ≤ upper, and
+     * lower < upper. It is mutable so that it can be altered in-place, without having to create new
+     * objects.
      *
      * <p>Note
-     * <li>the lower bounds may be negative.
-     * <li>The upperInclusive flag is set IFF the upper bound is to be exclusive; ie, value < upper.
+     * <li>The {@code lowerInclusive} / {@code upperInclusive} flags indicate whether each endpoint
+     *     is included in the interval.
      */
     public static class BoundedNumber {
 
-        private Sign negative;
         private Rational lowerBound;
         private Rational value;
         private Rational upperBound;
+        private boolean lowerInclusive;
         private boolean upperInclusive;
 
         public enum PrecisionType {
@@ -596,32 +644,44 @@ public class FullUnitConverter {
         public boolean equals(Object obj) {
             if (this == obj) return true;
             BoundedNumber that = (BoundedNumber) obj;
-            return negative == that.negative
-                    && lowerBound.equals(that.lowerBound)
+            return lowerBound.equals(that.lowerBound)
                     && value.equals(that.value)
                     && upperBound.equals(that.upperBound)
+                    && lowerInclusive == that.lowerInclusive
                     && upperInclusive == that.upperInclusive;
         }
 
         private BoundedNumber(
-                Sign negative, Rational lowerBound, Rational value, Rational upperBound) {
+                Rational lowerBound,
+                boolean lowerInclusive,
+                Rational value,
+                boolean upperInclusive,
+                Rational upperBound) {
             if (lowerBound.compareTo(value) > 0 || value.compareTo(upperBound) > 0) {
                 throw new UnitException("Bad value");
             }
-            this.negative = negative;
             this.lowerBound = lowerBound;
             this.value = value;
             this.upperBound = upperBound;
-            upperInclusive = true;
+            this.lowerInclusive = lowerInclusive;
+            this.upperInclusive = upperInclusive;
+        }
+
+        public static BoundedNumber from(Rational lowerBound, Rational value, Rational upperBound) {
+            return new BoundedNumber(lowerBound, true, value, true, upperBound);
         }
 
         public static BoundedNumber from(
-                Sign i, Rational lowerBound, Rational value, Rational upperBound) {
-            return new BoundedNumber(i, lowerBound, value, upperBound);
+                Rational lowerBound,
+                boolean lowerInclusive,
+                Rational value,
+                boolean upperInclusive,
+                Rational upperBound) {
+            return new BoundedNumber(lowerBound, lowerInclusive, value, upperInclusive, upperBound);
         }
 
         public BoundedNumber clone() {
-            return new BoundedNumber(negative, lowerBound, value, upperBound);
+            return new BoundedNumber(lowerBound, lowerInclusive, value, upperInclusive, upperBound);
         }
 
         /**
@@ -669,21 +729,18 @@ public class FullUnitConverter {
         }
 
         private boolean belowLowerBound(Rational otherValue) {
-            return otherValue.compareTo(lowerBound) < 0;
+            int otherValueCompareLower = otherValue.compareTo(lowerBound);
+            return lowerInclusive ? otherValueCompareLower < 0 : otherValueCompareLower <= 0;
         }
 
         /**
-         * Given a source, precision type, and digits, produce the upper and lower bounds. This can
-         * then feed into the lower-level conversion method.
+         * Given a source, precision type, and digits, produce the signed upper and lower bounds.
+         * This can then feed into the lower-level conversion method.
          */
         public static BoundedNumber from(
                 Rational source, PrecisionType type, int maxDigits, Log log) {
-            Sign sign = Sign.from(source.signum());
-            if (sign == Sign.negative) {
-                source = source.negate();
-            }
             if (!source.isFinite()) {
-                return from(sign, source, source, source);
+                return from(source, source, source);
             }
 
             // So for 1234, with 2 sig digits, the value is 10;
@@ -698,13 +755,15 @@ public class FullUnitConverter {
             source = source.roundByIncrement(increment);
             Rational delta = increment.divide(Rational.TWO);
 
-            // 			The following was for round-tripping
-            //          Rational lowerBound = source.absIsPowerOfTen() ? source :
-            // source.subtract(delta);
+            // Under HALF_EVEN rounding, even multiples of increment own their halfway boundaries
+            // (closed interval), while odd multiples do not (open interval). This keeps adjacent
+            // source intervals disjoint under exact affine offsets (e.g., celsius ↔ kelvin).
+            boolean inclusive = !source.divide(increment).numerator.testBit(0);
+
             Rational lowerBound = source.subtract(delta);
             Rational upperBound = source.add(delta);
 
-            return from(sign, lowerBound, source, upperBound);
+            return from(lowerBound, inclusive, source, inclusive, upperBound);
         }
 
         /**
@@ -713,23 +772,22 @@ public class FullUnitConverter {
          */
         public BoundedNumber invert() {
             if (value.hasZeroValue()) {
-                if (value.equals(Rational.ZERO)) {
-                    this.lowerBound = Rational.INFINITY;
-                    this.value = Rational.INFINITY;
-                    this.upperBound = Rational.INFINITY;
-                    return this;
-                }
-                if (value.equals(Rational.NEGATIVE_ZERO)) {
-                    this.lowerBound = Rational.NEGATIVE_INFINITY;
-                    this.value = Rational.NEGATIVE_INFINITY;
-                    this.upperBound = Rational.NEGATIVE_INFINITY;
-                    return this;
-                }
+                Rational inf =
+                        value.equals(Rational.NEGATIVE_ZERO)
+                                ? Rational.NEGATIVE_INFINITY
+                                : Rational.INFINITY;
+                this.lowerBound = inf;
+                this.value = inf;
+                this.upperBound = inf;
+                return this;
             }
-            Rational temp = lowerBound;
-            this.lowerBound = upperBound.reciprocal();
+            Rational newLower = upperBound.reciprocal();
             this.value = value.reciprocal();
-            this.upperBound = temp.reciprocal();
+            this.upperBound = lowerBound.reciprocal();
+            this.lowerBound = newLower;
+            boolean tempInc = lowerInclusive;
+            lowerInclusive = upperInclusive;
+            upperInclusive = tempInc;
             return this;
         }
 
@@ -746,7 +804,30 @@ public class FullUnitConverter {
             this.value = value.multiply(conversionFactor);
             this.lowerBound = lowerBound.multiply(conversionFactor);
             this.upperBound = upperBound.multiply(conversionFactor);
+            if (conversionFactor.compareTo(Rational.ZERO) < 0) {
+                swapBounds();
+            }
             return this;
+        }
+
+        private void swapBounds() {
+            Rational temp = lowerBound;
+            lowerBound = upperBound;
+            upperBound = temp;
+            boolean tempInc = lowerInclusive;
+            lowerInclusive = upperInclusive;
+            upperInclusive = tempInc;
+        }
+
+        private void negateInPlace() {
+            Rational newLower = upperBound.negate();
+            Rational newUpper = lowerBound.negate();
+            lowerBound = newLower;
+            value = value.negate();
+            upperBound = newUpper;
+            boolean tempInc = lowerInclusive;
+            lowerInclusive = upperInclusive;
+            upperInclusive = tempInc;
         }
 
         /** Divide lower/value/upper by a value */
@@ -754,6 +835,9 @@ public class FullUnitConverter {
             this.value = value.divide(conversionDivisor);
             this.lowerBound = lowerBound.divide(conversionDivisor);
             this.upperBound = upperBound.divide(conversionDivisor);
+            if (conversionDivisor.compareTo(Rational.ZERO) < 0) {
+                swapBounds();
+            }
             return this;
         }
 
@@ -764,15 +848,22 @@ public class FullUnitConverter {
         }
 
         /**
-         * Get the floor of the value (which will be the return value), then subtract it from
-         * lower/value/upper values.
+         * Extract the leading integer subunit (truncating toward zero) and subtract it from
+         * lower/value/upper. If the value is negative and the extracted integer is non-zero, the
+         * remainder is negated so subsequent mixed-unit subunits stay positive (e.g., -3.5 ft →
+         * -3:6 ft-and-in). If the extracted integer is 0, the remainder keeps its negative sign
+         * (e.g., -0.5 ft → 0:-6 ft-and-in).
          */
-        public Rational getFloorAndSubtract() {
-            Rational floorRat = value.floor();
-            this.value = value.subtract(floorRat);
-            this.lowerBound = lowerBound.subtract(floorRat);
-            this.upperBound = upperBound.subtract(floorRat);
-            return floorRat;
+        public Rational getLeadingAndSubtract() {
+            boolean isNegative = value.compareTo(Rational.ZERO) < 0;
+            Rational leading = isNegative ? value.ceil() : value.floor();
+            this.value = value.subtract(leading);
+            this.lowerBound = lowerBound.subtract(leading);
+            this.upperBound = upperBound.subtract(leading);
+            if (isNegative && !leading.hasZeroValue()) {
+                negateInPlace();
+            }
+            return leading;
         }
 
         public Rational getUpperBound() {
@@ -787,18 +878,12 @@ public class FullUnitConverter {
             return lowerBound;
         }
 
-        public Sign getNegative() {
-            return negative;
-        }
-
         @Override
         public String toString() {
             return Joiners.ES.join(
                     "⟪",
-                    negative,
-                    " ",
                     lowerBound.toString(MathContext.DECIMAL32),
-                    " ≤ ",
+                    (lowerInclusive ? " ≤ " : " < "),
                     value.toString(MathContext.DECIMAL32),
                     (upperInclusive ? " ≤ " : " < "),
                     upperBound.toString(MathContext.DECIMAL32),
@@ -856,10 +941,7 @@ public class FullUnitConverter {
         }
     }
 
-    /**
-     * Special class for allowing private-use units, to allow for testing. Does not handle units
-     * with offsets, etc; just factors.
-     */
+    /** Special class for allowing private-use units, to allow for testing. */
     public static class UnitConverterPU {
         static final UnitConverter baseUnitConverter =
                 SupplementalDataInfo.getInstance().getUnitConverter();
@@ -869,10 +951,18 @@ public class FullUnitConverter {
 
         public UnitConverterPU addPrivateUnit(
                 String privateUnit, String normalizedBaseUnit, Rational conversionFactor) {
+            return addPrivateUnit(privateUnit, normalizedBaseUnit, conversionFactor, Rational.ZERO);
+        }
+
+        public UnitConverterPU addPrivateUnit(
+                String privateUnit,
+                String normalizedBaseUnit,
+                Rational conversionFactor,
+                Rational offset) {
             if (!privateUnit.startsWith("xxx-")) {
                 throw new UnitException("Private-use units must start with 'xxx-'");
             }
-            ConversionInfo conversionInfo = new ConversionInfo(conversionFactor, Rational.ZERO);
+            ConversionInfo conversionInfo = new ConversionInfo(conversionFactor, offset);
             unitMap.put(privateUnit, Pair.of(normalizedBaseUnit, conversionInfo));
             return this;
         }
@@ -900,24 +990,24 @@ public class FullUnitConverter {
 
         public Rational convert(
                 Rational sourceValue, String sourceUnit, String targetUnit, boolean showYourWork) {
-            Rational fixTarget = null;
+            ConversionInfo fixTarget = null;
             Pair<String, ConversionInfo> pair = unitMap.get(sourceUnit);
             if (pair != null) {
-                sourceValue = sourceValue.multiply(pair.second.factor);
+                sourceValue = pair.second.convert(sourceValue);
                 sourceUnit = pair.first;
             }
 
             pair = unitMap.get(targetUnit);
             if (pair != null) {
                 targetUnit = pair.first;
-                fixTarget = pair.second.factor;
+                fixTarget = pair.second;
             }
 
             Rational targetValue =
                     baseUnitConverter.convert(sourceValue, sourceUnit, targetUnit, showYourWork);
 
             if (fixTarget != null) {
-                targetValue = targetValue.multiply(fixTarget);
+                targetValue = fixTarget.convertBackwards(targetValue);
             }
             return targetValue;
         }

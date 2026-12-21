@@ -157,6 +157,11 @@ public class TestFullConversion extends TestFmwk {
             {"mile-per-gallon", "liter-per-100-kilometer"},
             {"Mixed Inverse units"},
             {"meter-per-second", "minute-per-mile-and-second-per-mile"},
+            {"Units with offsets"},
+            {"celsius", "fahrenheit"},
+            //            {"celsius", "kelvin"},
+            //            {"fahrenheit", "kelvin"},
+            //            {"fahrenheit", "rankine"},
         };
 
         List<List<Rational>> defaultSamples2 = getDefaultSamples(10, 1, 100, Rational.TENTH);
@@ -772,6 +777,176 @@ public class TestFullConversion extends TestFmwk {
                 System.out.println(log);
                 log.clear();
             }
+        }
+    }
+
+    public void testTemperatureConversions() {
+        Object[][] tests = {
+            // value, sourceUnit, precisionType, sigDigits, targetUnit, expected
+            {Rational.ZERO, "celsius", PrecisionType.significant, 1, "fahrenheit", "32 ⟨2⟩"},
+            {
+                Rational.NEGATIVE_ZERO,
+                "celsius",
+                PrecisionType.significant,
+                1,
+                "fahrenheit",
+                "32 ⟨2⟩"
+            },
+            {Rational.of(32), "fahrenheit", PrecisionType.significant, 2, "celsius", "0 ⟨1⟩"},
+            {Rational.of(100), "celsius", PrecisionType.significant, 3, "fahrenheit", "212 ⟨3⟩"},
+            {Rational.of(212), "fahrenheit", PrecisionType.significant, 3, "celsius", "100 ⟨3⟩"},
+            {Rational.of(-40), "fahrenheit", PrecisionType.significant, 2, "celsius", "-40 ⟨2⟩"},
+            {Rational.of(-40), "celsius", PrecisionType.significant, 2, "fahrenheit", "-40 ⟨2⟩"},
+            {Rational.of(-10), "celsius", PrecisionType.significant, 2, "fahrenheit", "14 ⟨2⟩"},
+            {Rational.of(10), "fahrenheit", PrecisionType.significant, 2, "celsius", "-12 ⟨2⟩"},
+            {Rational.ZERO, "celsius", PrecisionType.significant, 1, "kelvin", "273 ⟨3⟩"},
+            {Rational.of(273), "kelvin", PrecisionType.significant, 3, "celsius", "0 ⟨1⟩"},
+            {Rational.of(30), "fahrenheit", PrecisionType.significant, 1, "celsius", "0 ⟨1⟩"},
+            {Rational.of(20), "fahrenheit", PrecisionType.significant, 1, "celsius", "-7 ⟨1⟩"},
+            {Rational.of(40), "fahrenheit", PrecisionType.significant, 1, "celsius", "4 ⟨1⟩"},
+            {Rational.of(0), "fahrenheit", PrecisionType.significant, 1, "rankine", "460 ⟨3⟩"},
+            {Rational.of("0.0"), "celsius", PrecisionType.fraction, 1, "fahrenheit", "32 ⟨3⟩"},
+            // Special non-finite values with offsets
+            {Rational.NaN, "celsius", PrecisionType.significant, 2, "fahrenheit", "NaN ⟨1⟩"},
+            {Rational.INFINITY, "celsius", PrecisionType.significant, 2, "fahrenheit", "∞ ⟨1⟩"},
+            {
+                Rational.NEGATIVE_INFINITY,
+                "celsius",
+                PrecisionType.significant,
+                2,
+                "fahrenheit",
+                "-∞ ⟨1⟩"
+            },
+            // Compound temperature unit (no offset)
+            {
+                Rational.of(10),
+                "celsius-per-hour",
+                PrecisionType.significant,
+                2,
+                "fahrenheit-per-hour",
+                "18 ⟨2⟩"
+            },
+        };
+
+        for (Object[] test : tests) {
+            Rational amount = (Rational) test[0];
+            String sourceUnit = (String) test[1];
+            PrecisionType precisionType = (PrecisionType) test[2];
+            int digits = (int) test[3];
+            String targetUnit = (String) test[4];
+            String expected = (String) test[5];
+
+            FullUnitConverter converter = FullUnitConverter.getConverter(sourceUnit, targetUnit);
+            Converted converted = converter.convert(List.of(amount), precisionType, digits, digits);
+            assertEquals(
+                    Joiners.COMMA_SP.join(Arrays.asList(test)), expected, converted.toString());
+        }
+
+        // Negative-range uniqueness sweep for celsius <-> fahrenheit and celsius <-> kelvin
+        String[] pairs = {
+            "celsius",
+            "fahrenheit",
+            "fahrenheit",
+            "celsius",
+            "celsius",
+            "kelvin",
+            "kelvin",
+            "celsius"
+        };
+        for (int p = 0; p < pairs.length; p += 2) {
+            FullUnitConverter converter = FullUnitConverter.getConverter(pairs[p], pairs[p + 1]);
+            String last = null;
+            for (int v = -40; v <= 40; ++v) {
+                Converted result =
+                        converter.convert(List.of(Rational.of(v)), PrecisionType.significant, 2, 2);
+                String formatted =
+                        toString(
+                                result.getResults(),
+                                new MathContext(
+                                        result.getFinalMaxSignificant(), RoundingMode.HALF_EVEN));
+                if (last != null) {
+                    assertTrue(
+                            pairs[p] + " " + v + " → " + pairs[p + 1] + " " + result,
+                            !formatted.equals(last));
+                }
+                last = formatted;
+            }
+        }
+
+        // Verify unsupported mixed/reciprocal combinations with offsets fail clearly
+        assertUnitException(
+                "Mixed offset units",
+                () -> FullUnitConverter.getConverter("celsius-and-kelvin", "kelvin"));
+        assertUnitException(
+                "Mixed target offset unit",
+                () -> FullUnitConverter.getConverter("kelvin", "celsius-and-rankine"));
+        assertUnitException(
+                "Inverted offset unit",
+                () -> FullUnitConverter.getConverter("celsius", "per-kelvin"));
+
+        // Private-use offset unit via UnitConverterPU
+        UnitConverterPU offsetPu =
+                new UnitConverterPU()
+                        .addPrivateUnit("xxx-mytemp", "kelvin", Rational.ONE, Rational.of(100));
+        FullUnitConverter puConv = FullUnitConverter.getConverter("xxx-mytemp", "kelvin", offsetPu);
+        assertEquals(
+                "private offset unit 0 → 100 K",
+                "100 ⟨3⟩",
+                puConv.convert(List.of(Rational.ZERO), PrecisionType.significant, 1, 1).toString());
+        assertEquals(
+                "private offset unit -100 → 0 K",
+                "0 ⟨1⟩",
+                puConv.convert(List.of(Rational.of(-100)), PrecisionType.significant, 3, 3)
+                        .toString());
+
+        // equals/hashCode distinguishes converters with different offsets
+        FullUnitConverter cToK = FullUnitConverter.getConverter("celsius", "kelvin");
+        FullUnitConverter kToC = FullUnitConverter.getConverter("kelvin", "celsius");
+        assertNotEquals("celsius→kelvin vs kelvin→celsius", cToK, kToC);
+        assertEquals("inverse converter", kToC, cToK.getInverseConverter());
+    }
+
+    public void testNegativeMixedAndReciprocal() {
+        FullUnitConverter ftToFtIn = FullUnitConverter.getConverter("foot", "foot-and-inch");
+        assertEquals(
+                "-3.5 ft → -3:6",
+                "-3 : 6 ⟨2⟩",
+                ftToFtIn.convert(List.of(Rational.of("-3.5")), PrecisionType.significant, 3, 3)
+                        .toString());
+        assertEquals(
+                "-0.5 ft → 0:-6",
+                "0 : -6 ⟨2⟩",
+                ftToFtIn.convert(List.of(Rational.of("-0.5")), PrecisionType.significant, 2, 2)
+                        .toString());
+        assertEquals(
+                "-3.0 ft → -3",
+                "-3 ⟨3⟩",
+                ftToFtIn.convert(List.of(Rational.of("-3.0")), PrecisionType.significant, 3, 3)
+                        .toString());
+
+        FullUnitConverter ydToYdFtIn =
+                FullUnitConverter.getConverter("yard", "yard-and-foot-and-inch");
+        assertEquals(
+                "-1.25 yd → -1:0:9",
+                "-1 : 0 : 9 ⟨2⟩",
+                ydToYdFtIn
+                        .convert(List.of(Rational.of("-1.25")), PrecisionType.significant, 4, 4)
+                        .toString());
+
+        // Negative reciprocal (bounds stay ordered: -1 <= -0.5 <= -1/3)
+        FullUnitConverter inv = FullUnitConverter.getConverter("radian", "per-radian");
+        assertEquals(
+                "-2 radian → -0.5 per-radian",
+                "-0.5 ⟨1⟩",
+                inv.convert(List.of(Rational.of(-2)), PrecisionType.significant, 1, 1).toString());
+    }
+
+    private void assertUnitException(String label, Runnable action) {
+        try {
+            action.run();
+            errln(label + ": expected UnitException");
+        } catch (FullUnitConverter.UnitException expected) {
+            // ok
         }
     }
 

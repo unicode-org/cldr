@@ -1144,6 +1144,20 @@ public final class Rational extends Number implements Comparable<Rational> {
      */
     public RoundingResult computeSignificantDigits(
             Rational lowerBound, Rational upperBound, Log log) {
+        return computeSignificantDigits(lowerBound, true, upperBound, true, log);
+    }
+
+    /**
+     * Same as {@link #computeSignificantDigits(Rational, Rational, Log)}, with explicit inclusivity
+     * for each bound so adjacent HALF_EVEN source intervals remain disjoint after affine offsets
+     * (e.g., celsius ↔ kelvin).
+     */
+    public RoundingResult computeSignificantDigits(
+            Rational lowerBound,
+            boolean lowerInclusive,
+            Rational upperBound,
+            boolean upperInclusive,
+            Log log) {
         int thisMag = orderOfMagnitude();
         log.put("VMag", thisMag);
         Rational deltaL = subtract(lowerBound);
@@ -1167,8 +1181,15 @@ public final class Rational extends Number implements Comparable<Rational> {
             log.put("Inc", increment);
             Rational candidate = roundByIncrement(increment, RoundingMode.HALF_EVEN);
 
-            if (candidate.compareTo(upperBound) <= 0 && candidate.compareTo(lowerBound) >= 0) {
-                int sigFigs = (candidate.orderOfMagnitude() - targetMagnitude) + 1;
+            int cmpUpper = candidate.compareTo(upperBound);
+            int cmpLower = candidate.compareTo(lowerBound);
+            boolean withinUpper = upperInclusive ? cmpUpper <= 0 : cmpUpper < 0;
+            boolean withinLower = lowerInclusive ? cmpLower >= 0 : cmpLower > 0;
+            if (withinUpper && withinLower) {
+                int sigFigs =
+                        candidate.hasZeroValue()
+                                ? Math.max(1, -targetMagnitude + 1)
+                                : (candidate.orderOfMagnitude() - targetMagnitude) + 1;
                 return new RoundingResult(sigFigs, candidate);
             }
             log.put("TRL", candidate);

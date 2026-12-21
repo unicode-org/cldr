@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ibm.icu.number.FormattedNumber;
+import com.ibm.icu.number.Notation;
 import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.number.NumberFormatter.SignDisplay;
 import com.ibm.icu.number.Precision;
@@ -23,9 +24,9 @@ import org.junit.jupiter.api.Test;
 import org.unicode.cldr.tool.FeatureRegistry.Feature;
 
 /**
- * Checks that each core TSV file of the feature-based currency test data matches the output of
- * {@link GenerateCurrencyFeatureTestData}. If it fails after a generator or ICU4J change,
- * regenerate the files.
+ * Checks {@link GenerateCurrencyFeatureTestData}: that it rejects core sets and values that don't
+ * exercise a feature, and that each core TSV file of the feature-based currency test data matches
+ * its output. If the last check fails after a generator or ICU4J change, regenerate the files.
  */
 public class TestCurrencyFeatureFormat {
 
@@ -38,9 +39,11 @@ public class TestCurrencyFeatureFormat {
 
     @Test
     public void testShortFormatWithoutCompactSuffix() {
+        // 1.2 has the default pattern 0, which has no fraction digits. ICU4J shows one.
         assertRejected(
                 "currency_decimal_separator_locale_compact",
-                "locale=fr_CH; currency=EUR; currency_format_length=short; input=1.2");
+                "locale=fr_CH; currency=EUR; currency_format_length=short; input=1.2",
+                "with fraction digits");
     }
 
     @Test
@@ -116,19 +119,23 @@ public class TestCurrencyFeatureFormat {
         // ICU4J doesn't group a four-digit amount in a short format.
         assertRejected(
                 "currency_compact_zero_pattern",
-                "locale=de; currency=EUR; currency_format_length=short; input=1200.0");
+                "locale=de; currency=EUR; currency_format_length=short; input=1200.0",
+                "without the grouping separator");
     }
 
     @Test
     public void testZeroPatternWithThreeSignificantDigits() {
+        // 12000 with two significant digits, 12300 with three.
         assertRejected(
                 "currency_compact_zero_pattern",
-                "locale=de; currency=EUR; currency_format_length=short; input=12300.0");
+                "locale=de; currency=EUR; currency_format_length=short; input=12300.0",
+                "significant digits");
     }
 
     @Test
     public void testZeroPatternWithoutShortFormat() {
-        assertRejected("currency_compact_zero_pattern", "locale=de; currency=EUR; input=12000.0");
+        // JPY has no fraction digits, so only the short format is missing.
+        assertRejected("currency_compact_zero_pattern", "locale=de; currency=JPY; input=12000.0");
     }
 
     @Test
@@ -139,7 +146,20 @@ public class TestCurrencyFeatureFormat {
                 "locale=de; currency=EUR; currency_format_length=short; input=12000.0",
                 NumberFormatter.withLocale(new ULocale("de"))
                         .unit(Currency.getInstance("EUR"))
-                        .format(12000));
+                        .format(12000),
+                "with fraction digits");
+    }
+
+    @Test
+    public void testZeroPatternWithAnotherAmount() {
+        assertValueRejected(
+                "currency_compact_zero_pattern",
+                "locale=de; currency=EUR; currency_format_length=short; input=12000.0",
+                NumberFormatter.withLocale(new ULocale("de"))
+                        .unit(Currency.getInstance("EUR"))
+                        .notation(Notation.compactShort())
+                        .format(13000),
+                "expected the amount 12000");
     }
 
     @Test
@@ -151,16 +171,99 @@ public class TestCurrencyFeatureFormat {
                 NumberFormatter.withLocale(new ULocale("en"))
                         .unit(Currency.getInstance("USD"))
                         .precision(Precision.integer())
-                        .format(12000));
+                        .format(12000),
+                "the compact pattern is");
     }
 
-    /** The generator rejects a value that ICU4J would not give for the core set. */
-    private static void assertValueRejected(String id, String coreSet, FormattedNumber value) {
+    @Test
+    public void testNoAbbreviationWhereCldrHasNoCompactPatterns() {
+        // ar_EG has no compact currency patterns in its numbering system. Only an amount below
+        // 1000 counts as a default pattern of 0.
+        assertValueRejected(
+                "currency_compact_zero_pattern_default",
+                "locale=ar_EG; currency=USD; currency_format_length=short; input=12000.0",
+                NumberFormatter.withLocale(new ULocale("ar_EG"))
+                        .unit(Currency.getInstance("USD"))
+                        .precision(Precision.integer())
+                        .format(12000),
+                "the compact pattern is");
+    }
+
+    @Test
+    public void testDefaultPatternWithFractionDigits() {
+        // ICU4J keeps a fraction digit below 10.
+        assertRejected(
+                "currency_compact_zero_pattern_default",
+                "locale=en; currency=USD; currency_format_length=short; input=1.2",
+                "with fraction digits");
+    }
+
+    @Test
+    public void testDefaultPatternWithThreeSignificantDigits() {
+        // 130 with two significant digits, 126 with three.
+        assertRejected(
+                "currency_compact_zero_pattern_default",
+                "locale=en; currency=USD; currency_format_length=short; input=125.5",
+                "significant digits");
+    }
+
+    @Test
+    public void testDefaultPatternDropsFractionDigits() {
+        // 12.5 rounds to the even 12.
+        assertValues(
+                "currency_compact_zero_pattern_default",
+                "locale=en; currency=USD; currency_format_length=short; input=12.34,-12.6,12.5",
+                "$12",
+                "-$13",
+                "$12");
+    }
+
+    @Test
+    public void testDefaultPatternInsteadOfZeroPattern() {
+        assertRejected(
+                "currency_compact_zero_pattern",
+                "locale=de; currency=EUR; currency_format_length=short; input=990.0");
+    }
+
+    @Test
+    public void testZeroPatternInsteadOfDefaultPattern() {
+        assertRejected(
+                "currency_compact_zero_pattern_default",
+                "locale=de; currency=EUR; currency_format_length=short; input=12000.0");
+    }
+
+    @Test
+    public void testAbbreviationInsteadOfDefaultPattern() {
+        assertRejected(
+                "currency_compact_zero_pattern_default",
+                "locale=en; currency=USD; currency_format_length=short; input=1200.0");
+    }
+
+    /**
+     * The generator rejects a value that ICU4J would not give for the core set, with a message that
+     * has the fragment.
+     */
+    private static void assertValueRejected(
+            String id, String coreSet, FormattedNumber value, String fragment) {
         Feature feature = new Feature(id, FeatureRegistry.parseCoreSet(coreSet, id), "");
         var input = GenerateCurrencyFeatureTestData.testCases(feature).get(0);
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> GenerateCurrencyFeatureTestData.otherFeatures(input, value, id, Set.of(id)));
+        IllegalArgumentException error =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () ->
+                                GenerateCurrencyFeatureTestData.otherFeatures(
+                                        input, value, id, Set.of(id)));
+        assertTrue(error.getMessage().contains(fragment), error.getMessage());
+    }
+
+    /** The generator accepts the core set and gives the expected values, in row order. */
+    private static void assertValues(String id, String coreSet, String... expected) {
+        Feature feature = new Feature(id, FeatureRegistry.parseCoreSet(coreSet, id), "");
+        List<String> lines = GenerateCurrencyFeatureTestData.coreFileLines(feature, Set.of(id));
+        int column = GenerateCurrencyFeatureTestData.COLUMNS.indexOf("expected");
+        List<String> values =
+                lines.stream().skip(1).map(line -> line.split("\t", -1)[column]).toList();
+        assertEquals(List.of(expected), values, coreSet);
     }
 
     @Test
@@ -319,7 +422,8 @@ public class TestCurrencyFeatureFormat {
         assertValueRejected(
                 "currency_format_standard_negative",
                 "locale=en; currency=USD; input=-3.27",
-                formatted("en", "USD", true, -3.27));
+                formatted("en", "USD", true, -3.27),
+                "from the pattern");
     }
 
     @Test
@@ -334,7 +438,8 @@ public class TestCurrencyFeatureFormat {
                 NumberFormatter.withLocale(locale)
                         .unit(Currency.getInstance("EUR"))
                         .symbols(symbols)
-                        .format(-3.27));
+                        .format(-3.27),
+                "from the pattern");
     }
 
     @Test
@@ -342,7 +447,8 @@ public class TestCurrencyFeatureFormat {
         assertValueRejected(
                 "currency_format_standard_negative_subpattern",
                 "locale=de_CH; currency=EUR; input=-3.27",
-                formatted("de", "EUR", false, -3.27));
+                formatted("de", "EUR", false, -3.27),
+                "from the pattern");
     }
 
     @Test
@@ -350,7 +456,8 @@ public class TestCurrencyFeatureFormat {
         assertValueRejected(
                 "currency_format_accounting_negative",
                 "locale=en; currency=USD; currency_format_type=accounting; input=-3.27",
-                formatted("en", "USD", false, -3.27));
+                formatted("en", "USD", false, -3.27),
+                "from the pattern");
     }
 
     @Test
@@ -358,7 +465,8 @@ public class TestCurrencyFeatureFormat {
         assertValueRejected(
                 "currency_format_accounting_non_negative",
                 "locale=nb; currency=EUR; currency_format_type=accounting; input=1.2",
-                formatted("nb", "EUR", false, 1.2));
+                formatted("nb", "EUR", false, 1.2),
+                "from the pattern");
     }
 
     @Test
@@ -366,7 +474,8 @@ public class TestCurrencyFeatureFormat {
         assertValueRejected(
                 "currency_format_accounting_without_pattern",
                 "locale=de; currency=EUR; currency_format_type=accounting; input=-3.27",
-                formatted("en", "EUR", true, -3.27));
+                formatted("en", "EUR", true, -3.27),
+                "from the pattern");
     }
 
     @Test
@@ -374,7 +483,8 @@ public class TestCurrencyFeatureFormat {
         assertValueRejected(
                 "currency_format_cf_account",
                 "locale=en; currency=USD; cf=account; input=-3.27",
-                formatted("en", "USD", false, -3.27));
+                formatted("en", "USD", false, -3.27),
+                "from the pattern");
     }
 
     @Test
@@ -382,7 +492,8 @@ public class TestCurrencyFeatureFormat {
         assertValueRejected(
                 "currency_format_cf_standard",
                 "locale=en; currency=USD; cf=standard; input=-3.27",
-                formatted("en", "USD", true, -3.27));
+                formatted("en", "USD", true, -3.27),
+                "from the pattern");
     }
 
     /** Formats with ICU4J in the standard or the accounting format of a locale. */
@@ -394,13 +505,20 @@ public class TestCurrencyFeatureFormat {
                 .format(amount);
     }
 
+    /** The core set gives a value that TR35 allows, but that doesn't exercise the feature. */
     private static void assertRejected(String id, String coreSet) {
+        assertRejected(id, coreSet, id + ": ");
+        assertRejected(id, coreSet, "does not exercise the main feature");
+    }
+
+    /** The generator rejects the core set, with a message that has the fragment. */
+    private static void assertRejected(String id, String coreSet, String fragment) {
         Feature feature = new Feature(id, FeatureRegistry.parseCoreSet(coreSet, id), "");
         IllegalArgumentException error =
                 assertThrows(
                         IllegalArgumentException.class,
                         () -> GenerateCurrencyFeatureTestData.coreFileLines(feature, Set.of(id)));
-        assertTrue(error.getMessage().contains(id), error.getMessage());
+        assertTrue(error.getMessage().contains(fragment), error.getMessage());
     }
 
     @Test

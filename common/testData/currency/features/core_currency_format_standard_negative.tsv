@@ -1,0 +1,9 @@
+# locale	currency	currency_format_length	currency_format_type	cf	currency_display	input	expected	main_feature	other_features
+en	USD				symbol	-3.27	-$3.27	currency_format_standard_negative	currency_decimal_separator_regular
+en	USD				symbol	-1230.05	-$1,230.05	currency_format_standard_negative	currency_decimal_separator_regular,currency_group_separator_regular
+en	EUR				symbol	-3.27	-€3.27	currency_format_standard_negative	currency_decimal_separator_regular
+en	EUR				symbol	-1230.05	-€1,230.05	currency_format_standard_negative	currency_decimal_separator_regular,currency_group_separator_regular
+ar_EG	USD				symbol	-3.27	؜-‏٣٫٢٧ US$	currency_format_standard_negative	currency_decimal_separator_regular
+ar_EG	USD				symbol	-1230.05	؜-‏١٬٢٣٠٫٠٥ US$	currency_format_standard_negative	currency_decimal_separator_regular,currency_group_separator_regular
+ar_EG	EUR				symbol	-3.27	؜-‏٣٫٢٧ €	currency_format_standard_negative	currency_decimal_separator_regular
+ar_EG	EUR				symbol	-1230.05	؜-‏١٬٢٣٠٫٠٥ €	currency_format_standard_negative	currency_decimal_separator_regular,currency_group_separator_regular

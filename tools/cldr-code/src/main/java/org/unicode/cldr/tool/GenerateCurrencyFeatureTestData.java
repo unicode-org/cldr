@@ -6,6 +6,7 @@ import com.ibm.icu.number.FormattedNumber;
 import com.ibm.icu.number.LocalizedNumberFormatter;
 import com.ibm.icu.number.Notation;
 import com.ibm.icu.number.NumberFormatter;
+import com.ibm.icu.number.NumberFormatter.SignDisplay;
 import com.ibm.icu.number.NumberFormatter.UnitWidth;
 import com.ibm.icu.text.ConstrainedFieldPosition;
 import com.ibm.icu.text.NumberFormat;
@@ -22,6 +23,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.unicode.cldr.tool.FeatureRegistry.Feature;
 import org.unicode.cldr.util.CLDRConfig;
@@ -52,6 +55,13 @@ public class GenerateCurrencyFeatureTestData {
         CURRENCY("currency"),
         /** A {@link CurrencyFormatLength}. The default is the non-compact format. */
         CURRENCY_FORMAT_LENGTH("currency_format_length"),
+        /** A {@link CurrencyFormatType}. The default is the standard format. */
+        CURRENCY_FORMAT_TYPE("currency_format_type"),
+        /**
+         * A {@link CurrencyFormatKeyword}, the value of the {@code -u-cf-} locale keyword. The
+         * default is a locale without the keyword.
+         */
+        CF("cf"),
         /** A {@link CurrencyDisplay}. The default is {@code symbol}. */
         CURRENCY_DISPLAY("currency_display"),
         /** The amount to format. Required. */
@@ -86,6 +96,49 @@ public class GenerateCurrencyFeatureTestData {
         CurrencyFormatLength(String label, Notation notation) {
             this.label = label;
             this.notation = notation;
+        }
+
+        @Override
+        public String label() {
+            return label;
+        }
+    }
+
+    /** The type of {@code <currencyFormat>}. The default is {@code standard}. */
+    public enum CurrencyFormatType implements Labeled {
+        // currency_format_accounting_negative (S3.2a)
+        // currency_format_accounting_non_negative (S3.2b)
+        // currency_format_accounting_without_pattern (S3.2c)
+        ACCOUNTING("accounting", SignDisplay.ACCOUNTING);
+
+        private final String label;
+        private final SignDisplay sign;
+
+        CurrencyFormatType(String label, SignDisplay sign) {
+            this.label = label;
+            this.sign = sign;
+        }
+
+        @Override
+        public String label() {
+            return label;
+        }
+    }
+
+    /**
+     * A value of the {@code -u-cf-} locale keyword, which selects the type of {@code
+     * <currencyFormat>}. The default is a locale without the keyword.
+     */
+    public enum CurrencyFormatKeyword implements Labeled {
+        // currency_format_cf_account (S3.3a)
+        ACCOUNT("account"),
+        // currency_format_cf_standard (S3.3b)
+        STANDARD("standard");
+
+        private final String label;
+
+        CurrencyFormatKeyword(String label) {
+            this.label = label;
         }
 
         @Override
@@ -132,6 +185,9 @@ public class GenerateCurrencyFeatureTestData {
 
     private static final List<Dimension> REQUIRED =
             ImmutableList.of(Dimension.LOCALE, Dimension.CURRENCY, Dimension.INPUT);
+
+    /** The parts of a currency pattern that a value replaces: ¤, number placeholders, minus. */
+    private static final Pattern PATTERN_PART = Pattern.compile("¤+|[#0,.]+|-");
 
     /** One test case: the value of each dimension, in column order, or "" for the default. */
     record TestCase(List<String> values) {
@@ -202,13 +258,27 @@ public class GenerateCurrencyFeatureTestData {
 
     /** Formats a test case with ICU4J, which provides the expected values for now. */
     static FormattedNumber format(TestCase testCase) {
+        ULocale locale = new ULocale(testCase.get(Dimension.LOCALE));
+        String keyword = testCase.get(Dimension.CF);
+        if (!keyword.isEmpty()) {
+            locale =
+                    new ULocale.Builder()
+                            .setLocale(locale)
+                            .setUnicodeLocaleKeyword(
+                                    "cf", fromLabel(CurrencyFormatKeyword.class, keyword).label)
+                            .build();
+        }
         LocalizedNumberFormatter formatter =
-                NumberFormatter.withLocale(new ULocale(testCase.get(Dimension.LOCALE)))
+                NumberFormatter.withLocale(locale)
                         .unit(Currency.getInstance(testCase.get(Dimension.CURRENCY)));
         String length = testCase.get(Dimension.CURRENCY_FORMAT_LENGTH);
         if (!length.isEmpty()) {
             // ICU4J 79.1 uses currencySpacing. Only include S2 cases where its output matches TR35.
             formatter = formatter.notation(fromLabel(CurrencyFormatLength.class, length).notation);
+        }
+        String type = testCase.get(Dimension.CURRENCY_FORMAT_TYPE);
+        if (!type.isEmpty()) {
+            formatter = formatter.sign(fromLabel(CurrencyFormatType.class, type).sign);
         }
         String display = testCase.get(Dimension.CURRENCY_DISPLAY);
         if (!display.isEmpty()) {
@@ -239,6 +309,10 @@ public class GenerateCurrencyFeatureTestData {
             addCompactFeature(value, compact, features);
         } else if (shortFormat && grouped) {
             features.add(zeroPatternFeature(testCase, value));
+        }
+        String formatType = formatTypeFeature(testCase, value);
+        if (formatType != null) {
+            features.add(formatType);
         }
         if (!features.remove(mainFeature)) {
             throw new IllegalArgumentException(
@@ -365,6 +439,135 @@ public class GenerateCurrencyFeatureTestData {
         return "currency_group_separator_locale"; // S1.3a
     }
 
+    /**
+     * Returns the feature of the standard and accounting format types that the value is a case of,
+     * or null if it is a case of none. UTS #35 describes the two types with the non-compact
+     * patterns, so a short format and a display name are cases of none.
+     *
+     * @throws IllegalArgumentException if the value is not what the locale's pattern gives
+     */
+    private static String formatTypeFeature(TestCase testCase, FormattedNumber value) {
+        String type = testCase.get(Dimension.CURRENCY_FORMAT_TYPE);
+        String keyword = testCase.get(Dimension.CF);
+        if (!type.isEmpty() && !keyword.isEmpty()) {
+            throw new IllegalArgumentException(
+                    testCase.values()
+                            + ": UTS #35 does not say which of currency_format_type and cf applies");
+        }
+        if (!testCase.get(Dimension.CURRENCY_FORMAT_LENGTH).isEmpty()
+                || testCase.get(Dimension.CURRENCY_DISPLAY).equals(CurrencyDisplay.NAME.label)) {
+            return null;
+        }
+        String locale = testCase.get(Dimension.LOCALE);
+        boolean negative = Double.parseDouble(testCase.get(Dimension.INPUT)) < 0;
+        ConstrainedFieldPosition currency = field(value, NumberFormat.Field.CURRENCY);
+        ConstrainedFieldPosition integer = field(value, NumberFormat.Field.INTEGER);
+        ConstrainedFieldPosition fraction = field(value, NumberFormat.Field.FRACTION);
+        String currencyText =
+                value.subSequence(currency.getStart(), currency.getLimit()).toString();
+        int digitsLimit = (fraction == null ? integer : fraction).getLimit();
+        String digits = value.subSequence(integer.getStart(), digitsLimit).toString();
+        String standard = currencyPattern(locale, "standard", negative, currencyText);
+        String accounting = currencyPattern(locale, "accounting", negative, currencyText);
+        String feature = formatTypeFeature(type, keyword, negative, standard, accounting);
+        if (feature != null) {
+            boolean useAccounting =
+                    !type.isEmpty() || keyword.equals(CurrencyFormatKeyword.ACCOUNT.label);
+            String pattern = useAccounting ? accounting : standard;
+            String expected =
+                    withSubpattern(
+                            subpattern(pattern, negative),
+                            currencyText,
+                            digits,
+                            localeSymbol(locale, "minusSign"));
+            if (!expected.equals(value.toString())) {
+                throw new IllegalArgumentException(
+                        testCase.values()
+                                + ": expected "
+                                + expected
+                                + " from the pattern "
+                                + pattern
+                                + ", got "
+                                + value);
+            }
+        }
+        return feature;
+    }
+
+    /**
+     * Returns the feature that a format type, a cf keyword and the sign of the amount are a case of
+     * with the patterns of a locale, or null.
+     *
+     * @param standard the standard pattern that the locale has for the currency
+     * @param accounting the accounting pattern that the locale has for the currency, which is the
+     *     standard pattern for a locale that has none
+     */
+    static String formatTypeFeature(
+            String type, String keyword, boolean negative, String standard, String accounting) {
+        // Whether the two formats differ for the amount, so that the wrong one of them shows.
+        boolean differs = !subpattern(accounting, negative).equals(subpattern(standard, negative));
+        if (keyword.equals(CurrencyFormatKeyword.ACCOUNT.label)) {
+            return differs ? "currency_format_cf_account" : null; // S3.3a
+        }
+        if (keyword.equals(CurrencyFormatKeyword.STANDARD.label)) {
+            return differs ? "currency_format_cf_standard" : null; // S3.3b
+        }
+        if (!type.isEmpty()) {
+            if (!negative) {
+                return differs ? "currency_format_accounting_non_negative" : null; // S3.2b
+            }
+            if (accounting.equals(standard)) {
+                return "currency_format_accounting_without_pattern"; // S3.2c
+            }
+            // An accounting pattern without a negative subpattern is no case of S3.2a.
+            return differs && accounting.contains(";")
+                    ? "currency_format_accounting_negative" // S3.2a
+                    : null;
+        }
+        if (!negative) {
+            return null;
+        }
+        return standard.contains(";")
+                ? "currency_format_standard_negative_subpattern" // S3.1b
+                : "currency_format_standard_negative"; // S3.1a
+    }
+
+    /**
+     * Returns the subpattern of a pattern for a non-negative or a negative amount. A pattern
+     * without a negative subpattern has an implicit one, a hyphen-minus before the positive
+     * subpattern (UTS #35, Special Pattern Characters).
+     */
+    static String subpattern(String pattern, boolean negative) {
+        int semicolon = pattern.indexOf(';');
+        String positive = semicolon < 0 ? pattern : pattern.substring(0, semicolon);
+        if (!negative) {
+            return positive;
+        }
+        return semicolon < 0 ? "-" + positive : pattern.substring(semicolon + 1);
+    }
+
+    /**
+     * Returns what a subpattern of a non-compact currency pattern gives: the currency text for ¤,
+     * the formatted digits for the number placeholders, and the locale's minus sign for a
+     * hyphen-minus.
+     */
+    private static String withSubpattern(
+            String subpattern, String currencyText, String digits, String minusSign) {
+        StringBuilder result = new StringBuilder();
+        Matcher part = PATTERN_PART.matcher(subpattern);
+        while (part.find()) {
+            String text = digits;
+            if (part.group().startsWith("¤")) {
+                text = currencyText;
+            } else if (part.group().equals("-")) {
+                text = minusSign;
+            }
+            part.appendReplacement(result, Matcher.quoteReplacement(text));
+        }
+        part.appendTail(result);
+        return result.toString();
+    }
+
     /** Returns the compact type of an amount, such as 10000 for -12000. */
     public static String compactType(String input) {
         int exponent = (int) Math.floor(Math.log10(Math.abs(Double.parseDouble(input))));
@@ -388,6 +591,49 @@ public class GenerateCurrencyFeatureTestData {
                         + "/currencyFormat[@type=\"standard\"]/pattern[@type=\""
                         + type
                         + "\"][@count=\"other\"]"
+                        + (alt ? "[@alt=\"alphaNextToNumber\"]" : ""));
+    }
+
+    /**
+     * Returns the non-compact currency pattern that UTS #35 uses for a currency text: the
+     * alt="alphaNextToNumber" variant of the pattern if the character of the text that is closest
+     * to the number is a letter.
+     *
+     * @param type {@code standard} or {@code accounting}
+     * @param negative whether the amount is negative, which selects the subpattern that says where
+     *     the currency is
+     */
+    private static String currencyPattern(
+            String locale, String type, boolean negative, String currencyText) {
+        String pattern = currencyPattern(locale, type, false);
+        String subpattern = subpattern(pattern, negative);
+        // The number placeholders start with # or 0.
+        boolean currencyFirst = subpattern.indexOf('¤') < subpattern.replace('0', '#').indexOf('#');
+        int closest =
+                currencyFirst
+                        ? currencyText.codePointBefore(currencyText.length())
+                        : currencyText.codePointAt(0);
+        return Character.isLetter(closest) ? currencyPattern(locale, type, true) : pattern;
+    }
+
+    /**
+     * Returns the non-compact currency pattern that the locale has in CLDR for a format type, in
+     * its default numbering system. For a locale without an accounting pattern, CLDR returns the
+     * standard pattern.
+     *
+     * @param type {@code standard} or {@code accounting}
+     * @param alt whether to return the alt="alphaNextToNumber" pattern. CLDR returns the pattern
+     *     without alt if the locale has no alt pattern.
+     */
+    public static String currencyPattern(String locale, String type, boolean alt) {
+        CLDRFile file = CLDRConfig.getInstance().getCLDRFile(locale, true);
+        String numberingSystem = file.getStringValue("//ldml/numbers/defaultNumberingSystem");
+        return file.getStringValue(
+                "//ldml/numbers/currencyFormats[@numberSystem=\""
+                        + numberingSystem
+                        + "\"]/currencyFormatLength/currencyFormat[@type=\""
+                        + type
+                        + "\"]/pattern[@type=\"standard\"]"
                         + (alt ? "[@alt=\"alphaNextToNumber\"]" : ""));
     }
 

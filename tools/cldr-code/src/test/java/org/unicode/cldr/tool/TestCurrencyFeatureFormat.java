@@ -1,11 +1,13 @@
 package org.unicode.cldr.tool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ibm.icu.number.FormattedNumber;
 import com.ibm.icu.number.NumberFormatter;
+import com.ibm.icu.number.NumberFormatter.SignDisplay;
 import com.ibm.icu.number.Precision;
 import com.ibm.icu.text.DecimalFormatSymbols;
 import com.ibm.icu.util.Currency;
@@ -194,6 +196,202 @@ public class TestCurrencyFeatureFormat {
         assertRejected(
                 "currency_alpha_next_to_number_compact_abbreviation",
                 "locale=en; currency=USD; currency_format_length=short; currency_display=code; input=1230");
+    }
+
+    @Test
+    public void testNegativeSubpatternInsteadOfMinusSign() {
+        assertRejected(
+                "currency_format_standard_negative", "locale=de_CH; currency=EUR; input=-3.27");
+    }
+
+    @Test
+    public void testMinusSignInsteadOfNegativeSubpattern() {
+        assertRejected(
+                "currency_format_standard_negative_subpattern",
+                "locale=en; currency=USD; input=-3.27");
+    }
+
+    @Test
+    public void testStandardFormatOfPositiveAmount() {
+        assertRejected("currency_format_standard_negative", "locale=en; currency=USD; input=3.27");
+    }
+
+    @Test
+    public void testStandardFormatOfNegativeAmountInShortFormat() {
+        assertRejected(
+                "currency_format_standard_negative",
+                "locale=de; currency=EUR; currency_format_length=short; input=-120000.0");
+    }
+
+    @Test
+    public void testStandardFormatInsteadOfAccounting() {
+        assertRejected(
+                "currency_format_accounting_negative", "locale=en; currency=USD; input=-3.27");
+    }
+
+    @Test
+    public void testAccountingFormatWithoutAccountingPattern() {
+        assertRejected(
+                "currency_format_accounting_negative",
+                "locale=de; currency=EUR; currency_format_type=accounting; input=-3.27");
+    }
+
+    @Test
+    public void testAccountingPatternsThatDoNotShowForNegativeAmounts() {
+        // No negative subpattern: the minus sign goes before the accounting pattern.
+        assertNull(
+                GenerateCurrencyFeatureTestData.formatTypeFeature(
+                        "accounting", "", true, "¤ #,##0.00", "¤#,##0.00"));
+        // The negative subpattern of the standard pattern.
+        assertNull(
+                GenerateCurrencyFeatureTestData.formatTypeFeature(
+                        "accounting", "", true, "¤#,##0.00;(¤#,##0.00)", "¤ #,##0.00;(¤#,##0.00)"));
+    }
+
+    @Test
+    public void testAccountingFormatInShortFormat() {
+        assertRejected(
+                "currency_format_accounting_negative",
+                "locale=en; currency=USD; currency_format_length=short; currency_format_type=accounting; input=-1230.05");
+    }
+
+    @Test
+    public void testAccountingFormatWithDisplayName() {
+        assertRejected(
+                "currency_format_accounting_negative",
+                "locale=en; currency=USD; currency_format_type=accounting; currency_display=name; input=-3.27");
+    }
+
+    @Test
+    public void testAccountingFormatOfPositiveAmountAsInStandardFormat() {
+        // The accounting and standard patterns of en have the same positive subpattern.
+        assertRejected(
+                "currency_format_accounting_non_negative",
+                "locale=en; currency=USD; currency_format_type=accounting; input=3.27");
+    }
+
+    @Test
+    public void testAccountingFormatOfNegativeAmountInsteadOfPositive() {
+        assertRejected(
+                "currency_format_accounting_non_negative",
+                "locale=ar; currency=EUR; currency_format_type=accounting; input=-3.27");
+    }
+
+    @Test
+    public void testAccountingPatternInsteadOfNone() {
+        assertRejected(
+                "currency_format_accounting_without_pattern",
+                "locale=en; currency=USD; currency_format_type=accounting; input=-3.27");
+    }
+
+    @Test
+    public void testCfAccountWithoutAccountingPattern() {
+        assertRejected(
+                "currency_format_cf_account", "locale=de; currency=EUR; cf=account; input=-3.27");
+    }
+
+    @Test
+    public void testCfAccountOfPositiveAmountAsInStandardFormat() {
+        assertRejected(
+                "currency_format_cf_account", "locale=en; currency=USD; cf=account; input=3.27");
+    }
+
+    @Test
+    public void testCfStandardWithoutAccountingPattern() {
+        assertRejected(
+                "currency_format_cf_standard", "locale=de; currency=EUR; cf=standard; input=-3.27");
+    }
+
+    @Test
+    public void testCfKeywordWithFormatType() {
+        // UTS #35 doesn't say which of the two applies.
+        String id = "currency_format_cf_account";
+        String coreSet =
+                "locale=en; currency=USD; currency_format_type=accounting; cf=account; input=-3.27";
+        Feature feature = new Feature(id, FeatureRegistry.parseCoreSet(coreSet, id), "");
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> GenerateCurrencyFeatureTestData.coreFileLines(feature, Set.of(id)));
+    }
+
+    @Test
+    public void testParenthesesInsteadOfMinusSign() {
+        assertValueRejected(
+                "currency_format_standard_negative",
+                "locale=en; currency=USD; input=-3.27",
+                formatted("en", "USD", true, -3.27));
+    }
+
+    @Test
+    public void testAsciiMinusInsteadOfMinusSignSymbol() {
+        // The minus sign of ar_EG starts with U+061C ARABIC LETTER MARK.
+        ULocale locale = new ULocale("ar_EG");
+        DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(locale);
+        symbols.setMinusSignString("-");
+        assertValueRejected(
+                "currency_format_standard_negative",
+                "locale=ar_EG; currency=EUR; input=-3.27",
+                NumberFormatter.withLocale(locale)
+                        .unit(Currency.getInstance("EUR"))
+                        .symbols(symbols)
+                        .format(-3.27));
+    }
+
+    @Test
+    public void testAffixesOfAnotherNegativeSubpattern() {
+        assertValueRejected(
+                "currency_format_standard_negative_subpattern",
+                "locale=de_CH; currency=EUR; input=-3.27",
+                formatted("de", "EUR", false, -3.27));
+    }
+
+    @Test
+    public void testMinusSignInsteadOfParentheses() {
+        assertValueRejected(
+                "currency_format_accounting_negative",
+                "locale=en; currency=USD; currency_format_type=accounting; input=-3.27",
+                formatted("en", "USD", false, -3.27));
+    }
+
+    @Test
+    public void testStandardPatternInsteadOfAccountingForPositiveAmount() {
+        assertValueRejected(
+                "currency_format_accounting_non_negative",
+                "locale=nb; currency=EUR; currency_format_type=accounting; input=1.2",
+                formatted("nb", "EUR", false, 1.2));
+    }
+
+    @Test
+    public void testAccountingPatternWhereTheLocaleHasNone() {
+        assertValueRejected(
+                "currency_format_accounting_without_pattern",
+                "locale=de; currency=EUR; currency_format_type=accounting; input=-3.27",
+                formatted("en", "EUR", true, -3.27));
+    }
+
+    @Test
+    public void testCfAccountIgnored() {
+        assertValueRejected(
+                "currency_format_cf_account",
+                "locale=en; currency=USD; cf=account; input=-3.27",
+                formatted("en", "USD", false, -3.27));
+    }
+
+    @Test
+    public void testCfStandardTakenForAccounting() {
+        assertValueRejected(
+                "currency_format_cf_standard",
+                "locale=en; currency=USD; cf=standard; input=-3.27",
+                formatted("en", "USD", true, -3.27));
+    }
+
+    /** Formats with ICU4J in the standard or the accounting format of a locale. */
+    private static FormattedNumber formatted(
+            String locale, String currency, boolean accounting, double amount) {
+        return NumberFormatter.withLocale(new ULocale(locale))
+                .unit(Currency.getInstance(currency))
+                .sign(accounting ? SignDisplay.ACCOUNTING : SignDisplay.AUTO)
+                .format(amount);
     }
 
     private static void assertRejected(String id, String coreSet) {

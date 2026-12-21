@@ -1,9 +1,9 @@
-# locale	currency	currency_format_length	currency_display	input	expected	main_feature	other_features
-de	EUR	short	symbol	12000.0	12.000 €	currency_compact_zero_pattern	currency_group_separator_regular
-de	EUR	short	symbol	-120000.0	-120.000 €	currency_compact_zero_pattern	currency_group_separator_regular
-de	USD	short	symbol	12000.0	12.000 $	currency_compact_zero_pattern	currency_group_separator_regular
-de	USD	short	symbol	-120000.0	-120.000 $	currency_compact_zero_pattern	currency_group_separator_regular
-de_CH	EUR	short	symbol	12000.0	EUR 12'000	currency_compact_zero_pattern	currency_group_separator_regular
-de_CH	EUR	short	symbol	-120000.0	EUR-120'000	currency_compact_zero_pattern	currency_group_separator_regular
-de_CH	USD	short	symbol	12000.0	$ 12'000	currency_compact_zero_pattern	currency_group_separator_regular
-de_CH	USD	short	symbol	-120000.0	$-120'000	currency_compact_zero_pattern	currency_group_separator_regular
+# locale	currency	currency_format_length	currency_format_type	cf	currency_display	input	expected	main_feature	other_features
+de	EUR	short			symbol	12000.0	12.000 €	currency_compact_zero_pattern	currency_group_separator_regular
+de	EUR	short			symbol	-120000.0	-120.000 €	currency_compact_zero_pattern	currency_group_separator_regular
+de	USD	short			symbol	12000.0	12.000 $	currency_compact_zero_pattern	currency_group_separator_regular
+de	USD	short			symbol	-120000.0	-120.000 $	currency_compact_zero_pattern	currency_group_separator_regular
+de_CH	EUR	short			symbol	12000.0	EUR 12'000	currency_compact_zero_pattern	currency_group_separator_regular
+de_CH	EUR	short			symbol	-120000.0	EUR-120'000	currency_compact_zero_pattern	currency_group_separator_regular
+de_CH	USD	short			symbol	12000.0	$ 12'000	currency_compact_zero_pattern	currency_group_separator_regular
+de_CH	USD	short			symbol	-120000.0	$-120'000	currency_compact_zero_pattern	currency_group_separator_regular

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ibm.icu.number.FormattedNumber;
 import com.ibm.icu.number.NumberFormatter;
+import com.ibm.icu.number.Precision;
 import com.ibm.icu.text.DecimalFormatSymbols;
 import com.ibm.icu.util.Currency;
 import com.ibm.icu.util.ULocale;
@@ -78,6 +79,86 @@ public class TestCurrencyFeatureFormat {
     @Test
     public void testRegularGroupingInsteadOfCurrencyGrouping() {
         assertRejected("currency_group_separator_locale", "locale=de; currency=EUR; input=12345");
+    }
+
+    @Test
+    public void testShortFormatInsteadOfCurrencyGrouping() {
+        assertRejected(
+                "currency_group_separator_locale",
+                "locale=de_AT; currency=EUR; currency_format_length=short; input=12000.0");
+    }
+
+    @Test
+    public void testCurrencyGroupingWithoutShortFormat() {
+        assertRejected(
+                "currency_group_separator_locale_compact",
+                "locale=de_AT; currency=EUR; input=12000.0");
+    }
+
+    @Test
+    public void testRegularGroupingInsteadOfCompactCurrencyGrouping() {
+        assertRejected(
+                "currency_group_separator_locale_compact",
+                "locale=de; currency=EUR; currency_format_length=short; input=12000.0");
+    }
+
+    @Test
+    public void testAbbreviationInsteadOfZeroPattern() {
+        assertRejected(
+                "currency_compact_zero_pattern",
+                "locale=en; currency=USD; currency_format_length=short; input=12000.0");
+    }
+
+    @Test
+    public void testZeroPatternWithoutGrouping() {
+        // ICU4J doesn't group a four-digit amount in a short format.
+        assertRejected(
+                "currency_compact_zero_pattern",
+                "locale=de; currency=EUR; currency_format_length=short; input=1200.0");
+    }
+
+    @Test
+    public void testZeroPatternWithThreeSignificantDigits() {
+        assertRejected(
+                "currency_compact_zero_pattern",
+                "locale=de; currency=EUR; currency_format_length=short; input=12300.0");
+    }
+
+    @Test
+    public void testZeroPatternWithoutShortFormat() {
+        assertRejected("currency_compact_zero_pattern", "locale=de; currency=EUR; input=12000.0");
+    }
+
+    @Test
+    public void testZeroPatternWithFractionDigits() {
+        // The non-compact format keeps the fraction digits that a compact pattern of 0 drops.
+        assertValueRejected(
+                "currency_compact_zero_pattern",
+                "locale=de; currency=EUR; currency_format_length=short; input=12000.0",
+                NumberFormatter.withLocale(new ULocale("de"))
+                        .unit(Currency.getInstance("EUR"))
+                        .format(12000));
+    }
+
+    @Test
+    public void testNoAbbreviationWhereCldrHasOne() {
+        // en has the compact pattern ¤00K for this amount, so $12,000 is not a pattern of 0.
+        assertValueRejected(
+                "currency_compact_zero_pattern",
+                "locale=en; currency=USD; currency_format_length=short; input=12000.0",
+                NumberFormatter.withLocale(new ULocale("en"))
+                        .unit(Currency.getInstance("USD"))
+                        .precision(Precision.integer())
+                        .format(12000));
+    }
+
+    /** The generator rejects a value that ICU4J would not give for the core set. */
+    private static void assertValueRejected(String id, String coreSet, FormattedNumber value) {
+        Feature feature = new Feature(id, FeatureRegistry.parseCoreSet(coreSet, id), "");
+        var input = GenerateCurrencyFeatureTestData.testCases(feature).get(0);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> GenerateCurrencyFeatureTestData.otherFeatures(input, value, id, Set.of(id)));
     }
 
     @Test

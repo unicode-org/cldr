@@ -1,9 +1,9 @@
 # locale	currency	currency_format_length	currency_format_type	cf	currency_display	input	expected	main_feature	other_features
-de	EUR		accounting		symbol	-3.27	-3,27 €	currency_format_accounting_without_pattern	currency_decimal_separator_regular
-de	EUR		accounting		symbol	-1230.05	-1.230,05 €	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_group_separator_regular
-de	USD		accounting		symbol	-3.27	-3,27 $	currency_format_accounting_without_pattern	currency_decimal_separator_regular
-de	USD		accounting		symbol	-1230.05	-1.230,05 $	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_group_separator_regular
-de_CH	EUR		accounting		symbol	-3.27	EUR-3.27	currency_format_accounting_without_pattern	currency_decimal_separator_regular
-de_CH	EUR		accounting		symbol	-1230.05	EUR-1'230.05	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_group_separator_regular
-de_CH	USD		accounting		symbol	-3.27	$-3.27	currency_format_accounting_without_pattern	currency_decimal_separator_regular
-de_CH	USD		accounting		symbol	-1230.05	$-1'230.05	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_group_separator_regular
+de	EUR		accounting		symbol	-3.27	-3,27 €	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_format_standard_negative
+de	EUR		accounting		symbol	-1230.05	-1.230,05 €	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_group_separator_regular,currency_format_standard_negative
+de	USD		accounting		symbol	-3.27	-3,27 $	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_format_standard_negative
+de	USD		accounting		symbol	-1230.05	-1.230,05 $	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_group_separator_regular,currency_format_standard_negative
+de_CH	EUR		accounting		symbol	-3.27	EUR-3.27	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_format_standard_negative_subpattern
+de_CH	EUR		accounting		symbol	-1230.05	EUR-1'230.05	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_group_separator_regular,currency_format_standard_negative_subpattern
+de_CH	USD		accounting		symbol	-3.27	$-3.27	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_format_standard_negative_subpattern
+de_CH	USD		accounting		symbol	-1230.05	$-1'230.05	currency_format_accounting_without_pattern	currency_decimal_separator_regular,currency_group_separator_regular,currency_format_standard_negative_subpattern

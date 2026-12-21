@@ -316,8 +316,8 @@ public class TestCurrencyFeatureData {
     }
 
     /**
-     * No locale of the core set has an accounting pattern: CLDR returns the standard pattern for
-     * it.
+     * No locale of the core set has a distinct accounting pattern: CLDR returns the standard
+     * pattern for it.
      */
     private void assertNoAccountingPattern(Feature feature) {
         for (String locale : feature.coreSet().get("locale")) {

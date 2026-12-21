@@ -1,7 +1,6 @@
 package org.unicode.cldr.tool;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -320,10 +319,80 @@ public class TestCurrencyFeatureFormat {
     }
 
     @Test
-    public void testStandardFormatOfNegativeAmountInShortFormat() {
+    public void testStandardFormatOfNegativeAmountWithAbbreviation() {
         assertRejected(
                 "currency_format_standard_negative",
-                "locale=de; currency=EUR; currency_format_length=short; input=-120000.0");
+                "locale=en; currency=USD; currency_format_length=short; input=-1230.05");
+    }
+
+    @Test
+    public void testStandardFormatOfNegativeAmountWithZeroPattern() {
+        // A compact pattern of 0 gives the standard pattern, here with its implicit minus sign.
+        assertValues(
+                "currency_format_standard_negative",
+                "locale=de; currency=EUR; currency_format_length=short; input=-120000.0",
+                "-120.000 €");
+    }
+
+    @Test
+    public void testAccountingFormatWithZeroPattern() {
+        // UTS #35 has the standard pattern for a compact pattern of 0, and no accounting one.
+        assertRejected(
+                "currency_format_accounting_without_pattern",
+                "locale=de; currency=EUR; currency_format_length=short; currency_format_type=accounting; input=-120000.0");
+    }
+
+    @Test
+    public void testCurrencyWithItsOwnPattern() {
+        // en_150 has the pattern ¤#,##0.00 for EUR itself, and #,##0.00 ¤ for other currencies.
+        assertRejected(
+                "currency_format_standard_negative",
+                "locale=en_150; currency=EUR; input=-3.27",
+                "has a pattern for EUR itself");
+    }
+
+    @Test
+    public void testCurrencyWithItsOwnPatternInAnotherFeature() {
+        // The pattern doesn't matter for a non-negative amount in the standard format.
+        assertValues(
+                "currency_decimal_separator_regular",
+                "locale=en_150; currency=EUR; input=1.2",
+                "€1.20");
+    }
+
+    @Test
+    public void testAltPatternOfAParentLocale() {
+        // tyv has a standard pattern and no alt pattern. CLDR returns the alt pattern of root.
+        assertRejected(
+                "currency_format_standard_negative",
+                "locale=tyv; currency=USD; currency_display=code; input=-3.27",
+                "its alt pattern from root");
+    }
+
+    @Test
+    public void testAltPatternForCodeBeforeNumber() {
+        // USD ends with a letter next to the number, so the alt pattern adds a no-break space.
+        assertValues(
+                "currency_format_standard_negative",
+                "locale=en; currency=USD; currency_display=code; input=-3.27",
+                "-USD 3.27");
+    }
+
+    @Test
+    public void testRegularPatternForSymbolThatStartsWithLetter() {
+        // CA$ has a currency sign next to the number, so the letters at its start don't count.
+        assertValues(
+                "currency_format_standard_negative",
+                "locale=en; currency=CAD; input=-3.27",
+                "-CA$3.27");
+    }
+
+    @Test
+    public void testCurrencyWithoutFractionDigits() {
+        assertValues(
+                "currency_format_standard_negative",
+                "locale=en; currency=JPY; input=-1230.0",
+                "-¥1,230");
     }
 
     @Test
@@ -342,13 +411,44 @@ public class TestCurrencyFeatureFormat {
     @Test
     public void testAccountingPatternsThatDoNotShowForNegativeAmounts() {
         // No negative subpattern: the minus sign goes before the accounting pattern.
-        assertNull(
-                GenerateCurrencyFeatureTestData.formatTypeFeature(
+        assertEquals(
+                List.of(),
+                GenerateCurrencyFeatureTestData.formatTypeFeatures(
                         "accounting", "", true, "¤ #,##0.00", "¤#,##0.00"));
         // The negative subpattern of the standard pattern.
-        assertNull(
-                GenerateCurrencyFeatureTestData.formatTypeFeature(
+        assertEquals(
+                List.of(),
+                GenerateCurrencyFeatureTestData.formatTypeFeatures(
                         "accounting", "", true, "¤#,##0.00;(¤#,##0.00)", "¤ #,##0.00;(¤#,##0.00)"));
+    }
+
+    @Test
+    public void testFeaturesOfSelectedFormat() {
+        String standard = "¤#,##0.00";
+        String accounting = "¤#,##0.00;(¤#,##0.00)";
+        // A cf keyword is one feature, and what the format that it selects shows is another.
+        assertEquals(
+                List.of("currency_format_cf_account", "currency_format_accounting_negative"),
+                GenerateCurrencyFeatureTestData.formatTypeFeatures(
+                        "", "account", true, standard, accounting));
+        assertEquals(
+                List.of("currency_format_cf_standard", "currency_format_standard_negative"),
+                GenerateCurrencyFeatureTestData.formatTypeFeatures(
+                        "", "standard", true, standard, accounting));
+        // Without a distinct accounting pattern, cf=account doesn't show, and the accounting
+        // format shows the standard pattern.
+        List<String> withoutPattern =
+                List.of(
+                        "currency_format_accounting_without_pattern",
+                        "currency_format_standard_negative");
+        assertEquals(
+                withoutPattern,
+                GenerateCurrencyFeatureTestData.formatTypeFeatures(
+                        "", "account", true, standard, standard));
+        assertEquals(
+                withoutPattern,
+                GenerateCurrencyFeatureTestData.formatTypeFeatures(
+                        "accounting", "", true, standard, standard));
     }
 
     @Test

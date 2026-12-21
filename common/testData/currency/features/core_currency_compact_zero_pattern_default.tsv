@@ -1,0 +1,5 @@
+# locale	currency	currency_format_length	currency_display	input	expected	main_feature	other_features
+en	USD	short	symbol	12.01	$12	currency_compact_zero_pattern_default	
+en	USD	short	symbol	990.0	$990	currency_compact_zero_pattern_default	
+de	USD	short	symbol	12.01	12 $	currency_compact_zero_pattern_default	
+de	USD	short	symbol	990.0	990 $	currency_compact_zero_pattern_default	

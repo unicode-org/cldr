@@ -13,6 +13,7 @@ import com.ibm.icu.util.Currency;
 import com.ibm.icu.util.ULocale;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -77,7 +78,8 @@ public class GenerateCurrencyFeatureTestData {
         // currency_alpha_next_to_number_compact_currency_sign (S2.2b)
         // currency_alpha_next_to_number_compact_combining_mark (S2.2d)
         // currency_alpha_next_to_number_compact_abbreviation (S2.3b)
-        // currency_compact_zero_pattern (S2.5)
+        // currency_compact_zero_pattern (S2.5a)
+        // currency_compact_zero_pattern_default (S2.5c)
         SHORT("short", Notation.compactShort());
 
         private final String label;
@@ -237,8 +239,8 @@ public class GenerateCurrencyFeatureTestData {
         }
         if (compact != null) {
             addCompactFeature(value, compact, features);
-        } else if (shortFormat && grouped) {
-            features.add(zeroPatternFeature(testCase, value));
+        } else if (shortFormat) {
+            features.add(zeroPatternFeature(testCase, value, grouped));
         }
         if (!features.remove(mainFeature)) {
             throw new IllegalArgumentException(
@@ -297,28 +299,75 @@ public class GenerateCurrencyFeatureTestData {
 
     /**
      * TR35 compact step 3: a short format without an abbreviation. The compact pattern of the
-     * amount is 0, which gives the non-compact currency format with the locale's grouping, without
-     * fraction digits, and with the significant digits adjusted, "typically to 2 or 3 digits". An
-     * amount with at most two significant digits has the same value under every reading of that.
+     * amount is 0, or the amount is below the smallest compact type, which has the default pattern
+     * 0. Either gives the non-compact currency format, with the locale's grouping and without
+     * fraction digits.
+     *
+     * @param grouped whether the value has a grouping separator
+     * @throws IllegalArgumentException if the value is not what TR35 gives for a pattern of 0
      */
-    private static String zeroPatternFeature(TestCase testCase, FormattedNumber value) {
-        String id = "currency_compact_zero_pattern"; // S2.5
+    private static String zeroPatternFeature(
+            TestCase testCase, FormattedNumber value, boolean grouped) {
         String locale = testCase.get(Dimension.LOCALE);
         String input = testCase.get(Dimension.INPUT);
-        String pattern = compactPattern(locale, compactType(input), false);
-        String where = id + ": " + testCase.values() + " formats as " + value;
-        if (!"0".equals(pattern)) {
+        String type = compactType(input);
+        String pattern = compactPattern(locale, type, false);
+        String where = testCase.values() + " formats as " + value;
+        // CLDR has no compact type below 1000.
+        boolean byDefault = pattern == null && type.length() <= 3;
+        if (!byDefault && !"0".equals(pattern)) {
             throw new IllegalArgumentException(
                     where + " without an abbreviation, but the compact pattern is " + pattern);
         }
         if (field(value, NumberFormat.Field.DECIMAL_SEPARATOR) != null) {
             throw new IllegalArgumentException(where + ", with fraction digits");
         }
-        if (new BigDecimal(input).stripTrailingZeros().precision() > 2) {
+        // The spec rounds to "typically 2 or 3" significant digits. Only an amount that is the
+        // same under both is accepted.
+        BigDecimal amount = new BigDecimal(input).abs();
+        String digits = rounded(amount, 2);
+        if (!digits.equals(rounded(amount, 3))) {
             throw new IllegalArgumentException(
-                    where + ": use an amount with at most two significant digits");
+                    where + ": 2 and 3 significant digits give different amounts");
         }
-        return id;
+        ConstrainedFieldPosition integer = field(value, NumberFormat.Field.INTEGER);
+        if (!digits.equals(
+                asciiDigits(value.subSequence(integer.getStart(), integer.getLimit())))) {
+            throw new IllegalArgumentException(where + ": expected the amount " + digits);
+        }
+        // Every CLDR currency pattern has a group of three digits at the end.
+        if (grouped != (digits.length() >= 3 + minimumGroupingDigits(locale))) {
+            throw new IllegalArgumentException(
+                    where
+                            + (grouped
+                                    ? ", with a grouping separator that minimumGroupingDigits rules out"
+                                    : ", without the grouping separator of the locale"));
+        }
+        return byDefault
+                ? "currency_compact_zero_pattern_default" // S2.5c
+                : "currency_compact_zero_pattern"; // S2.5a
+    }
+
+    /**
+     * Returns the digits of an amount that is rounded to a number of significant digits, or to an
+     * integer if that takes fewer digits: a pattern of 0 has no fraction digits.
+     */
+    private static String rounded(BigDecimal amount, int significantDigits) {
+        int integerDigits = amount.precision() - amount.scale();
+        return amount.setScale(
+                        Math.min(0, significantDigits - integerDigits), RoundingMode.HALF_EVEN)
+                .toBigIntegerExact()
+                .toString();
+    }
+
+    /** Returns the digits of a formatted integer as ASCII digits, without its separators. */
+    private static String asciiDigits(CharSequence formatted) {
+        StringBuilder digits = new StringBuilder();
+        formatted
+                .codePoints()
+                .filter(Character::isDigit)
+                .forEach(digit -> digits.append(Character.digit(digit, 10)));
+        return digits.toString();
     }
 
     private static String decimalSeparatorFeature(TestCase testCase, boolean compact) {
@@ -335,9 +384,8 @@ public class GenerateCurrencyFeatureTestData {
     }
 
     /**
-     * @param shortFormat whether the test case asks for a short format. With currencyGroup, that
-     *     counts with or without an abbreviation: a compact pattern of 0 gives the non-compact
-     *     format (TR35 compact step 3).
+     * @param shortFormat whether the test case asks for a short format. The value may have no
+     *     abbreviation: a compact pattern of 0 gives the non-compact format (TR35 compact step 3).
      */
     private static String groupSeparatorFeature(
             TestCase testCase, boolean shortFormat, String actual) {
@@ -375,15 +423,14 @@ public class GenerateCurrencyFeatureTestData {
      * Returns the short currency pattern (count other) that the locale has in CLDR for a compact
      * type, in its default numbering system, or null if CLDR has none.
      *
-     * @param alt whether to return the alt="alphaNextToNumber" pattern. CLDR returns the pattern
-     *     without alt if the locale has no alt pattern.
+     * @param alt whether to return the alt="alphaNextToNumber" pattern. CLDR looks for it in the
+     *     locale and its parents, and returns the pattern without alt only if none of them has it.
      */
     public static String compactPattern(String locale, String type, boolean alt) {
         CLDRFile file = CLDRConfig.getInstance().getCLDRFile(locale, true);
-        String numberingSystem = file.getStringValue("//ldml/numbers/defaultNumberingSystem");
         return file.getStringValue(
                 "//ldml/numbers/currencyFormats[@numberSystem=\""
-                        + numberingSystem
+                        + numberingSystem(file)
                         + "\"]/currencyFormatLength[@type=\"short\"]"
                         + "/currencyFormat[@type=\"standard\"]/pattern[@type=\""
                         + type
@@ -397,9 +444,27 @@ public class GenerateCurrencyFeatureTestData {
      */
     public static String localeSymbol(String locale, String symbol) {
         CLDRFile file = CLDRConfig.getInstance().getCLDRFile(locale, true);
-        String numberingSystem = file.getStringValue("//ldml/numbers/defaultNumberingSystem");
         return file.getStringValue(
-                "//ldml/numbers/symbols[@numberSystem=\"" + numberingSystem + "\"]/" + symbol);
+                "//ldml/numbers/symbols[@numberSystem=\""
+                        + numberingSystem(file)
+                        + "\"]/"
+                        + symbol);
+    }
+
+    /** Returns the default numbering system of a locale, whose symbols and patterns it uses. */
+    private static String numberingSystem(CLDRFile file) {
+        return file.getStringValue("//ldml/numbers/defaultNumberingSystem");
+    }
+
+    /**
+     * Returns the locale's minimumGroupingDigits: an amount is grouped if it has at least that many
+     * digits before its last group.
+     */
+    private static int minimumGroupingDigits(String locale) {
+        return Integer.parseInt(
+                CLDRConfig.getInstance()
+                        .getCLDRFile(locale, true)
+                        .getStringValue("//ldml/numbers/minimumGroupingDigits"));
     }
 
     static <E extends Enum<E> & Labeled> E fromLabel(Class<E> type, String label) {

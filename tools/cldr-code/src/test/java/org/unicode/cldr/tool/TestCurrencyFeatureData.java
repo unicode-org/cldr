@@ -88,6 +88,7 @@ public class TestCurrencyFeatureData {
                             "currency_alpha_next_to_number_compact_abbreviation",
                             this::assertCurrencyNextToAbbreviation)
                     .put("currency_compact_zero_pattern", this::assertZeroPatterns)
+                    .put("currency_compact_zero_pattern_default", this::assertNoCompactPatterns)
                     .build();
 
     @Test
@@ -198,6 +199,16 @@ public class TestCurrencyFeatureData {
     }
 
     /**
+     * No locale of the core set has a compact currency pattern for an input, so that the default
+     * pattern 0 applies.
+     */
+    private void assertNoCompactPatterns(Feature feature) {
+        for (CompactPattern compact : compactPatterns(feature)) {
+            assertNull(compact.pattern(), compact.where());
+        }
+    }
+
+    /**
      * For each input, the compact pattern of each locale of the core set has ¤ right before a 0,
      * and the locale has a different alt="alphaNextToNumber" pattern.
      */
@@ -258,7 +269,10 @@ public class TestCurrencyFeatureData {
      * set input, with its alt="alphaNextToNumber" variant.
      */
     private record CompactPattern(String where, String pattern, String alt) {
-        /** CLDR returns the pattern itself for the alt when the locale has no alt pattern. */
+        /**
+         * CLDR returns the pattern itself for the alt when neither the locale nor a parent has an
+         * alt pattern.
+         */
         boolean hasAlt() {
             return alt != null && !alt.equals(pattern);
         }

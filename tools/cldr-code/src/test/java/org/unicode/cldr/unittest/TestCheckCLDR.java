@@ -949,7 +949,11 @@ public class TestCheckCLDR extends TestFmwk {
                         List.of(
                                 "//ldml/dates/calendars/calendar[@type=\"gregorian\"]/dateTimeFormats/availableFormats/dateFormatItem[@id=\"EB\"]",
                                 "E B",
-                                "Error: The skeleton ID \"EB\" contains day period symbol 'B' without an allowed hour symbol ('h' or 'j'). In skeletons, day periods ('a', 'b', 'B') are only permitted standalone or when combined with 'h' or 'j'."));
+                                "Error: The skeleton ID \"EB\" contains day period symbol 'B' without an allowed hour symbol ('h' or 'j'). In skeletons, day periods ('a', 'b', 'B') are only permitted standalone or when combined with 'h' or 'j'."),
+                        List.of(
+                                "//ldml/dates/calendars/calendar[@type=\"gregorian\"]/dateTimeFormats/availableFormats/dateFormatItem[@id=\"YMd\"]",
+                                "d.M.y",
+                                "Error: The skeleton \"YMd\" contains week-based year symbol 'Y' without week-of-year symbol 'w'. Use calendar year 'y' instead of 'Y' unless 'w' is also present (see TR35)."));
         for (List<String> test : tests) {
             String path = test.get(0);
             String value = test.get(1);
@@ -963,6 +967,63 @@ public class TestCheckCLDR extends TestFmwk {
             c.setCldrFileToCheck(testFile, options, result);
             result.clear();
             c.check(path, path, value, options, result);
+            String actualErrors =
+                    result.stream()
+                            .filter(s -> s.getType().equals(CheckStatus.errorType))
+                            .map(CheckStatus::toString)
+                            .collect(Collectors.joining("\n"));
+            assertEquals(path + " => " + value, expected, actualErrors);
+        }
+    }
+
+    public void TestCheckDatesWeekYearWithoutWeek() {
+        List<List<String>> tests =
+                List.of(
+                        // Valid: Y paired with w, or quoted literal 'Y'
+                        List.of(
+                                "//ldml/dates/calendars/calendar[@type=\"gregorian\"]/dateTimeFormats/availableFormats/dateFormatItem[@id=\"yw\"][@count=\"other\"]",
+                                "'week' w 'of' Y",
+                                ""),
+                        List.of(
+                                "//ldml/dates/calendars/calendar[@type=\"gregorian\"]/dateTimeFormats/availableFormats/dateFormatItem[@id=\"yMd\"]",
+                                "'Y' d.M.y",
+                                ""),
+                        // Invalid: stock pattern, datetimeSkeleton, available format, Y+W (not w),
+                        // and mixed y/Y interval pattern
+                        List.of(
+                                "//ldml/dates/calendars/calendar[@type=\"generic\"]/dateFormats/dateFormatLength[@type=\"full\"]/dateFormat[@type=\"standard\"]/pattern[@type=\"standard\"]",
+                                "EEEE, d 'de' MMMM 'de' Y G",
+                                "Error: The pattern \"EEEE, d 'de' MMMM 'de' Y G\" contains week-based year symbol 'Y' without week-of-year symbol 'w'. Use calendar year 'y' instead of 'Y' unless 'w' is also present (see TR35)."),
+                        List.of(
+                                "//ldml/dates/calendars/calendar[@type=\"generic\"]/dateFormats/dateFormatLength[@type=\"full\"]/dateFormat[@type=\"standard\"]/datetimeSkeleton",
+                                "GYMMMMEEEEd",
+                                "Error: The skeleton \"GYMMMMEEEEd\" contains week-based year symbol 'Y' without week-of-year symbol 'w'. Use calendar year 'y' instead of 'Y' unless 'w' is also present (see TR35)."),
+                        List.of(
+                                "//ldml/dates/calendars/calendar[@type=\"gregorian\"]/dateTimeFormats/availableFormats/dateFormatItem[@id=\"GyMMMMEd\"]",
+                                "d MMMM Y G, E",
+                                "Error: The pattern \"d MMMM Y G, E\" contains week-based year symbol 'Y' without week-of-year symbol 'w'. Use calendar year 'y' instead of 'Y' unless 'w' is also present (see TR35)."),
+                        List.of(
+                                "//ldml/dates/calendars/calendar[@type=\"gregorian\"]/dateTimeFormats/availableFormats/dateFormatItem[@id=\"yMMMMW\"]",
+                                "W 'of' MMMM Y",
+                                "Error: The pattern \"W 'of' MMMM Y\" contains week-based year symbol 'Y' without week-of-year symbol 'w'. Use calendar year 'y' instead of 'Y' unless 'w' is also present (see TR35)."),
+                        List.of(
+                                "//ldml/dates/calendars/calendar[@type=\"generic\"]/dateTimeFormats/intervalFormats/intervalFormatItem[@id=\"GyMEd\"]/greatestDifference[@id=\"d\"]",
+                                "E, d-M-Y GGGGG – E-d-M-y",
+                                "Error: The pattern \"E, d-M-Y GGGGG – E-d-M-y\" contains week-based year symbol 'Y' without week-of-year symbol 'w'. Use calendar year 'y' instead of 'Y' unless 'w' is also present (see TR35)."));
+        Options buildOptions =
+                new Options(CLDRLocale.getInstance("no"), Phase.BUILD, "default", "basic");
+        for (List<String> test : tests) {
+            String path = test.get(0);
+            String value = test.get(1);
+            String expected = test.get(2);
+            TestFactory testFactory =
+                    TestFactory.makeFileWithValues("no", Map.of(), Map.of(path, value));
+            CheckCLDR c = new CheckDates(testFactory);
+            CLDRFile testFile = testFactory.make("no", true);
+            List<CheckStatus> result = new ArrayList<>();
+            c.setCldrFileToCheck(testFile, buildOptions, result);
+            result.clear();
+            c.check(path, path, value, buildOptions, result);
             String actualErrors =
                     result.stream()
                             .filter(s -> s.getType().equals(CheckStatus.errorType))

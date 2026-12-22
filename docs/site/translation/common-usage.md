@@ -58,7 +58,7 @@ National languages have often gone through an institutionalized process standard
 
 Notably, the "standard" form and the "common usage" are not always identical — for example in English "hitherto" technically means "until now" and by dictionary standards used to be considered the standard form. Common usage would use "until now" or "up to this point".
 
-Many languages are actively going through a standardization process. For example Romansh in Switzerland has 5 major regions with distinct conventions and deciding a single Standard Romansh was a difficult process. Currently its been unified as "Rumantsch Grischun" but it is not universally accepted as community members favor their home dialects.
+Many languages are actively going through a standardization process. For example Romansh in Switzerland has 5 major regions with distinct conventions and deciding a single Standard Romansh was a difficult process. Currently it has been unified as "Rumantsch Grischun", but it is not universally accepted as community members favor their home dialects.
 
 ### Regional Variants
 

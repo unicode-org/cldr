@@ -625,10 +625,21 @@ public class CheckDates extends FactoryCheckCLDR {
                     break;
             }
 
-            if (path.contains("datetimeSkeleton")
-                    && !path.contains("[@alt=")) { // cannot test any alt skeletons
-                // Get calendar type from //ldml/dates/calendars/calendar[@type="..."]/
-                checkDateTimeSkeleton(path, value, result);
+            if (path.contains("datetimeSkeleton")) {
+                String skeletonError = getForbiddenSkeletonSymbolError(value);
+                if (skeletonError != null) {
+                    addIfUnique(
+                            result,
+                            new CheckStatus()
+                                    .setCause(this)
+                                    .setMainType(CheckStatus.errorType)
+                                    .setSubtype(Subtype.illegalDatePattern)
+                                    .setMessage(skeletonError));
+                }
+                if (!path.contains("[@alt=")) { // cannot test any alt skeletons
+                    // Get calendar type from //ldml/dates/calendars/calendar[@type="..."]/
+                    checkDateTimeSkeleton(path, value, result);
+                }
             } else if (path.contains("hourFormat")) {
                 checkHourFormat(value, result);
             }
@@ -1506,6 +1517,20 @@ public class CheckDates extends FactoryCheckCLDR {
         }
         final String id = id_;
         final String id2 = id2_;
+
+        if (!(dateTypePatternType == DateTimePatternType.STOCK
+                && path.contains("/dateTimeFormat"))) {
+            String weekYearError = getWeekYearWithoutWeekError(value);
+            if (weekYearError != null) {
+                addIfUnique(
+                        result,
+                        new CheckStatus()
+                                .setCause(this)
+                                .setMainType(CheckStatus.errorType)
+                                .setSubtype(Subtype.illegalDatePattern)
+                                .setMessage(weekYearError));
+            }
+        }
 
         if (dateTypePatternType == DateTimePatternType.AVAILABLE
                 || dateTypePatternType == DateTimePatternType.INTERVAL) {
@@ -2386,6 +2411,44 @@ public class CheckDates extends FactoryCheckCLDR {
                             + "' without an allowed hour symbol ('h' or 'j'). In skeletons, day periods ('a', 'b', 'B') are only permitted standalone or when combined with 'h' or 'j'.";
                 }
             }
+        }
+        if (skeleton.indexOf('Y') >= 0 && skeleton.indexOf('w') < 0) {
+            return "The skeleton \""
+                    + skeleton
+                    + "\" contains week-based year symbol 'Y' without week-of-year symbol 'w'. Use calendar year 'y' instead of 'Y' unless 'w' is also present (see TR35).";
+        }
+        return null;
+    }
+
+    public static String getWeekYearWithoutWeekError(String value) {
+        if (value == null || value.indexOf('Y') < 0) {
+            return null;
+        }
+        boolean inQuote = false;
+        boolean hasWeekYear = false;
+        boolean hasWeekOfYear = false;
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            if (ch == '\'') {
+                inQuote = !inQuote;
+            } else if (!inQuote) {
+                if (ch == 'Y') {
+                    hasWeekYear = true;
+                    if (hasWeekOfYear) {
+                        return null;
+                    }
+                } else if (ch == 'w') {
+                    hasWeekOfYear = true;
+                    if (hasWeekYear) {
+                        return null;
+                    }
+                }
+            }
+        }
+        if (hasWeekYear) {
+            return "The pattern \""
+                    + value
+                    + "\" contains week-based year symbol 'Y' without week-of-year symbol 'w'. Use calendar year 'y' instead of 'Y' unless 'w' is also present (see TR35).";
         }
         return null;
     }

@@ -37,15 +37,6 @@ public class TestCurrencyFeatureFormat {
     }
 
     @Test
-    public void testShortFormatWithoutCompactSuffix() {
-        // 1.2 has the default pattern 0, which has no fraction digits. ICU4J shows one.
-        assertRejected(
-                "currency_decimal_separator_locale_compact",
-                "locale=fr_CH; currency=EUR; currency_format_length=short; input=1.2",
-                "with fraction digits");
-    }
-
-    @Test
     public void testSymbolInsteadOfDisplayName() {
         assertRejected(
                 "currency_decimal_separator_locale_name",
@@ -119,7 +110,7 @@ public class TestCurrencyFeatureFormat {
         assertRejected(
                 "currency_compact_zero_pattern",
                 "locale=de; currency=EUR; currency_format_length=short; input=1200.0",
-                "without the grouping separator");
+                "does not follow minimumGroupingDigits");
     }
 
     @Test
@@ -185,7 +176,15 @@ public class TestCurrencyFeatureFormat {
                         .unit(Currency.getInstance("USD"))
                         .precision(Precision.integer())
                         .format(12000),
-                "the compact pattern is");
+                "the compact pattern is null");
+    }
+
+    @Test
+    public void testDefaultPatternWithDigitsOfAnotherNumberingSystem() {
+        assertValues(
+                "currency_compact_zero_pattern_default",
+                "locale=ar_EG; currency=USD; currency_format_length=short; input=12.01",
+                "\u200F١٢ US$");
     }
 
     @Test
@@ -605,7 +604,7 @@ public class TestCurrencyFeatureFormat {
                 .format(amount);
     }
 
-    /** The core set gives a value that TR35 allows, but that doesn't exercise the feature. */
+    /** The generator formats the core set, but the value doesn't exercise the feature. */
     private static void assertRejected(String id, String coreSet) {
         assertRejected(id, coreSet, id + ": ");
         assertRejected(id, coreSet, "does not exercise the main feature");

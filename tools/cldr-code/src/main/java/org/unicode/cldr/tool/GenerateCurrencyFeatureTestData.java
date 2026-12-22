@@ -299,21 +299,23 @@ public class GenerateCurrencyFeatureTestData {
 
     /**
      * TR35 compact step 3: a short format without an abbreviation. The compact pattern of the
-     * amount is 0, or the amount is below the smallest compact type, which has the default pattern
-     * 0. Either gives the non-compact currency format, with the locale's grouping and without
-     * fraction digits.
+     * amount is 0, or the amount is below 1000, where the default pattern 0 applies. Either gives
+     * the non-compact currency format, with the locale's grouping and without fraction digits.
      *
      * @param grouped whether the value has a grouping separator
-     * @throws IllegalArgumentException if the value is not what TR35 gives for a pattern of 0
+     * @throws IllegalArgumentException if the digits or the grouping of the value are not what TR35
+     *     gives for a pattern of 0
      */
     private static String zeroPatternFeature(
             TestCase testCase, FormattedNumber value, boolean grouped) {
         String locale = testCase.get(Dimension.LOCALE);
         String input = testCase.get(Dimension.INPUT);
+        BigDecimal amount = new BigDecimal(input).abs();
         String type = compactType(input);
         String pattern = compactPattern(locale, type, false);
         String where = testCase.values() + " formats as " + value;
-        // CLDR has no compact type below 1000.
+        // Below 1000 CLDR has no compact type, so the default pattern 0 applies. From 1000 on, a
+        // missing pattern is rejected: a smaller type may apply (step 1).
         boolean byDefault = pattern == null && type.length() <= 3;
         if (!byDefault && !"0".equals(pattern)) {
             throw new IllegalArgumentException(
@@ -324,7 +326,6 @@ public class GenerateCurrencyFeatureTestData {
         }
         // The spec rounds to "typically 2 or 3" significant digits. Only an amount that is the
         // same under both is accepted.
-        BigDecimal amount = new BigDecimal(input).abs();
         String digits = rounded(amount, 2);
         if (!digits.equals(rounded(amount, 3))) {
             throw new IllegalArgumentException(
@@ -335,13 +336,11 @@ public class GenerateCurrencyFeatureTestData {
                 asciiDigits(value.subSequence(integer.getStart(), integer.getLimit())))) {
             throw new IllegalArgumentException(where + ": expected the amount " + digits);
         }
-        // Every CLDR currency pattern has a group of three digits at the end.
-        if (grouped != (digits.length() >= 3 + minimumGroupingDigits(locale))) {
+        // Assumes that the standard pattern groups by three, as in the locales of the core sets.
+        int minimum = minimumGroupingDigits(locale);
+        if (grouped != (digits.length() >= 3 + minimum)) {
             throw new IllegalArgumentException(
-                    where
-                            + (grouped
-                                    ? ", with a grouping separator that minimumGroupingDigits rules out"
-                                    : ", without the grouping separator of the locale"));
+                    where + ": the grouping does not follow minimumGroupingDigits " + minimum);
         }
         return byDefault
                 ? "currency_compact_zero_pattern_default" // S2.5c
@@ -349,8 +348,8 @@ public class GenerateCurrencyFeatureTestData {
     }
 
     /**
-     * Returns the digits of an amount that is rounded to a number of significant digits, or to an
-     * integer if that takes fewer digits: a pattern of 0 has no fraction digits.
+     * Returns the digits of a non-negative amount, rounded half-even to the given number of
+     * significant digits, but never to fraction digits.
      */
     private static String rounded(BigDecimal amount, int significantDigits) {
         int integerDigits = amount.precision() - amount.scale();

@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 import org.unicode.cldr.tool.FeatureRegistry.Feature;
 import org.unicode.cldr.util.CLDRConfig;
 import org.unicode.cldr.util.CLDRFile;
+import org.unicode.cldr.util.LocaleIDParser;
 
 /**
  * Generates the feature-based currency test data in {@code common/testData/currency/features}: for
@@ -511,7 +512,9 @@ public class GenerateCurrencyFeatureTestData {
         }
         boolean selected = !type.isEmpty() || !keyword.isEmpty();
         boolean shortFormat = !testCase.get(Dimension.CURRENCY_FORMAT_LENGTH).isEmpty();
-        boolean negative = Double.parseDouble(testCase.get(Dimension.INPUT)) < 0;
+        // The sign bit: ICU4J formats -0.0 as a negative amount.
+        boolean negative =
+                Math.copySign(1.0, Double.parseDouble(testCase.get(Dimension.INPUT))) < 0;
         if (abbreviated
                 || (shortFormat && selected)
                 || testCase.get(Dimension.CURRENCY_DISPLAY).equals(CurrencyDisplay.NAME.label)
@@ -534,12 +537,21 @@ public class GenerateCurrencyFeatureTestData {
         ConstrainedFieldPosition currency = field(value, NumberFormat.Field.CURRENCY);
         ConstrainedFieldPosition integer = field(value, NumberFormat.Field.INTEGER);
         ConstrainedFieldPosition fraction = field(value, NumberFormat.Field.FRACTION);
+        if (currency == null || integer == null) {
+            throw new IllegalArgumentException(
+                    testCase.values()
+                            + " formats as "
+                            + value
+                            + ", without a currency or without digits, which no feature covers yet");
+        }
         String currencyText =
                 value.subSequence(currency.getStart(), currency.getLimit()).toString();
         int digitsLimit = (fraction == null ? integer : fraction).getLimit();
         String digits = value.subSequence(integer.getStart(), digitsLimit).toString();
         String standard = patternFor(locale, "standard", negative, currencyText);
-        String accounting = patternFor(locale, "accounting", negative, currencyText);
+        // Without a format type or a cf keyword, the accounting pattern plays no part.
+        String accounting =
+                selected ? patternFor(locale, "accounting", negative, currencyText) : standard;
         List<String> features = formatTypeFeatures(type, keyword, negative, standard, accounting);
         if (!features.isEmpty()) {
             boolean useAccounting =
@@ -626,7 +638,7 @@ public class GenerateCurrencyFeatureTestData {
     /**
      * Returns what a subpattern of a non-compact currency pattern gives: the currency text for ¤,
      * the formatted digits for the number placeholders, and the locale's minus sign for a
-     * hyphen-minus.
+     * hyphen-minus. Assumes a pattern without quoted text, like the patterns of the core sets.
      */
     private static String withSubpattern(
             String subpattern, String currencyText, String digits, String minusSign) {
@@ -678,7 +690,8 @@ public class GenerateCurrencyFeatureTestData {
      * @param type {@code standard} or {@code accounting}
      * @param negative whether the amount is negative. The subpattern for that sign says where the
      *     currency is.
-     * @throws IllegalArgumentException if the variant comes from another locale than the pattern
+     * @throws IllegalArgumentException if the variant comes from a parent of the locale that the
+     *     pattern comes from
      */
     private static String patternFor(
             String locale, String type, boolean negative, String currencyText) {
@@ -697,7 +710,7 @@ public class GenerateCurrencyFeatureTestData {
         // parent, and UTS #35 (Lateral Inheritance) asks for the locale's pattern without alt.
         String source = patternSource(locale, type, false);
         String altSource = patternSource(locale, type, true);
-        if (!altSource.equals(source)) {
+        if (comesAfter(locale, altSource, source)) {
             throw new IllegalArgumentException(
                     locale
                             + ": the "
@@ -709,6 +722,26 @@ public class GenerateCurrencyFeatureTestData {
                             + ", which no feature covers yet");
         }
         return currencyPattern(locale, type, true);
+    }
+
+    /**
+     * Returns whether a locale comes after another one on the way from a locale to root.
+     *
+     * @throws IllegalArgumentException if neither is on the way
+     */
+    private static boolean comesAfter(String locale, String later, String earlier) {
+        for (String current = locale;
+                current != null;
+                current = LocaleIDParser.getParent(current)) {
+            if (current.equals(later)) {
+                return false;
+            }
+            if (current.equals(earlier)) {
+                return true;
+            }
+        }
+        throw new IllegalArgumentException(
+                earlier + " is not " + locale + " or one of its parents");
     }
 
     /**

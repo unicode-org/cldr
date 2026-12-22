@@ -8,6 +8,7 @@ import com.ibm.icu.number.FormattedNumber;
 import com.ibm.icu.number.Notation;
 import com.ibm.icu.number.NumberFormatter;
 import com.ibm.icu.number.NumberFormatter.SignDisplay;
+import com.ibm.icu.number.NumberFormatter.UnitWidth;
 import com.ibm.icu.number.Precision;
 import com.ibm.icu.text.DecimalFormatSymbols;
 import com.ibm.icu.util.Currency;
@@ -392,6 +393,47 @@ public class TestCurrencyFeatureFormat {
                 "currency_format_standard_negative",
                 "locale=en; currency=JPY; input=-1230.0",
                 "-¥1,230");
+    }
+
+    @Test
+    public void testAltPatternOfTheLocaleItself() {
+        // en_ZA has its own alt pattern, without a space, and takes the pattern from en. That is
+        // no case for testAltPatternOfAParentLocale. ICU4J adds a space, which the pattern rules
+        // out.
+        assertRejected(
+                "currency_format_standard_negative",
+                "locale=en_ZA; currency=USD; currency_display=code; input=-3.27",
+                "from the pattern ¤#,##0.00");
+    }
+
+    @Test
+    public void testStandardFormatWhereAccountingAltIsFromAParent() {
+        // mg has its own accounting pattern and takes the alt pattern for it from root. That
+        // doesn't matter for the standard format.
+        assertValues(
+                "currency_format_standard_negative",
+                "locale=mg; currency=USD; currency_display=code; input=-3.27",
+                "-USD 3.27");
+    }
+
+    @Test
+    public void testNegativeZero() {
+        assertValues(
+                "currency_format_standard_negative",
+                "locale=en; currency=USD; input=-0.0",
+                "-$0.00");
+    }
+
+    @Test
+    public void testValueWithoutCurrency() {
+        assertValueRejected(
+                "currency_format_standard_negative",
+                "locale=en; currency=USD; input=-3.27",
+                NumberFormatter.withLocale(new ULocale("en"))
+                        .unit(Currency.getInstance("USD"))
+                        .unitWidth(UnitWidth.HIDDEN)
+                        .format(-3.27),
+                "without a currency");
     }
 
     @Test

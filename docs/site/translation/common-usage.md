@@ -64,7 +64,7 @@ Many languages are actively going through a standardization process. For example
 
 When it comes to regional variation it's usually straightforward if there are clear differences between countries. For example, "color" for en_US and "colour" for en_GB. However some places may use both versions, like in India (en-IN). In cases where usage is split between two or more common variants, CLDR aims to reflect the majority usage for the community.
 
-CLDR currently does not have the capacity to handle within-country variation using subdivision tags. For example, Valencian is considered a variant of Catalan. The Valencian Community has the tag `esvc` and in BCP-47 the locale code be expressed as `ca-ES-sd-esvc` but that isn't currently supported. In the case of Valencian though there is a variant tag registered in IANA `valencia` so CLDR uses `ca-ES-valencia`.
+CLDR currently does not have the capacity to handle within-country variation using subdivision tags. For example, Valencian is considered a variant of Catalan. The Valencian Community has the tag `esvc` and in BCP-47 the locale code be expressed as `ca-ES-u-sd-esvc` but that isn't currently supported. In the case of Valencian though there is a variant tag registered in IANA `valencia` so CLDR uses `ca-ES-valencia`.
 
 ### Variant Subtags
 

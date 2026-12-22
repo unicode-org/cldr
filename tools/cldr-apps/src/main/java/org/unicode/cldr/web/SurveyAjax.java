@@ -766,6 +766,7 @@ public class SurveyAjax extends HttpServlet {
                     }
                 }
             } else if (what.equals(WHAT_LOCALE_MAP)) {
+                // TODO: CLDR-19940 this same object is available under a new API endpoint
                 final SurveyJSONWrapper r = newJSONStatusQuick();
                 r.put("locmap", getJSONLocMap(sm));
                 send(r, out);
@@ -1048,6 +1049,18 @@ public class SurveyAjax extends HttpServlet {
                     locale.put("sub", subLocales);
                 }
             }
+            String encompassed = sdi.getEncompassedMacrolanguage(loc.getLanguage());
+            if (encompassed != null) {
+                locale.put("encompassed", encompassed);
+                try {
+                    CLDRLocale encLocale = CLDRLocale.getInstance(encompassed);
+                    if (encLocale != null) {
+                        locale.put("encompassed_name", encLocale.getDisplayName());
+                    }
+                } catch (Throwable t) {
+                    // ignored
+                }
+            }
             locales.put(loc.getBaseName(), locale); // note, this is in sorted (baseline) order.
         }
 
@@ -1072,6 +1085,11 @@ public class SurveyAjax extends HttpServlet {
             logger.info(et + " - serializes to: " + gLocMap.toString().length() + "chars.");
         }
         return gLocMap;
+    }
+
+    /** get the LocMapString as JSON */
+    public static String getLocMapString(SurveyMain sm) throws JSONException {
+        return getJSONLocMap(sm).toJSONString();
     }
 
     public static boolean has(List<CheckStatus> result, CheckStatus.Type type) {

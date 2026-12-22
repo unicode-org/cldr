@@ -387,6 +387,7 @@ function localeSpecialNote(bund, brief) {
         dcParentName: locmap.getLocaleName(bund.dcParent),
       });
     } else {
+      // see also reloadV() where
       msg = cldrText.sub("defaultContent_msg", {
         name: bund.name,
         dcParent: bund.dcParent,
@@ -465,6 +466,9 @@ function reloadV() {
   if (curLocale != null && curLocale != "" && curLocale != "-") {
     var bund = locmap.getLocaleInfo(curLocale);
     if (bund !== null && bund.dcParent) {
+      // Example: viewing the page for `en_US`
+      // All content is disabled, and instead you only get this message.
+      // See also cldrLoad.localeSpecialNote()
       const html = cldrText.sub("defaultContent_msg", {
         name: bund.name,
         dcParent: bund.dcParent,

@@ -58,6 +58,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -1098,6 +1099,30 @@ public class SupplementalDataInfo {
      */
     public Map<String, Map<String, R2<List<String>, String>>> getLocaleAliasInfo() {
         return typeToTagToReplacement;
+    }
+
+    /**
+     * Given a macrolanguage, return the encompassed language. Use just the lanugage, not a full
+     * code.
+     *
+     * @param macrolanguage example "zh"
+     * @return the encompassed language, example "cmn" or null
+     */
+    public String getEncompassedMacrolanguage(String macrolanguage) {
+        final Map<String, R2<List<String>, String>> languageAliases =
+                getLocaleAliasInfo().get("language");
+
+        final Optional<Entry<String, R2<List<String>, String>>> matchedReverse =
+                languageAliases.entrySet().stream()
+                        .filter(
+                                p ->
+                                        p.getValue().get0().contains(macrolanguage)
+                                                && p.getValue().get1().equals("macrolanguage"))
+                        .findFirst();
+        if (matchedReverse.isPresent()) {
+            return matchedReverse.get().getKey();
+        }
+        return null;
     }
 
     public R2<List<String>, String> getDeprecatedInfo(String type, String code) {

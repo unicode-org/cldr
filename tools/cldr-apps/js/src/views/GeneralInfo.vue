@@ -1,6 +1,15 @@
 <template>
   <div>
     <div class="warnText" v-if="localeSpecialNote" v-html="localeSpecialNote" />
+    <div class="warnText" v-if="encompassed">
+      CLDR does not distinguish between a BCP47 ”macrolanguage” code 
+      <span class="isocode">{{ currentLanguage }}</span> and the primary
+      “encompassed” language code
+      <span class="isocode">{{ encompassed }}</span> ({{ encompassed_name }})
+       in accessing locale data. See <a
+        href="https://cldr.unicode.org/index/cldr-spec/picking-the-right-language-code#macrolanguages"
+        >Macrolanguages</a>. 
+    </div>
     <div class="warnText" v-if="betaNote" v-html="betaNote" />
     <p class="special_general" v-if="specialGeneral" v-html="specialGeneral" />
     <button
@@ -28,7 +37,15 @@ export default {
       localeSpecialNote: null,
       betaNote: null,
       specialGeneral: null,
+      encompassed: null,
+      encompassed_name: null,
     };
+  },
+
+  computed: {
+    currentLanguage() {
+      return cldrStatus.getCurrentLocale().split("_")[0];
+    },
   },
 
   mounted() {
@@ -41,6 +58,8 @@ export default {
     } else {
       this.localeSpecialNote = null;
     }
+    this.encompassed = bund.encompassed;
+    this.encompassed_name = bund.encompassed_name;
 
     // setup beta note
     if (cldrStatus.getIsPhaseBeta()) {
@@ -73,6 +92,11 @@ export default {
 </script>
 
 <style>
+.isocode {
+  font: bold small "Courier New", Courier, mono;
+  font-weight: bold;
+}
+
 button.open-dash {
   float: right;
 }

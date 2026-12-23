@@ -1,0 +1,5 @@
+# locale	currency	currency_format_length	currency_display	input	expected	main_feature	other_features
+de_AT	EUR	short	symbol	12000.0	€ 12.000	currency_group_separator_locale_compact	currency_compact_zero_pattern
+de_AT	EUR	short	symbol	-120000.0	-€ 120.000	currency_group_separator_locale_compact	currency_compact_zero_pattern
+de_AT	USD	short	symbol	12000.0	$ 12.000	currency_group_separator_locale_compact	currency_compact_zero_pattern
+de_AT	USD	short	symbol	-120000.0	-$ 120.000	currency_group_separator_locale_compact	currency_compact_zero_pattern

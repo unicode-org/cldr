@@ -26,7 +26,6 @@ import org.unicode.cldr.tool.FeatureRegistry.CoverageRow;
 import org.unicode.cldr.tool.FeatureRegistry.Feature;
 import org.unicode.cldr.tool.FeatureRegistry.Status;
 import org.unicode.cldr.util.CLDRConfig;
-import org.unicode.cldr.util.CLDRFile;
 
 /**
  * Checks the CLDR data that the feature-based currency test data relies on (the data guards), and
@@ -64,6 +63,12 @@ public class TestCurrencyFeatureData {
                             "currency_group_separator_locale",
                             f -> assertOwnSymbol(f, "currencyGroup", "group"))
                     .put(
+                            "currency_group_separator_locale_compact",
+                            f -> {
+                                assertOwnSymbol(f, "currencyGroup", "group");
+                                assertZeroPatterns(f);
+                            })
+                    .put(
                             "currency_group_separator_regular",
                             f -> assertNoSymbol(f, "currencyGroup"))
                     .put("currency_alpha_next_to_number_compact", this::assertCurrencyNextToZero)
@@ -82,6 +87,8 @@ public class TestCurrencyFeatureData {
                     .put(
                             "currency_alpha_next_to_number_compact_abbreviation",
                             this::assertCurrencyNextToAbbreviation)
+                    .put("currency_compact_zero_pattern", this::assertZeroPatterns)
+                    .put("currency_compact_zero_pattern_default", this::assertNoCompactPatterns)
                     .build();
 
     @Test
@@ -184,6 +191,23 @@ public class TestCurrencyFeatureData {
         }
     }
 
+    /** Each locale of the core set has the compact currency pattern 0 for each input. */
+    private void assertZeroPatterns(Feature feature) {
+        for (CompactPattern compact : compactPatterns(feature)) {
+            assertEquals("0", compact.pattern(), compact.where());
+        }
+    }
+
+    /**
+     * No locale of the core set has a compact currency pattern for an input, so that the default
+     * pattern 0 applies.
+     */
+    private void assertNoCompactPatterns(Feature feature) {
+        for (CompactPattern compact : compactPatterns(feature)) {
+            assertNull(compact.pattern(), compact.where());
+        }
+    }
+
     /**
      * For each input, the compact pattern of each locale of the core set has ¤ right before a 0,
      * and the locale has a different alt="alphaNextToNumber" pattern.
@@ -245,7 +269,10 @@ public class TestCurrencyFeatureData {
      * set input, with its alt="alphaNextToNumber" variant.
      */
     private record CompactPattern(String where, String pattern, String alt) {
-        /** CLDR returns the pattern itself for the alt when the locale has no alt pattern. */
+        /**
+         * CLDR returns the pattern itself for the alt when neither the locale nor a parent has an
+         * alt pattern.
+         */
         boolean hasAlt() {
             return alt != null && !alt.equals(pattern);
         }
@@ -258,8 +285,9 @@ public class TestCurrencyFeatureData {
                 result.add(
                         new CompactPattern(
                                 feature.id() + ": " + locale + " " + type,
-                                compactPattern(locale, type, false),
-                                compactPattern(locale, type, true)));
+                                GenerateCurrencyFeatureTestData.compactPattern(locale, type, false),
+                                GenerateCurrencyFeatureTestData.compactPattern(
+                                        locale, type, true)));
             }
         }
         return result;
@@ -268,23 +296,9 @@ public class TestCurrencyFeatureData {
     /** Returns the compact types of the core set inputs, such as 1000 for -1230.05. */
     private static List<String> compactTypes(Feature feature) {
         return feature.coreSet().get("input").stream()
-                .map(input -> (int) Math.floor(Math.log10(Math.abs(Double.parseDouble(input)))))
+                .map(GenerateCurrencyFeatureTestData::compactType)
                 .distinct()
-                .map(exponent -> "1" + "0".repeat(Math.max(0, exponent)))
                 .toList();
-    }
-
-    private static String compactPattern(String locale, String type, boolean alt) {
-        CLDRFile file = CLDRConfig.getInstance().getCLDRFile(locale, true);
-        String numberingSystem = file.getStringValue("//ldml/numbers/defaultNumberingSystem");
-        return file.getStringValue(
-                "//ldml/numbers/currencyFormats[@numberSystem=\""
-                        + numberingSystem
-                        + "\"]/currencyFormatLength[@type=\"short\"]"
-                        + "/currencyFormat[@type=\"standard\"]/pattern[@type=\""
-                        + type
-                        + "\"][@count=\"other\"]"
-                        + (alt ? "[@alt=\"alphaNextToNumber\"]" : ""));
     }
 
     private static String currencySymbol(String locale, String currency, boolean narrow) {

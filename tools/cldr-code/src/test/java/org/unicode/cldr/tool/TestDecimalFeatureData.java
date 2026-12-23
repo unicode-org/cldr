@@ -3,6 +3,7 @@ package org.unicode.cldr.tool;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -62,6 +63,7 @@ public class TestDecimalFeatureData {
                     .put(
                             "decimal_numbering_system_finance_fallback",
                             f -> assertFallback(f, "finance"))
+                    .put("decimal_decimal_separator", f -> assertSymbolVaries(f, "decimal"))
                     .build();
 
     @Test
@@ -203,5 +205,25 @@ public class TestDecimalFeatureData {
                     GenerateDecimalFeatureTestData.otherNumberingSystem(locale, "native"),
                     where + " has a native numbering system that isn't its default");
         }
+    }
+
+    /**
+     * Each locale of the core set has the symbol for the numbering system that it selects, and the
+     * core set has more than one value of the symbol, so that a fixed symbol doesn't pass.
+     */
+    private void assertSymbolVaries(Feature feature, String symbol) {
+        Set<String> values = new HashSet<>();
+        for (String locale : feature.coreSet().get("locale")) {
+            for (String keyword : feature.coreSet().getOrDefault("numbering_system", List.of(""))) {
+                String system = GenerateDecimalFeatureTestData.numberingSystem(locale, keyword);
+                String value = GenerateDecimalFeatureTestData.symbol(locale, system, symbol);
+                String where = feature.id() + ": " + locale + " has the " + symbol + " symbol ";
+                assertNotNull(value, where + "for " + system);
+                values.add(value);
+            }
+        }
+        assertTrue(
+                values.size() > 1,
+                feature.id() + ": the core set has more than one " + symbol + " symbol: " + values);
     }
 }

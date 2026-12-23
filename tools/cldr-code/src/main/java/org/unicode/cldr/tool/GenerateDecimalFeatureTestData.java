@@ -4,6 +4,8 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.ibm.icu.number.FormattedNumber;
 import com.ibm.icu.number.NumberFormatter;
+import com.ibm.icu.text.ConstrainedFieldPosition;
+import com.ibm.icu.text.NumberFormat;
 import com.ibm.icu.util.ULocale;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -192,6 +194,9 @@ public class GenerateDecimalFeatureTestData {
                 features.add(feature);
             }
         }
+        if (showsDecimalSeparator(testCase, value, system)) {
+            features.add("decimal_decimal_separator"); // S2.2
+        }
         if (!features.remove(mainFeature)) {
             throw new IllegalArgumentException(
                     mainFeature
@@ -250,6 +255,39 @@ public class GenerateDecimalFeatureTestData {
         SupplementalDataInfo data = SupplementalDataInfo.getInstance();
         return data.getNumericNumberingSystems().stream()
                 .anyMatch(system -> data.getDigits(system).indexOf(codePoint) >= 0);
+    }
+
+    /**
+     * Returns whether the value shows a decimal separator, after checking it against the decimal
+     * symbol that CLDR has for the locale and the numbering system.
+     *
+     * @throws IllegalArgumentException if the separator isn't that symbol
+     */
+    private static boolean showsDecimalSeparator(
+            TestCase testCase, FormattedNumber value, String system) {
+        ConstrainedFieldPosition separator = field(value, NumberFormat.Field.DECIMAL_SEPARATOR);
+        if (separator == null) {
+            return false;
+        }
+        String actual = value.subSequence(separator.getStart(), separator.getLimit()).toString();
+        String expected = symbol(testCase.get(Dimension.LOCALE), system, "decimal");
+        if (!actual.equals(expected)) {
+            throw new IllegalArgumentException(
+                    testCase.values()
+                            + ": expected decimal separator '"
+                            + expected
+                            + "', got '"
+                            + actual
+                            + "'");
+        }
+        return true;
+    }
+
+    /** Returns the first position of the field in the value, or null if the value has none. */
+    private static ConstrainedFieldPosition field(FormattedNumber value, NumberFormat.Field field) {
+        ConstrainedFieldPosition position = new ConstrainedFieldPosition();
+        position.constrainField(field);
+        return value.nextPosition(position) ? position : null;
     }
 
     /**
@@ -342,6 +380,20 @@ public class GenerateDecimalFeatureTestData {
         return CLDRConfig.getInstance()
                 .getCLDRFile(locale, true)
                 .getStringValue("//ldml/numbers/otherNumberingSystems/" + category);
+    }
+
+    /**
+     * Returns a number symbol that the locale has in CLDR for a numbering system, such as {@code
+     * decimal} for {@code arab}, or null if it has none.
+     */
+    public static String symbol(String locale, String numberingSystem, String symbol) {
+        return CLDRConfig.getInstance()
+                .getCLDRFile(locale, true)
+                .getStringValue(
+                        "//ldml/numbers/symbols[@numberSystem=\""
+                                + numberingSystem
+                                + "\"]/"
+                                + symbol);
     }
 
     static <E extends Enum<E> & Labeled> E fromLabel(Class<E> type, String label) {

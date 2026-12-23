@@ -157,6 +157,37 @@ public class TestDecimalFeatureFormat {
                         "locale=ar; numbering_system=arab" + INPUT));
     }
 
+    @Test
+    public void testValueWithoutDecimalSeparator() {
+        assertRejected("decimal_decimal_separator", "locale=en" + INPUT);
+    }
+
+    @Test
+    public void testDecimalSeparatorOfAnotherLocale() {
+        String id = "decimal_decimal_separator";
+        var testCase =
+                GenerateDecimalFeatureTestData.testCases(feature(id, "locale=de; input=1.2"))
+                        .get(0);
+        FormattedNumber value = NumberFormatter.withLocale(ULocale.ENGLISH).format(1.2);
+        IllegalArgumentException error =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () -> GenerateDecimalFeatureTestData.otherFeatures(testCase, value, id));
+        assertTrue(
+                error.getMessage().endsWith("expected decimal separator ',', got '.'"),
+                error.getMessage());
+    }
+
+    @Test
+    public void testDecimalSeparatorWithoutNumberingSystemFeature() {
+        // en with -u-nu-latn is not a case of a numbering system feature.
+        Feature feature =
+                feature("decimal_decimal_separator", "locale=en; numbering_system=latn; input=1.2");
+        assertEquals(
+                "en\tlatn\t1.2\t1.2\tdecimal_decimal_separator\t",
+                GenerateDecimalFeatureTestData.coreFileLines(feature).get(1));
+    }
+
     /** The core set is valid, but its formatted value doesn't exercise the feature. */
     private static void assertRejected(String id, String coreSet) {
         String message = error(id, coreSet);

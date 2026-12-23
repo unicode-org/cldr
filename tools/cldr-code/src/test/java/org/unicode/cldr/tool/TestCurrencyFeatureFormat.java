@@ -4,6 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.ibm.icu.number.FormattedNumber;
+import com.ibm.icu.number.NumberFormatter;
+import com.ibm.icu.text.DecimalFormatSymbols;
+import com.ibm.icu.util.Currency;
+import com.ibm.icu.util.ULocale;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -40,6 +45,39 @@ public class TestCurrencyFeatureFormat {
         assertRejected(
                 "currency_decimal_separator_locale_name",
                 "locale=fr_CH; currency=EUR; currency_display=symbol; input=1.2");
+    }
+
+    @Test
+    public void testAmountWithoutGrouping() {
+        assertRejected(
+                "currency_group_separator_regular", "locale=en; currency=USD; input=1234,12");
+    }
+
+    @Test
+    public void testWrongMonetaryGroupingCharacter() {
+        String id = "currency_group_separator_locale";
+        Feature feature =
+                new Feature(
+                        id,
+                        FeatureRegistry.parseCoreSet("locale=de_AT; currency=EUR; input=12345", id),
+                        "");
+        var input = GenerateCurrencyFeatureTestData.testCases(feature).get(0);
+        ULocale locale = new ULocale("de_AT");
+        DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(locale);
+        symbols.setMonetaryGroupingSeparatorString(symbols.getGroupingSeparatorString());
+        FormattedNumber wrong =
+                NumberFormatter.withLocale(locale)
+                        .unit(Currency.getInstance("EUR"))
+                        .symbols(symbols)
+                        .format(12345);
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> GenerateCurrencyFeatureTestData.otherFeatures(input, wrong, id, Set.of(id)));
+    }
+
+    @Test
+    public void testRegularGroupingInsteadOfCurrencyGrouping() {
+        assertRejected("currency_group_separator_locale", "locale=de; currency=EUR; input=12345");
     }
 
     private static void assertRejected(String id, String coreSet) {

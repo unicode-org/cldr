@@ -24,6 +24,8 @@ import org.junit.jupiter.api.Test;
 import org.unicode.cldr.tool.FeatureRegistry.CoverageRow;
 import org.unicode.cldr.tool.FeatureRegistry.Feature;
 import org.unicode.cldr.tool.FeatureRegistry.Status;
+import org.unicode.cldr.tool.ParallelSpec.Spec;
+import org.unicode.cldr.tool.ParallelSpec.SpecFeature;
 import org.unicode.cldr.util.CLDRConfig;
 import org.unicode.cldr.util.CLDRFile;
 
@@ -70,20 +72,48 @@ public class TestCurrencyFeatureData {
     }
 
     /**
-     * The coverage check: a row of {@code coverage.tsv} names a feature in the registry only if it
-     * is {@code covered}, and every feature is in a {@code covered} row, has a data guard, and has
-     * a core TSV file with at least one row. The core TSV files only name features in the registry
-     * and have no {@code "}.
+     * The coverage check. A feature of a parallel spec is in {@code features.tsv} only if it is
+     * {@code covered}, and then its core set has the inputs of the feature. The same holds for a
+     * row of {@code coverage.tsv}, which has the clauses of the TR35 headings that have no parallel
+     * spec yet. Every feature in {@code features.tsv} is covered in one of the two, has a data
+     * guard, and has a core TSV file with at least one row. The core TSV files only name features
+     * in the registry and have no {@code "}.
      */
     @Test
     public void testCoverage() throws IOException {
         Path directory = FeatureRegistry.directory(CATEGORY);
-        Set<String> ids =
+        Map<String, Feature> registry =
                 FeatureRegistry.read(CATEGORY).stream()
-                        .map(Feature::id)
-                        .collect(Collectors.toSet());
+                        .collect(Collectors.toMap(Feature::id, feature -> feature));
+        Set<String> ids = registry.keySet();
         Set<String> covered = new HashSet<>();
+        Set<String> headings = new HashSet<>();
+        for (Spec spec : ParallelSpec.readAll(CATEGORY)) {
+            headings.add(spec.coverageSpec());
+            for (Map.Entry<String, SpecFeature> entry : spec.features().entrySet()) {
+                String id = spec.featureId(entry.getKey());
+                SpecFeature feature = entry.getValue();
+                if (feature.status() != Status.COVERED) {
+                    String where = id + ": a " + feature.status().label() + " feature";
+                    assertFalse(ids.contains(id), where + " is not in features.tsv");
+                    continue;
+                }
+                assertTrue(ids.contains(id), id + ": the covered feature is in features.tsv");
+                Map<String, List<String>> coreSet = registry.get(id).coreSet();
+                for (Map.Entry<String, String> input : feature.inputs().entrySet()) {
+                    String pair = input.getKey() + "=" + input.getValue();
+                    assertEquals(
+                            List.of(input.getValue()),
+                            coreSet.get(input.getKey()),
+                            id + ": the core set has " + pair);
+                }
+                covered.add(id);
+            }
+        }
         for (CoverageRow row : FeatureRegistry.readCoverage(CATEGORY)) {
+            assertFalse(
+                    headings.contains(row.spec()),
+                    row.clause() + ": the parallel spec of " + row.spec() + " replaces its rows");
             if (row.status() == Status.COVERED) {
                 String where = row.clause() + ": the covered feature " + row.featureId();
                 assertTrue(ids.contains(row.featureId()), where + " is in features.tsv");
@@ -95,7 +125,7 @@ public class TestCurrencyFeatureData {
             }
         }
         for (String id : ids) {
-            assertTrue(covered.contains(id), id + " is in a covered row of coverage.tsv");
+            assertTrue(covered.contains(id), id + " is covered in a parallel spec or coverage.tsv");
             assertTrue(guards.containsKey(id), id + " has a data guard");
             Path file = directory.resolve(FeatureRegistry.coreFileName(id));
             assertTrue(

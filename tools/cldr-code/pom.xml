@@ -37,6 +37,17 @@
 			<artifactId>junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- read the parallel spec of the feature-based test data (common/testData/*/spec) -->
+		<dependency>
+			<groupId>org.snakeyaml</groupId>
+			<artifactId>snakeyaml-engine</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.tomlj</groupId>
+			<artifactId>tomlj</artifactId>
+			<scope>test</scope>
+		</dependency>
 
 		<!-- this is for tests, but we want cldr-apps to use it too. -->
 		<dependency>

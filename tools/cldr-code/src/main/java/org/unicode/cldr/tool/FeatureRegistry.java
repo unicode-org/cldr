@@ -21,8 +21,9 @@ import org.unicode.cldr.util.CLDRPaths;
  *
  * <p>A feature is a behavior that UTS #35 requires, and its core set is the {@code dimension=value}
  * pairs that exercise it. The category's generator writes the test cases of each core set to {@code
- * core_<feature_id>.tsv}. {@code coverage.tsv} says which features test each clause, or why none
- * does.
+ * core_<feature_id>.tsv}. The parallel spec of a TR35 heading, in {@code
+ * common/testData/<category>/spec}, lists its features and their status. {@code coverage.tsv} says
+ * which features test each clause of the other headings, or why none does.
  */
 public final class FeatureRegistry {
     /** The name of the registry file in the category's feature directory. */
@@ -76,15 +77,15 @@ public final class FeatureRegistry {
      */
     public record Feature(String id, Map<String, List<String>> coreSet, String summary) {}
 
-    /** The status of a row of {@code coverage.tsv}. */
+    /** The status of a row of {@code coverage.tsv} or of a feature of a parallel spec. */
     public enum Status {
-        /** A feature in the registry tests the clause. */
+        /** A feature in the registry tests the clause or is the feature. */
         COVERED("covered"),
-        /** No feature tests the clause yet. */
+        /** No test cases yet. */
         TODO("todo"),
-        /** The clause waits for a second source of expected values; the note says why. */
+        /** Waits for a second source of expected values; the note or ticket says why. */
         WAITING("waiting"),
-        /** The clause can't or needn't be tested; the note says why. */
+        /** Can't or needn't be tested; the note or reason says why. */
         OUT_OF_SCOPE("out_of_scope");
 
         private final String label;
@@ -93,7 +94,7 @@ public final class FeatureRegistry {
             this.label = label;
         }
 
-        /** Returns the label of the status in {@code coverage.tsv}. */
+        /** Returns the label of the status in the files. */
         public String label() {
             return label;
         }
@@ -102,8 +103,8 @@ public final class FeatureRegistry {
     /**
      * One row of {@code coverage.tsv}: a clause and one of its features.
      *
-     * @param clause the clause ID of the TR35 coverage doc, such as {@code S1.1a}
-     * @param spec the UTS #35 link, such as {@code tr35-numbers.md#currencydecimal}
+     * @param clause the clause ID of the TR35 coverage doc, such as {@code S1.3a}
+     * @param spec the UTS #35 link, such as {@code tr35-numbers.md#currencygroup}
      * @param snippet the UTS #35 text of the clause, with {@code <<} and {@code >>} in place of
      *     straight double quotes
      * @param summary one sentence that says what the clause requires
@@ -228,7 +229,8 @@ public final class FeatureRegistry {
         return ImmutableMap.copyOf(result);
     }
 
-    private static Status status(String label, String where) {
+    /** Returns the status with a label, such as {@code covered}. */
+    static Status status(String label, String where) {
         for (Status status : Status.values()) {
             if (status.label().equals(label)) {
                 return status;

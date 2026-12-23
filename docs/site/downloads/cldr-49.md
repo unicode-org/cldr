@@ -284,7 +284,9 @@ For web pages with different views of CLDR data, see [http://cldr.unicode.org/in
 [CLDR49]: https://unicode.org/Public/cldr/49/
 [Charts49]: https://unicode.org/cldr/charts/49
 [Spec49]: https://www.unicode.org/reports/tr35/tr35-79/tr35.html
-[Δ49]: https://unicode-org.atlassian.net/issues?jql=project%3DCLDR%0AAND%20status%3DDone%0AAND%20resolution%3DFixed%0AAND%20fixversion%20in%20(49%2C%2049.1)%0AORDER%20BY%20priority%20DESC
+[Δ49]: https://unicode-org.atlassian.net/issues?jql=project%3DCLDR%0AAND%20status%3DDone%0AAND%20resolution%3DFixed%0AAND%20fixversion%3D49%0AORDER%20BY%20priority%20DESC
+[Δ49.1]: https://unicode-org.atlassian.net/issues?jql=project%3DCLDR%0AAND%20status%3DDone%0AAND%20resolution%3DFixed%0AAND%20fixversion%20in%20(49%2C%2049.1)%0AORDER%20BY%20priority%20DESC
+[release-49]: https://github.com/unicode-org/cldr/releases/tag/release-49
 [release-49-1]: https://github.com/unicode-org/cldr/releases/tag/release-49-1
 [ΔDtd49]: https://www.unicode.org/cldr/charts/49/supplemental/dtd_deltas.html
 [JSON49]: https://github.com/unicode-org/cldr-json/releases/tag/49.0.0

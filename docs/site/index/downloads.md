@@ -15,6 +15,7 @@ The following table lists the files for each released version. For license infor
 |:---:|:----------:|:---------:|:------:|:--------:|:------------:|:---:|:----------:|:---------:|:---------:|
 | Latest |  | [latest-version][] | [latest-data][] | [latest-charts][] | [latest-ldml][] | [latest-tickets][] | [latest-tag][]| [latest-delta-dtd][] | See release notes |
 | Dev |  | [dev-version][] |  | [dev-charts][]| [dev-ldml][] | [dev-tickets][] | [main][]| [dev-delta-dtd][] | See release notes |
+|  49.1 | 2026-10-22 | [v49] | [CLDR49] | [Charts49] | [Spec49] | [Δ49-1] | [release-49-1] | [ΔDtd49] | [JSON49] |
 |  49 | 2026-10-22 | [v49] | [CLDR49] | [Charts49] | [Spec49] | [Δ49] | [release-49] | [ΔDtd49] | [JSON49] |
 |  48.2 | 2026-03-17 | [v48.2] | [CLDR48.2] | [Charts48][] | [LDML48.2] | [Δ48.2] | [release-48-2] | n/a | [48.2.0] |
 |  48.1 | 2026-01-08 | [v48.1][] | [CLDR48.1][] | [Charts48][] | [LDML48.1][] | [Δ48.1][] | [release-48-1][] | n/a | [48.1.0][] |

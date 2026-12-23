@@ -71,6 +71,10 @@ public class GenerateCurrencyFeatureTestData {
     /** The type of {@code <currencyFormatLength>}. The default is the non-compact format. */
     public enum CurrencyFormatLength implements Labeled {
         // currency_decimal_separator_locale_compact (S1.1b)
+        // currency_alpha_next_to_number_compact (S2.1a, S2.2a, S2.4a)
+        // currency_alpha_next_to_number_compact_currency_sign (S2.2b)
+        // currency_alpha_next_to_number_compact_combining_mark (S2.2d)
+        // currency_alpha_next_to_number_compact_abbreviation (S2.3b)
         SHORT("short", Notation.compactShort());
 
         private final String label;
@@ -90,9 +94,14 @@ public class GenerateCurrencyFeatureTestData {
     /** How the currency is shown. The default is {@code symbol}. */
     public enum CurrencyDisplay implements Labeled {
         SYMBOL("symbol", UnitWidth.SHORT),
-        // currency_decimal_separator_locale (S1.1a), currency_group_separator_locale (S1.3a)
+        // currency_decimal_separator_locale (S1.1a)
+        // currency_group_separator_locale (S1.3a)
+        // currency_alpha_next_to_number_compact_combining_mark (S2.2d)
         SYMBOL_NARROW("symbolNarrow", UnitWidth.NARROW),
-        // currency_decimal_separator_locale (S1.1a), currency_group_separator_locale (S1.3a)
+        // currency_decimal_separator_locale (S1.1a)
+        // currency_group_separator_locale (S1.3a)
+        // currency_alpha_next_to_number_compact (S2.1a, S2.2a, S2.4a)
+        // currency_alpha_next_to_number_compact_abbreviation (S2.3b)
         CODE("code", UnitWidth.ISO_CODE),
         // currency_decimal_separator_locale_name (S1.1c, S9.8c)
         NAME("name", UnitWidth.FULL_NAME);
@@ -195,6 +204,7 @@ public class GenerateCurrencyFeatureTestData {
                         .unit(Currency.getInstance(testCase.get(Dimension.CURRENCY)));
         String length = testCase.get(Dimension.CURRENCY_FORMAT_LENGTH);
         if (!length.isEmpty()) {
+            // ICU4J 79.1 uses currencySpacing. Only include S2 cases where its output matches TR35.
             formatter = formatter.notation(fromLabel(CurrencyFormatLength.class, length).notation);
         }
         String display = testCase.get(Dimension.CURRENCY_DISPLAY);
@@ -204,24 +214,23 @@ public class GenerateCurrencyFeatureTestData {
         return formatter.format(Double.parseDouble(testCase.get(Dimension.INPUT)));
     }
 
-    /**
-     * Returns the registered features, other than the main one, that a test case exercises: a value
-     * with a decimal (or grouping) separator exercises the decimal (or group) separator feature
-     * that applies to the test case.
-     */
+    /** Checks the main feature and returns the other registered features in the formatted value. */
     static List<String> otherFeatures(
             TestCase testCase, FormattedNumber value, String mainFeature, Set<String> registered) {
         Set<String> features = new LinkedHashSet<>();
-        boolean compact = field(value, NumberFormat.Field.COMPACT) != null;
+        ConstrainedFieldPosition compact = field(value, NumberFormat.Field.COMPACT);
         if (field(value, NumberFormat.Field.DECIMAL_SEPARATOR) != null) {
-            features.add(decimalSeparatorFeature(testCase, compact));
+            features.add(decimalSeparatorFeature(testCase, compact != null));
         }
         ConstrainedFieldPosition grouping = new ConstrainedFieldPosition();
         grouping.constrainField(NumberFormat.Field.GROUPING_SEPARATOR);
         while (value.nextPosition(grouping)) {
             String separator =
                     value.subSequence(grouping.getStart(), grouping.getLimit()).toString();
-            features.add(groupSeparatorFeature(testCase, compact, separator));
+            features.add(groupSeparatorFeature(testCase, compact != null, separator));
+        }
+        if (compact != null) {
+            addCompactFeature(value, compact, features);
         }
         if (!features.remove(mainFeature)) {
             throw new IllegalArgumentException(
@@ -240,6 +249,42 @@ public class GenerateCurrencyFeatureTestData {
         ConstrainedFieldPosition position = new ConstrainedFieldPosition();
         position.constrainField(field);
         return value.nextPosition(position) ? position : null;
+    }
+
+    /**
+     * TR35 compact step 4: check the currency text and its position, not just the requested width.
+     */
+    private static void addCompactFeature(
+            FormattedNumber value, ConstrainedFieldPosition compact, Set<String> features) {
+        ConstrainedFieldPosition currency = field(value, NumberFormat.Field.CURRENCY);
+        if (currency == null) {
+            return;
+        }
+        String symbol = value.subSequence(currency.getStart(), currency.getLimit()).toString();
+        String abbreviation = value.subSequence(compact.getStart(), compact.getLimit()).toString();
+        if ((currency.getLimit() == compact.getStart()
+                        && symbol.matches(".*\\p{L}\\p{M}*")
+                        && abbreviation.matches("\\p{L}.*"))
+                || (compact.getLimit() == currency.getStart()
+                        && abbreviation.matches(".*\\p{L}\\p{M}*")
+                        && symbol.matches("\\p{L}.*"))) {
+            features.add("currency_alpha_next_to_number_compact_abbreviation"); // S2.3b
+            return;
+        }
+
+        ConstrainedFieldPosition integer = field(value, NumberFormat.Field.INTEGER);
+        if (integer == null || currency.getLimit() > integer.getStart()) {
+            return;
+        }
+        // In these core sets the regular pattern has ¤0 and the alt adds a no-break space.
+        String gap = value.subSequence(currency.getLimit(), integer.getStart()).toString();
+        if (gap.isEmpty() && symbol.matches(".*\\p{Sc}")) {
+            features.add("currency_alpha_next_to_number_compact_currency_sign"); // S2.2b
+        } else if (gap.equals(" ") && symbol.matches(".*\\p{L}\\p{M}+")) {
+            features.add("currency_alpha_next_to_number_compact_combining_mark"); // S2.2d
+        } else if (gap.equals(" ") && symbol.matches(".*\\p{L}")) {
+            features.add("currency_alpha_next_to_number_compact"); // S2.2a
+        }
     }
 
     private static String decimalSeparatorFeature(TestCase testCase, boolean compact) {

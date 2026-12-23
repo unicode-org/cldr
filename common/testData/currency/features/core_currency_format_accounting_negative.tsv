@@ -1,0 +1,9 @@
+# locale	currency	currency_format_length	currency_format_type	cf	currency_display	input	expected	main_feature	other_features
+en	USD		accounting		symbol	-3.27	($3.27)	currency_format_accounting_negative	currency_decimal_separator_regular
+en	USD		accounting		symbol	-1230.05	($1,230.05)	currency_format_accounting_negative	currency_decimal_separator_regular,currency_group_separator_regular
+en	EUR		accounting		symbol	-3.27	(€3.27)	currency_format_accounting_negative	currency_decimal_separator_regular
+en	EUR		accounting		symbol	-1230.05	(€1,230.05)	currency_format_accounting_negative	currency_decimal_separator_regular,currency_group_separator_regular
+pt_PT	USD		accounting		symbol	-3.27	(3,27 US$)	currency_format_accounting_negative	currency_decimal_separator_regular
+pt_PT	USD		accounting		symbol	-1230.05	(1230,05 US$)	currency_format_accounting_negative	currency_decimal_separator_regular
+pt_PT	EUR		accounting		symbol	-3.27	(3,27 €)	currency_format_accounting_negative	currency_decimal_separator_regular
+pt_PT	EUR		accounting		symbol	-1230.05	(1230,05 €)	currency_format_accounting_negative	currency_decimal_separator_regular

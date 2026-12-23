@@ -25,6 +25,8 @@ Find columns by their header name: a new dimension adds a column before `expecte
 | `locale` | CLDR locale ID |
 | `currency` | ISO 4217 currency code |
 | `currency_format_length` | `short` for the compact format; empty otherwise |
+| `currency_format_type` | `accounting` for the accounting format. Empty means no format type: the standard format, unless `cf` selects another |
+| `cf` | The value of the `-u-cf-` locale keyword, `account` or `standard`. `en` with `account` is the locale `en-u-cf-account`. Empty means a locale without the keyword |
 | `currency_display` | `symbol`, `symbolNarrow`, `code` or `name`; empty means `symbol` |
 | `input` | The amount to format |
 | `expected` | The expected result, from ICU4J |

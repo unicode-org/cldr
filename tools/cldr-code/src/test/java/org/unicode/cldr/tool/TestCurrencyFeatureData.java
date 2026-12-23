@@ -89,6 +89,24 @@ public class TestCurrencyFeatureData {
                             this::assertCurrencyNextToAbbreviation)
                     .put("currency_compact_zero_pattern", this::assertZeroPatterns)
                     .put("currency_compact_zero_pattern_default", this::assertNoCompactPatterns)
+                    .put(
+                            "currency_format_standard_negative",
+                            f -> assertNegativeSubpattern(f, "standard", false))
+                    .put(
+                            "currency_format_standard_negative_subpattern",
+                            f -> assertNegativeSubpattern(f, "standard", true))
+                    .put(
+                            "currency_format_accounting_negative",
+                            f -> {
+                                assertAccountingDiffers(f);
+                                assertNegativeSubpattern(f, "accounting", true);
+                            })
+                    .put("currency_format_accounting_non_negative", this::assertAccountingDiffers)
+                    .put(
+                            "currency_format_accounting_without_pattern",
+                            this::assertNoAccountingPattern)
+                    .put("currency_format_cf_account", this::assertAccountingDiffers)
+                    .put("currency_format_cf_standard", this::assertAccountingDiffers)
                     .build();
 
     @Test
@@ -265,6 +283,52 @@ public class TestCurrencyFeatureData {
     }
 
     /**
+     * The standard or accounting pattern of each locale of the core set has a negative subpattern,
+     * or has none.
+     */
+    private void assertNegativeSubpattern(Feature feature, String type, boolean expected) {
+        for (String locale : feature.coreSet().get("locale")) {
+            String pattern = pattern(locale, type);
+            String where = feature.id() + ": the " + type + " pattern of " + locale + ", ";
+            assertEquals(
+                    expected,
+                    pattern.contains(";"),
+                    where + pattern + ", has a negative subpattern");
+        }
+    }
+
+    /**
+     * For each locale and input of the core set, the accounting pattern gives another subpattern
+     * than the standard pattern, so that the choice between the two formats shows.
+     */
+    private void assertAccountingDiffers(Feature feature) {
+        for (String locale : feature.coreSet().get("locale")) {
+            String standard = pattern(locale, "standard");
+            String accounting = pattern(locale, "accounting");
+            for (String input : feature.coreSet().get("input")) {
+                boolean negative = Double.parseDouble(input) < 0;
+                assertNotEquals(
+                        GenerateCurrencyFeatureTestData.subpattern(standard, negative),
+                        GenerateCurrencyFeatureTestData.subpattern(accounting, negative),
+                        feature.id() + ": the accounting format of " + locale + " for " + input);
+            }
+        }
+    }
+
+    /**
+     * No locale of the core set has a distinct accounting pattern: CLDR returns the standard
+     * pattern for it.
+     */
+    private void assertNoAccountingPattern(Feature feature) {
+        for (String locale : feature.coreSet().get("locale")) {
+            assertEquals(
+                    pattern(locale, "standard"),
+                    pattern(locale, "accounting"),
+                    feature.id() + ": the accounting pattern of " + locale);
+        }
+    }
+
+    /**
      * A short currency pattern (count "other") of a core set locale, for the compact type of a core
      * set input, with its alt="alphaNextToNumber" variant.
      */
@@ -299,6 +363,11 @@ public class TestCurrencyFeatureData {
                 .map(GenerateCurrencyFeatureTestData::compactType)
                 .distinct()
                 .toList();
+    }
+
+    /** Returns the non-compact currency pattern of the locale, not its alt variant. */
+    private static String pattern(String locale, String type) {
+        return GenerateCurrencyFeatureTestData.currencyPattern(locale, type, false);
     }
 
     private static String currencySymbol(String locale, String currency, boolean narrow) {

@@ -1,0 +1,5 @@
+# locale	currency	currency_format_length	currency_format_type	cf	currency_display	input	expected	main_feature	other_features
+ar	EUR		accounting		symbol	1.2	؜1.20€	currency_format_accounting_non_negative	currency_decimal_separator_regular
+ar	EUR		accounting		symbol	1234565.0	؜1,234,565.00€	currency_format_accounting_non_negative	currency_decimal_separator_regular,currency_group_separator_regular
+nb	EUR		accounting		symbol	1.2	€ 1,20	currency_format_accounting_non_negative	currency_decimal_separator_regular
+nb	EUR		accounting		symbol	1234565.0	€ 1 234 565,00	currency_format_accounting_non_negative	currency_decimal_separator_regular,currency_group_separator_regular

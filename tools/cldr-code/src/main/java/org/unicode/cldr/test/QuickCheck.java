@@ -18,6 +18,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -42,6 +43,7 @@ import org.unicode.cldr.util.CldrUtility;
 import org.unicode.cldr.util.DateTimeFormats;
 import org.unicode.cldr.util.DtdType;
 import org.unicode.cldr.util.Factory;
+import org.unicode.cldr.util.ICUServiceBuilder;
 import org.unicode.cldr.util.InputStreamFactory;
 import org.unicode.cldr.util.Joiners;
 import org.unicode.cldr.util.LanguageTagParser;
@@ -88,17 +90,30 @@ public class QuickCheck {
 
     public static void main(String[] args) throws IOException {
         // TODO add command line options
+        checkYDate();
+
+        if (true) return;
+
         getCountNewAndChanged();
-        if (true) return;
-
         findOddLocaleParents();
-        if (true) return;
-
         checkOddAnnotations();
-
-        if (true) return;
-
         checkDtds2();
+    }
+
+    private static void checkYDate() {
+        CLDRFile german = factory.make("de", true);
+        ICUServiceBuilder icuServiceBuilder =
+                ICUServiceBuilder.inefficientSingletonServiceBuilder(german);
+        Instant i = Instant.parse("2027-01-01T00:00:00Z");
+
+        SimpleDateFormat dt = icuServiceBuilder.getDateFormat("gregorian", "d MMMM Y G, E", "latn");
+        String formatted = dt.format(Date.from(i));
+        System.out.println(formatted);
+        SimpleDateFormat dt2 =
+                icuServiceBuilder.getDateFormat("gregorian", "d MMMM y G, E", "latn");
+
+        String formatted2 = dt2.format(Date.from(i));
+        System.out.println(formatted2);
     }
 
     private static void getCountNewAndChanged() {

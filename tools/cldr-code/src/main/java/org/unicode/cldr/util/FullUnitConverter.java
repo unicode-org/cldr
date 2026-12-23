@@ -3,22 +3,16 @@ package org.unicode.cldr.util;
 import com.google.common.base.Joiner;
 import com.google.common.base.Splitter;
 import com.ibm.icu.impl.Pair;
-import com.ibm.icu.impl.number.DecimalFormatProperties;
-import com.ibm.icu.impl.number.PatternStringParser;
-import com.ibm.icu.number.FractionPrecision;
-import com.ibm.icu.number.LocalizedNumberFormatter;
-import com.ibm.icu.number.Precision;
 import com.ibm.icu.util.Output;
 import java.math.MathContext;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
-import org.unicode.cldr.util.FullUnitConverter.BoundedNumber.PrecisionType;
+import org.unicode.cldr.util.FullUnitConverter.SourcePrecision.Type;
 import org.unicode.cldr.util.Rational.RoundingResult;
+import org.unicode.cldr.util.Rational.TargetPrecision;
 import org.unicode.cldr.util.UnitConverter.ConversionInfo;
 
 /**
@@ -72,17 +66,13 @@ public class FullUnitConverter {
 
     @Override
     public int hashCode() {
-        return getSourceUnitId().hashCode()
-                + ((((((invertSource ? 31 : 0) + sourceUnitIds.hashCode()) * 31
-                                                                                + targetUnitIds
-                                                                                        .hashCode())
-                                                                        * 31
-                                                                + fromSourceFactors.hashCode())
-                                                        * 31
-                                                + toTargetFactors.hashCode())
-                                        * 31
-                                + toTargetOffset.hashCode())
-                        * 31;
+        return Objects.hash(
+                sourceUnitIds,
+                targetUnitIds,
+                fromSourceFactors,
+                toTargetFactors,
+                toTargetOffset,
+                invertSource);
     }
 
     /** Create a converter from source/target units. */
@@ -305,21 +295,6 @@ public class FullUnitConverter {
     }
 
     /**
-     * Convert a rational source, using the precision from a HackLocalizedNumberFormatter. This
-     * converts the input into a BoundRational, and processes from there.
-     *
-     * <p>The only reason for a HackLocalizedNumberFormatter is that NormalizedNumberFormatter and
-     * LocalizedNormalizedNumberFormatter don't allow access to precision.
-     */
-    public Converted convert(List<Rational> sourceAmounts, HackLocalizedNumberFormatter rp) {
-        return convert(
-                sourceAmounts,
-                BoundedNumber.PrecisionType.significant,
-                rp.getMinimumSignificantDigits(),
-                rp.getMaximumSignificantDigits());
-    }
-
-    /**
      * Convert a rational source, using the source precision information. This converts the input
      * into a BoundRational, and processes from there.
      *
@@ -335,9 +310,8 @@ public class FullUnitConverter {
      */
     public Converted convert(
             List<Rational> sourceAmounts,
-            PrecisionType precisionType,
-            int minimumSFDigits,
-            int maximumSFDigits) {
+            SourcePrecision sourcePrecision,
+            TargetPrecision targetPrecision) {
         if (sourceAmounts.size() < 1) {
             throw new UnitException("Must have at least one source value.");
         }
@@ -354,8 +328,9 @@ public class FullUnitConverter {
         int lastIdx = sourceAmounts.size() - 1;
         Rational smallestSource = sourceAmounts.get(lastIdx);
         result.log("SRC", smallestSource);
+
         BoundedNumber boundedRational =
-                BoundedNumber.from(smallestSource, precisionType, maximumSFDigits, result.getLog());
+                BoundedNumber.from(smallestSource, sourcePrecision, result.getLog());
         result.log("BN", boundedRational.clone());
 
         // 2. Fold higher source subunits into boundedRational (from right to left)
@@ -408,79 +383,53 @@ public class FullUnitConverter {
             }
             result.log("BN", boundedRational.clone());
 
-            if (i == last
-                    // || boundedRational.getValue().compareTo(MAX_LONG_FROM_RATIONAL) > 0
-                    || boundedRational.boundsContainInteger()) {
+            if (i != last && !boundedRational.boundsContainInteger()) {
+                Rational leading = boundedRational.getLeadingAndSubtract();
+                result.log("⌊x⌋", leading);
+                result.addToLeading(leading);
+                result.log("rem", boundedRational);
+            } else {
                 RoundingResult roundingResult =
                         boundedRational.value.computeSignificantDigits(
                                 boundedRational.lowerBound,
                                 boundedRational.lowerInclusive,
                                 boundedRational.upperBound,
                                 boundedRational.upperInclusive,
+                                targetPrecision,
                                 result.log);
                 result.setFinal(
                         roundingResult.result(),
-                        roundingResult.significantDigits() - (maximumSFDigits - minimumSFDigits),
+                        roundingResult.significantDigits() - sourcePrecision.getMinDelta(),
                         roundingResult.significantDigits(),
                         boundedRational);
                 result.log("TRG", result);
                 break;
-            } else {
-                Rational leading = boundedRational.getLeadingAndSubtract();
-                result.log("⌊x⌋", leading);
-                result.addToLeading(leading);
-                result.log("rem", boundedRational);
             }
         }
 
         return result;
     }
 
-    /**
-     * produces a basic formatted mixed or unmixed unit amount, for testing.
-     *
-     * @internal
-     */
-    public String formatWithUnits(Converted converted, HackLocalizedNumberFormatter sourceNf) {
-        List<String> numberStrings = formattedNumbers(converted, sourceNf);
-        StringBuilder result = new StringBuilder();
-        for (int i = 0; i < numberStrings.size(); ++i) {
-            String numberString = numberStrings.get(i);
-            if (numberString.equals("0")) {
-                if (result.length() != 0 || i != numberStrings.size() - 1) {
-                    continue;
-                }
-            }
-            if (result.length() > 0) {
-                result.append(" ");
-            }
-            result.append(numberString);
-            result.append(" ");
-            result.append(targetUnitIds.get(i));
-        }
-        return result.toString();
-    }
-
-    /**
-     * produces a list of formatted numbers (a singleton list for unmixed units, for testing.
-     *
-     * @internal
-     */
-    public List<String> formattedNumbers(
-            Converted rountResult, HackLocalizedNumberFormatter sourceNf) {
-        List<String> result = new ArrayList<>();
-        if (!rountResult.leadingValues.isEmpty()) {
-            LocalizedNumberFormatter dfInteger = sourceNf.precision(Precision.integer());
-            for (int i = 0; i < rountResult.leadingValues.size(); ++i) {
-                result.add(dfInteger.format(rountResult.leadingValues.get(i)).toString());
-            }
-        }
-        HackLocalizedNumberFormatter dfFinal =
-                sourceNf.precision(
-                        rountResult.finalMaxSignificant, rountResult.finalMaxSignificant);
-        result.add(dfFinal.formatToString(rountResult.finalRoundedValue));
-        return result;
-    }
+    //    /**
+    //     * produces a list of formatted numbers (a singleton list for unmixed units, for testing.
+    //     *
+    //     * @internal
+    //     */
+    //    public List<String> formattedNumbers(
+    //            Converted rountResult, HackLocalizedNumberFormatter sourceNf) {
+    //        List<String> result = new ArrayList<>();
+    //        if (!rountResult.leadingValues.isEmpty()) {
+    //            LocalizedNumberFormatter dfInteger = sourceNf.precision(Precision.integer());
+    //            for (int i = 0; i < rountResult.leadingValues.size(); ++i) {
+    //                result.add(dfInteger.format(rountResult.leadingValues.get(i)).toString());
+    //            }
+    //        }
+    //        HackLocalizedNumberFormatter dfFinal =
+    //                sourceNf.precision(
+    //                        rountResult.finalMaxSignificant, rountResult.finalMaxSignificant);
+    //        result.add(dfFinal.formatToString(rountResult.finalRoundedValue));
+    //        return result;
+    //    }
 
     /**
      * Container for the results of a Rational conversion. It consists of zero or more integer
@@ -614,6 +563,44 @@ public class FullUnitConverter {
         }
     }
 
+    /** Immutable class with source precision information */
+    public static class SourcePrecision {
+        public enum Type {
+            significant,
+            fraction,
+            percentage;
+        }
+
+        public final Type type;
+        public final int minDelta;
+        public final int maxDigits;
+        public final Rational percentage;
+
+        public SourcePrecision(Type type, int minSignificant, int maxSignificant) {
+            if (type == Type.percentage
+                    || minSignificant > maxSignificant
+                    || type == Type.significant && minSignificant < 1) {
+                // allows proleptic fractional digits
+                throw new IllegalArgumentException();
+            }
+            this.type = type;
+            this.minDelta = maxSignificant - minSignificant;
+            this.maxDigits = maxSignificant;
+            percentage = null;
+        }
+
+        public SourcePrecision(Rational percentage) {
+            this.type = Type.percentage;
+            this.percentage = percentage;
+            this.minDelta = 0;
+            this.maxDigits = 0;
+        }
+
+        public int getMinDelta() {
+            return minDelta;
+        }
+    }
+
     /**
      * A signed Rational value and its exact upper/lower bounds, with lower ≤ value ≤ upper, and
      * lower < upper. It is mutable so that it can be altered in-place, without having to create new
@@ -630,15 +617,6 @@ public class FullUnitConverter {
         private Rational upperBound;
         private boolean lowerInclusive;
         private boolean upperInclusive;
-
-        public enum PrecisionType {
-            significant,
-            fraction;
-
-            public static PrecisionType fromOrdinal(Number ordinal) {
-                return values()[ordinal.intValue()];
-            }
-        }
 
         @Override
         public boolean equals(Object obj) {
@@ -738,7 +716,7 @@ public class FullUnitConverter {
          * This can then feed into the lower-level conversion method.
          */
         public static BoundedNumber from(
-                Rational source, PrecisionType type, int maxDigits, Log log) {
+                Rational source, SourcePrecision sourcePrecision, Log log) {
             if (!source.isFinite()) {
                 return from(source, source, source);
             }
@@ -746,11 +724,14 @@ public class FullUnitConverter {
             // So for 1234, with 2 sig digits, the value is 10;
             // For 1.234 with 2 sig digits, the value is 0.01
             int firstDigitPosition =
-                    type == PrecisionType.fraction ? 0 : source.orderOfMagnitude() + 1;
-            if (log != null && type == PrecisionType.fraction) {
-                log.put("FD:" + maxDigits, "SD:" + (source.orderOfMagnitude() + 1 + maxDigits));
+                    sourcePrecision.type == Type.fraction ? 0 : source.orderOfMagnitude() + 1;
+            if (log != null && sourcePrecision.type == Type.fraction) {
+                log.put(
+                        "FD:" + sourcePrecision.maxDigits,
+                        "SD:" + (source.orderOfMagnitude() + 1 + sourcePrecision.maxDigits));
             }
-            Rational increment = Rational.getIncrement(firstDigitPosition, maxDigits);
+            Rational increment =
+                    Rational.getIncrement(firstDigitPosition, sourcePrecision.maxDigits);
 
             source = source.roundByIncrement(increment);
             Rational delta = increment.divide(Rational.TWO);
@@ -1011,192 +992,6 @@ public class FullUnitConverter {
             }
             return targetValue;
         }
-    }
-
-    /**
-     * Ugly hack because you can't get a locale from a LocalizedNumberFormatter, a Precision from a
-     * NumberFormatter, nor can you get the various settings (like minimumSignificantDigits) from a
-     * Precision, nor can you get DecimalFormatProperties from a NumberFormatter!
-     */
-    public static class HackLocalizedNumberFormatter {
-
-        private final Locale locale;
-        private final DecimalFormatProperties dfp;
-        public final LocalizedNumberFormatter lnf;
-
-        public int getMaximumFractionDigits() {
-            return dfp.getMaximumFractionDigits();
-        }
-
-        public int getMaximumSignificantDigits() {
-            return dfp.getMaximumSignificantDigits();
-        }
-
-        public int getMinimumFractionDigits() {
-            return dfp.getMinimumFractionDigits();
-        }
-
-        public int getMinimumSignificantDigits() {
-            return dfp.getMinimumSignificantDigits();
-        }
-
-        public Locale getLocale() {
-            return locale;
-        }
-
-        public LocalizedNumberFormatter getLnf() {
-            return lnf;
-        }
-
-        public HackLocalizedNumberFormatter(
-                LocalizedNumberFormatter lnf,
-                Locale locale,
-                PrecisionType precisionType,
-                int minimumSFDigits,
-                int maximumSFDigits) {
-            this(
-                    lnf.withoutLocale()
-                            .locale(locale)
-                            .precision(
-                                    precisionType == PrecisionType.significant
-                                            ? Precision.minMaxSignificantDigits(
-                                                    minimumSFDigits, maximumSFDigits)
-                                            : Precision.minMaxFraction(
-                                                    minimumSFDigits, maximumSFDigits)),
-                    locale);
-        }
-
-        public HackLocalizedNumberFormatter(LocalizedNumberFormatter lnf, Locale locale) {
-            dfp = getDecimalFormatProperties(lnf);
-            this.locale = locale;
-            this.lnf = lnf;
-        }
-
-        /** ugly hack */
-        private DecimalFormatProperties getDecimalFormatProperties(LocalizedNumberFormatter lnf) {
-            DecimalFormatProperties dfp = new DecimalFormatProperties();
-            String skeleton = lnf.toSkeleton();
-            PatternStringParser.parseToExistingProperties(skeleton, dfp);
-            return dfp;
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (!(obj instanceof HackLocalizedNumberFormatter)) return false;
-            HackLocalizedNumberFormatter that = (HackLocalizedNumberFormatter) obj;
-            return getMinimumSignificantDigits() == that.getMinimumSignificantDigits()
-                    && getMaximumSignificantDigits() == that.getMaximumSignificantDigits();
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(getMinimumSignificantDigits(), getMaximumSignificantDigits());
-        }
-
-        @Override
-        public String toString() {
-            return formatPrecision(getMinimumSignificantDigits(), getMaximumSignificantDigits());
-        }
-
-        public LocalizedNumberFormatter precision(FractionPrecision precision) {
-            return lnf.precision(precision);
-        }
-
-        public HackLocalizedNumberFormatter precision(int minSignificant, int maxSignificant) {
-            return new HackLocalizedNumberFormatter(
-                    lnf, locale, PrecisionType.significant, minSignificant, maxSignificant);
-        }
-
-        /** Locale-sensitive formatting */
-        public String formatToString(Rational finalValue) {
-            if (finalValue.denominator.signum() == 0) {
-                return finalValue == Rational.INFINITY
-                        ? "∞"
-                        : finalValue == Rational.NEGATIVE_INFINITY ? "-∞" : "NaN";
-            }
-            if (finalValue.equals(Rational.NEGATIVE_ZERO)) {
-                return "-0";
-            }
-            return lnf.format(finalValue.toBigDecimal(MathContext.DECIMAL32)).toString();
-        }
-
-        /** format all but the final value without precision, and the final with precision */
-        public String formatToString(List<Rational> values) {
-            Rational finalValue = values.get(values.size() - 1);
-            if (finalValue.denominator.signum() == 0) {
-                return finalValue.equals(Rational.INFINITY)
-                        ? "∞"
-                        : finalValue.equals(Rational.NEGATIVE_INFINITY) ? "-∞" : "NaN";
-            }
-            if (finalValue.equals(Rational.NEGATIVE_ZERO)) {
-                return "-0";
-            }
-
-            String finalFormatted =
-                    lnf.format(finalValue.toBigDecimal(MathContext.DECIMAL32)).toString();
-            if (values.size() == 1) {
-                return finalFormatted;
-            }
-            StringBuilder sb = new StringBuilder();
-            LocalizedNumberFormatter lnf2 = lnf.precision(Precision.unlimited());
-            for (int i = 0; i < values.size() - 1; ++i) {
-                if (sb.length() != 0) {
-                    sb.append(":");
-                }
-                sb.append(lnf2.format(values.get(i).toBigDecimal(MathContext.DECIMAL32)));
-            }
-            return sb.append(":").append(finalFormatted).toString();
-        }
-    }
-
-    /** preconditions are that 0 < lb < ub, and lb ≤ value ≤ ub */
-    public static Rational fewestSigDigs(
-            Rational lb,
-            boolean lbExclusive,
-            Rational value,
-            boolean ubExclusive,
-            Rational ub,
-            Log log) {
-        log.put(
-                "input",
-                Joiners.ES.join(
-                        Log.format(lb),
-                        showComp(lbExclusive),
-                        Log.format(value),
-                        showComp(ubExclusive),
-                        Log.format(ub)));
-        int UBoom = ub.orderOfMagnitude();
-        log.put("mag(UB)", UBoom);
-        Rational step = Rational.pow10(UBoom);
-        log.put("step", step);
-
-        while (true) {
-            Rational topLeqUB = ub.roundByIncrement(step, RoundingMode.HALF_EVEN);
-            log.put("topLeqUB", topLeqUB);
-            if (topLeqUB.compareTo(ub) > 0) {
-                topLeqUB = topLeqUB.subtract(step);
-                log.put("topLeqUB was > ub", topLeqUB);
-            }
-            if (geqOrGe(topLeqUB, lbExclusive, lb)) {
-                log.put("break, lb >/≥ ", topLeqUB);
-                break;
-            }
-            step = step.divide(Rational.TEN);
-            log.put("step", step);
-        }
-
-        Rational candidate = value.roundByIncrement(step, RoundingMode.HALF_EVEN);
-        log.put("candidate", candidate);
-
-        if (!geqOrGe(candidate, lbExclusive, lb)) {
-            log.put("!candidate >/≥ lb", candidate);
-            candidate = candidate.add(step);
-        } else if (!geqOrGe(ub, ubExclusive, candidate)) {
-            log.put("!up >/≥ candidate", candidate);
-            candidate = candidate.subtract(step);
-        }
-
-        return candidate;
     }
 
     private static String showComp(boolean lbExclusive) {

@@ -3,6 +3,7 @@ package org.unicode.cldr.util;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Streams;
 import com.google.common.math.BigIntegerMath;
 import com.ibm.icu.number.LocalizedNumberFormatter;
 import com.ibm.icu.number.Notation;
@@ -24,6 +25,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.unicode.cldr.util.FullUnitConverter.Log;
 
 /**
@@ -513,6 +516,10 @@ public final class Rational extends Number implements Comparable<Rational> {
         return bd.toPlainString();
     }
 
+    public String toString(int significantDigits) {
+        return toString(new MathContext(significantDigits, RoundingMode.HALF_EVEN));
+    }
+
     public String toString(FormatStyle style) {
         if (denominator.signum() == 0) {
             switch (numerator.signum()) {
@@ -802,6 +809,12 @@ public final class Rational extends Number implements Comparable<Rational> {
         public int hashCode() {
             return sequence.hashCode();
         }
+    }
+
+    public enum TargetPrecision {
+        fine,
+        semifine,
+        coarse
     }
 
     /** Standard math floor(), largest integer less than or equal to this */
@@ -1130,6 +1143,10 @@ public final class Rational extends Number implements Comparable<Rational> {
         public final String toString() {
             return significantDigits + " " + result.toString(MathContext.DECIMAL32);
         }
+
+        public final String toRounded() {
+            return result.toString(significantDigits);
+        }
     }
 
     /**
@@ -1137,27 +1154,35 @@ public final class Rational extends Number implements Comparable<Rational> {
      * rounding V to the closest value (using HALF_EVEN on ties) falls within the closed interval [V
      * - deltaL, V + deltaU] and never rounds to 0.
      *
+     * @param targetPrecision TODO
      * @param log internal for logging changes for debugging and describing examples of processing.
      * @param deltaL Lower uncertainty (V - lowerBound), strictly > 0
      * @param deltaU Upper uncertainty (upperBound - V), strictly > 0
      * @return RoundingResult containing the significant digits and the positive rounded Rational
      */
     public RoundingResult computeSignificantDigits(
-            Rational lowerBound, Rational upperBound, Log log) {
-        return computeSignificantDigits(lowerBound, true, upperBound, true, log);
+            Rational lowerBound, Rational upperBound, TargetPrecision targetPrecision, Log log) {
+        return computeSignificantDigits(lowerBound, true, upperBound, true, targetPrecision, log);
     }
 
     /**
-     * Same as {@link #computeSignificantDigits(Rational, Rational, Log)}, with explicit inclusivity
-     * for each bound so adjacent HALF_EVEN source intervals remain disjoint after affine offsets
-     * (e.g., celsius ↔ kelvin).
+     * Same as {@link #computeSignificantDigits(Rational, Rational, TargetPrecision, Log)}, with
+     * explicit inclusivity for each bound so adjacent HALF_EVEN source intervals remain disjoint
+     * after affine offsets (e.g., celsius ↔ kelvin).
+     *
+     * @param targetPrecision TODO
      */
     public RoundingResult computeSignificantDigits(
             Rational lowerBound,
             boolean lowerInclusive,
             Rational upperBound,
             boolean upperInclusive,
+            TargetPrecision targetPrecision,
             Log log) {
+        if (compareTo(lowerBound) <= 0 || compareTo(upperBound) >= 0) {
+            throw new IllegalArgumentException(
+                    "Bad bounds: " + lowerBound + ", " + this + ", " + upperBound);
+        }
         int thisMag = orderOfMagnitude();
         log.put("VMag", thisMag);
         Rational deltaL = subtract(lowerBound);
@@ -1177,25 +1202,57 @@ public final class Rational extends Number implements Comparable<Rational> {
 
         // Terminates in at most 2 iterations since
         // 0.5 * 10^(minDeltaMag - 1) < min(deltaU, deltaL)
-        while (true) {
-            log.put("Inc", increment);
-            Rational candidate = roundByIncrement(increment, RoundingMode.HALF_EVEN);
+        Rational candidate = null;
+        switch (targetPrecision) {
+            case coarse:
+                candidate = roundByIncrement(increment, RoundingMode.HALF_EVEN);
+                break;
+            case fine:
+                targetMagnitude--;
+                increment = increment.divide(TEN);
+                candidate = roundByIncrement(increment, RoundingMode.HALF_EVEN);
+                break;
+            case semifine:
+                while (true) {
+                    log.put("Inc", increment);
+                    candidate = roundByIncrement(increment, RoundingMode.HALF_EVEN);
 
-            int cmpUpper = candidate.compareTo(upperBound);
-            int cmpLower = candidate.compareTo(lowerBound);
-            boolean withinUpper = upperInclusive ? cmpUpper <= 0 : cmpUpper < 0;
-            boolean withinLower = lowerInclusive ? cmpLower >= 0 : cmpLower > 0;
-            if (withinUpper && withinLower) {
-                int sigFigs =
-                        candidate.hasZeroValue()
-                                ? Math.max(1, -targetMagnitude + 1)
-                                : (candidate.orderOfMagnitude() - targetMagnitude) + 1;
-                return new RoundingResult(sigFigs, candidate);
-            }
-            log.put("TRL", candidate);
+                    int cmpUpper = candidate.compareTo(upperBound);
+                    int cmpLower = candidate.compareTo(lowerBound);
+                    boolean withinUpper = upperInclusive ? cmpUpper <= 0 : cmpUpper < 0;
+                    boolean withinLower = lowerInclusive ? cmpLower >= 0 : cmpLower > 0;
+                    if (withinUpper && withinLower) {
+                        break;
+                    }
+                    log.put("TRL", candidate);
 
-            targetMagnitude--;
-            increment = increment.divide(TEN);
+                    targetMagnitude--;
+                    increment = increment.divide(TEN);
+                }
+                break;
         }
+        int sigFigs =
+                candidate.hasZeroValue()
+                        ? Math.max(1, -targetMagnitude + 1)
+                        : (candidate.orderOfMagnitude() - targetMagnitude) + 1;
+        return new RoundingResult(sigFigs, candidate);
+    }
+
+    public static List<Rational> fromMixed(String source) {
+        return Streams.stream(Splitters.COLON.split(source)).map(x -> Rational.of(x)).toList();
+    }
+
+    public static String toString(List<Rational> rationals, MathContext mathContext) {
+        // only apply the precision to the final item
+        return IntStream.range(0, rationals.size())
+                .mapToObj(
+                        i -> {
+                            Rational item = rationals.get(i);
+                            boolean isLast = (i == rationals.size() - 1);
+                            return isLast
+                                    ? item.toString(mathContext, true)
+                                    : item.toString(MathContext.DECIMAL32);
+                        })
+                .collect(Collectors.joining(":"));
     }
 }

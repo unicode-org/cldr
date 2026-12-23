@@ -187,6 +187,9 @@ in https://unicode-org.atlassian.net/issues/?filter=10837 = dev version -->
 [ΔDtd49]: https://www.unicode.org/cldr/charts/49/supplemental/dtd_deltas.html
 [JSON49]: https://github.com/unicode-org/cldr-json/releases/tag/49.0.0
 
+[Δ49-1]: https://unicode-org.atlassian.net/issues?jql=project%3DCLDR%0AAND%20status%3DDone%0AAND%20resolution%3DFixed%0AAND%20fixversion%20in%20(49%2C%2049.1)%0AORDER%20BY%20priority%20DESC
+[release-49-1]: https://github.com/unicode-org/cldr/releases/tag/release-49-1
+
 <!-- 48.2 release: 2026-03-17 -->
 [v48.2]: /downloads/cldr-48#482-changes
 [CLDR48.2]: https://unicode.org/Public/cldr/48.2/

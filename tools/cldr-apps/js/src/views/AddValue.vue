@@ -192,7 +192,14 @@ const { dir } = defineProps(["dir"]);
 
 function setXpathStringId(id, pathUsesUnicodeSet) {
   xpstrid.value = id;
-  insertAndShowHiddenEnabled.value = !pathUsesUnicodeSet;
+  const ENABLE_TAGS = false;
+  // TODO: effectively restore ENABLE_TAGS to true. Currently some features
+  // are disabled due to failure of getInputElement below, which used to work
+  // but now fails presumably due to recent changes in ant/vue.
+  // Reference: https://unicode-org.atlassian.net/browse/CLDR-19977
+  if (ENABLE_TAGS) {
+    insertAndShowHiddenEnabled.value = !pathUsesUnicodeSet;
+  }
 }
 
 function showModal(event) {
@@ -384,8 +391,21 @@ function getInputElement() {
   const errMessage = "Input implementation error";
   if (!input) {
     cldrNotify.error(errMessage, "Element not found");
-  } else if (!(input instanceof HTMLInputElement)) {
-    cldrNotify.error(errMessage, "Element is not an input element");
+  } else if (false && !(input instanceof HTMLInputElement)) {
+    // TODO: solve failure here. Currently some features are disabled; see insertAndShowHiddenEnabled, which
+    // must stay false until this is fixed.  This code used to work. input instanceof HTMLInputElement was true;
+    // now it is false; ant/vue changed? Reference: https://unicode-org.atlassian.net/browse/CLDR-19977
+    let chain = "";
+    let current = input;
+    while (current !== null) {
+      chain += current + " ";
+      current = Object.getPrototypeOf(current);
+    }
+    // chain = "[object Object] [object Object]" -- not very helpful
+    cldrNotify.error(
+      errMessage,
+      "Element is not an input element; prototype chain = " + chain
+    );
   }
   return input;
 }

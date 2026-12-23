@@ -1,3 +1,8 @@
 # feature_id	core_set	summary
 decimal_numbering_system_default_latn	locale=en,ar; input=-1230.05,1234567890.0	A locale whose default numbering system is latn shows numbers with the digits 0 to 9.
 decimal_numbering_system_default_other	locale=ar_EG,bn; input=-1230.05,1234567890.0	A locale with another numeric default numbering system shows numbers with the digits of that system.
+decimal_numbering_system_native	locale=ar,hi; numbering_system=native; input=-1230.05,1234567890.0	With -u-nu-native, a locale whose default numbering system is not its native one uses its native one.
+decimal_numbering_system_native_is_default	locale=en,ar_EG; numbering_system=native; input=-1230.05,1234567890.0	With -u-nu-native, a locale whose native numbering system is its default formats the same as without the keyword.
+decimal_numbering_system_latn	locale=ar_EG,bn; numbering_system=latn; input=-1230.05,1234567890.0	With -u-nu-latn, a locale whose default is its native numbering system uses the digits 0 to 9.
+decimal_numbering_system_traditional_fallback	locale=ar,hi; numbering_system=traditio; input=-1230.05,1234567890.0	With -u-nu-traditio, a locale without a traditional numbering system uses its native one.
+decimal_numbering_system_finance_fallback	locale=ar,ta; numbering_system=finance; input=-1230.05,1234567890.0	With -u-nu-finance, a locale without a finance numbering system uses its default one.

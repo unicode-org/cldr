@@ -15,6 +15,7 @@ Find columns by their header name: a new dimension adds a column before `expecte
 | Column | Meaning |
 |---|---|
 | `locale` | CLDR locale ID |
+| `numbering_system` | The value of the `-u-nu-` locale keyword: `latn`, `native`, `traditio` or `finance`. `ar_EG` with `latn` is the locale `ar-EG-u-nu-latn`. Empty means a locale without the keyword |
 | `input` | The number to format |
 | `expected` | The expected result, from ICU4J |
 | `main_feature` | The feature the row was made for, as in the file name |

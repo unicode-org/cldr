@@ -43,7 +43,24 @@ public final class FeatureRegistry {
     /** In the snippet column of {@code coverage.tsv}: the same snippet as in the row above. */
     public static final String SAME_SNIPPET = "↑↑↑↑↑";
 
-    private static final Pattern FEATURE_ID = Pattern.compile("[a-z][a-z0-9]*(?:_[a-z0-9]+)+");
+    /**
+     * A short ID: lowercase words joined by single underscores, such as {@code locale_override}.
+     */
+    static final String SHORT_ID = "[a-z][a-z0-9]*(?:_[a-z0-9]+)*";
+
+    /**
+     * A feature ID made of the spec block ID (the anchor of its TR35 heading), "__" and the short
+     * ID of the feature, such as {@code currencydecimal__compact}. A feature that combines two
+     * invariants has both of their short IDs: {@code <block>__<invariant>__<invariant>}.
+     */
+    private static final Pattern BLOCK_FEATURE_ID =
+            Pattern.compile(
+                    "[A-Za-z0-9]+(?:[-._][A-Za-z0-9]+)*__" + SHORT_ID + "(?:__" + SHORT_ID + ")?");
+
+    /** The older feature ID, which starts with the category, such as {@code currency_...}. */
+    private static final Pattern CATEGORY_FEATURE_ID =
+            Pattern.compile("[a-z][a-z0-9]*(?:_[a-z0-9]+)+");
+
     private static final Pattern CLAUSE = Pattern.compile("S\\d+\\.\\d+[a-z]?");
     private static final Pattern SPEC = Pattern.compile("tr35(?:-[A-Za-z]+)?\\.md#\\S+");
     private static final Splitter TAB = Splitter.on('\t');
@@ -53,7 +70,7 @@ public final class FeatureRegistry {
     /**
      * One row of the registry.
      *
-     * @param id the stable feature ID, such as {@code currency_decimal_separator_locale}
+     * @param id the stable feature ID, such as {@code currencydecimal__locale_override}
      * @param coreSet the values of each dimension that exercise the feature, in file order
      * @param summary one sentence that describes the behavior
      */
@@ -221,7 +238,9 @@ public final class FeatureRegistry {
     }
 
     private static void checkFeatureId(String id, String category, String where) {
-        if (!FEATURE_ID.matcher(id).matches() || !id.startsWith(category + "_")) {
+        boolean block = BLOCK_FEATURE_ID.matcher(id).matches();
+        boolean older = CATEGORY_FEATURE_ID.matcher(id).matches() && id.startsWith(category + "_");
+        if (!block && !older) {
             throw new IllegalArgumentException(where + ": invalid feature ID: " + id);
         }
     }

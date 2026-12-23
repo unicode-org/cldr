@@ -32,7 +32,7 @@ import org.unicode.cldr.util.CLDRFile;
  * combination of the feature's core set and the value that ICU4J formats for it.
  *
  * <p>The generator only has the dimensions and values that some feature needs. Comments name the
- * features and clauses (such as S1.1b) that need them.
+ * features that need them.
  */
 public class GenerateCurrencyFeatureTestData {
     /** The test data category, which is also the name of its directory. */
@@ -70,7 +70,7 @@ public class GenerateCurrencyFeatureTestData {
 
     /** The type of {@code <currencyFormatLength>}. The default is the non-compact format. */
     public enum CurrencyFormatLength implements Labeled {
-        // currency_decimal_separator_locale_compact (S1.1b)
+        // currencydecimal__compact
         SHORT("short", Notation.compactShort());
 
         private final String label;
@@ -90,11 +90,11 @@ public class GenerateCurrencyFeatureTestData {
     /** How the currency is shown. The default is {@code symbol}. */
     public enum CurrencyDisplay implements Labeled {
         SYMBOL("symbol", UnitWidth.SHORT),
-        // currency_decimal_separator_locale (S1.1a)
+        // currencydecimal__locale_override
         SYMBOL_NARROW("symbolNarrow", UnitWidth.NARROW),
-        // currency_decimal_separator_locale (S1.1a)
+        // currencydecimal__locale_override
         CODE("code", UnitWidth.ISO_CODE),
-        // currency_decimal_separator_locale_name (S1.1c, S9.8c)
+        // currencydecimal__display_name (also clause S9.8c)
         NAME("name", UnitWidth.FULL_NAME);
 
         private final String label;
@@ -237,15 +237,15 @@ public class GenerateCurrencyFeatureTestData {
 
     private static String decimalSeparatorFeature(TestCase testCase, boolean compact) {
         if (localeSymbol(testCase.get(Dimension.LOCALE), "currencyDecimal") == null) {
-            return "currency_decimal_separator_regular"; // S1.2
+            return "currencydecimal__default";
         }
         if (compact) {
-            return "currency_decimal_separator_locale_compact"; // S1.1b
+            return "currencydecimal__compact";
         }
         if (testCase.get(Dimension.CURRENCY_DISPLAY).equals(CurrencyDisplay.NAME.label)) {
-            return "currency_decimal_separator_locale_name"; // S1.1c, S9.8c
+            return "currencydecimal__display_name"; // also clause S9.8c
         }
-        return "currency_decimal_separator_locale"; // S1.1a
+        return "currencydecimal__locale_override";
     }
 
     /**

@@ -24,21 +24,21 @@ public class TestCurrencyFeatureFormat {
     @Test
     public void testCompactAmountWithoutDecimalSeparator() {
         assertRejected(
-                "currency_decimal_separator_locale_compact",
+                "currencydecimal__compact",
                 "locale=fr_CH; currency=EUR; currency_format_length=short; input=1230,1000");
     }
 
     @Test
     public void testShortFormatWithoutCompactSuffix() {
         assertRejected(
-                "currency_decimal_separator_locale_compact",
+                "currencydecimal__compact",
                 "locale=fr_CH; currency=EUR; currency_format_length=short; input=1.2");
     }
 
     @Test
     public void testSymbolInsteadOfDisplayName() {
         assertRejected(
-                "currency_decimal_separator_locale_name",
+                "currencydecimal__display_name",
                 "locale=fr_CH; currency=EUR; currency_display=symbol; input=1.2");
     }
 

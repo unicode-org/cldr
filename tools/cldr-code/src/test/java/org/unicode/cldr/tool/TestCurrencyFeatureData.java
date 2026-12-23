@@ -45,20 +45,18 @@ public class TestCurrencyFeatureData {
     private final Map<String, Consumer<Feature>> guards =
             ImmutableMap.<String, Consumer<Feature>>builder()
                     .put(
-                            "currency_decimal_separator_locale",
+                            "currencydecimal__locale_override",
                             f -> assertOwnSymbol(f, "currencyDecimal", "decimal"))
                     .put(
-                            "currency_decimal_separator_locale_compact",
+                            "currencydecimal__compact",
                             f -> {
                                 assertOwnSymbol(f, "currencyDecimal", "decimal");
                                 assertCompactPatterns(f);
                             })
                     .put(
-                            "currency_decimal_separator_locale_name",
+                            "currencydecimal__display_name",
                             f -> assertOwnSymbol(f, "currencyDecimal", "decimal"))
-                    .put(
-                            "currency_decimal_separator_regular",
-                            f -> assertNoSymbol(f, "currencyDecimal"))
+                    .put("currencydecimal__default", f -> assertNoSymbol(f, "currencyDecimal"))
                     .build();
 
     @Test

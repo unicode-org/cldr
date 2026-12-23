@@ -71,6 +71,7 @@ public class IsoCurrencyParser {
                     .put("MARSHALL ISLANDS (THE)", "MH")
                     .put("MACEDONIA (THE FORMER YUGOSLAV REPUBLIC OF)", "MK")
                     .put("NORTHERN MARIANA ISLANDS (THE)", "MP")
+                    .put("NAURU", "NR")
                     .put("NETHERLANDS (THE)", "NL")
                     .put("NIGER (THE)", "NE")
                     .put("PHILIPPINES (THE)", "PH")

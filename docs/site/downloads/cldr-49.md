@@ -7,6 +7,7 @@ title: CLDR 49 Release Note
 | No. |    Date    | Rel. Note |  Data  |  Charts  | Spec |   Delta  | GitHub Tag | Delta DTD | CLDR JSON |
 |:---:|:----------:|:---------:|:------:|:--------:|:------------:|:---:|:----------:|:---------:|:---------:|
 |  49 | 2026-10-22 | [v49] | [CLDR49] | [Charts49] | [Spec49] | [Δ49] | [release-49] | [ΔDtd49] | [JSON49] |
+|  49.1 | 2026-10-22 | [v49] | [49.1](https://unicode.org/Public/cldr/49.1/) | [Charts49] | [Spec49] | [Δ49.1] | [release-49-1] | [ΔDtd49] | [49.1.0](https://github.com/unicode-org/cldr-json/releases/tag/49.1.0) |
 
 ## Overview
 
@@ -45,6 +46,15 @@ Note: Some features are in *Technical Preview*,
 while others were included in dot releases of 48 and may be new for implementers that didn't update beyond version 48.0.
 
 For more details, see below.
+
+### 49.1 Changes
+This version has 2 changes:
+1. **Incorrect use of week-based year (Y) in date patterns.** For the locales affected, the bug will cause a few formats in a few locales to display with the wrong year,
+for formatted dates within a few days of Jan 1 each year.
+For example, for German it only affects a Gregorian data format that uses the era and weekday: 2027-01-01 in German appeared as ”1 Januar **2026** n. Chr., Fr.”
+For details, see [CLDR-19873](https://unicode-org.atlassian.net/browse/CLDR-19873)
+2. **LICENSE: restore the Unicode License to be contiguous** This fixes a problem that made some license compliance checkers fail.
+For details, see [CLDR-19911](https://unicode-org.atlassian.net/browse/CLDR-19911).
 
 ### Locale Coverage Status
 
@@ -275,7 +285,9 @@ For web pages with different views of CLDR data, see [http://cldr.unicode.org/in
 [Charts49]: https://unicode.org/cldr/charts/49
 [Spec49]: https://www.unicode.org/reports/tr35/tr35-79/tr35.html
 [Δ49]: https://unicode-org.atlassian.net/issues?jql=project%3DCLDR%0AAND%20status%3DDone%0AAND%20resolution%3DFixed%0AAND%20fixversion%3D49%0AORDER%20BY%20priority%20DESC
+[Δ49.1]: https://unicode-org.atlassian.net/issues?jql=project%3DCLDR%0AAND%20status%3DDone%0AAND%20resolution%3DFixed%0AAND%20fixversion%20in%20(49%2C%2049.1)%0AORDER%20BY%20priority%20DESC
 [release-49]: https://github.com/unicode-org/cldr/releases/tag/release-49
+[release-49-1]: https://github.com/unicode-org/cldr/releases/tag/release-49-1
 [ΔDtd49]: https://www.unicode.org/cldr/charts/49/supplemental/dtd_deltas.html
 [JSON49]: https://github.com/unicode-org/cldr-json/releases/tag/49.0.0
 

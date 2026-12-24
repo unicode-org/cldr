@@ -7,7 +7,7 @@ title: CLDR 49 Release Note
 | No. |    Date    | Rel. Note |  Data  |  Charts  | Spec |   Delta  | GitHub Tag | Delta DTD | CLDR JSON |
 |:---:|:----------:|:---------:|:------:|:--------:|:------------:|:---:|:----------:|:---------:|:---------:|
 |  49 | 2026-10-22 | [v49] | [CLDR49] | [Charts49] | [Spec49] | [Δ49] | [release-49] | [ΔDtd49] | [JSON49] |
-|  49.1 | 2026-10-22 | [v49] | [49.1](https://unicode.org/Public/cldr/49.1/) | [Charts49] | [Spec49] | [Δ49.1] | [release-49-1] | [ΔDtd49] | [JSON49] |
+|  49.1 | 2026-10-22 | [v49] | [49.1](https://unicode.org/Public/cldr/49.1/) | [Charts49] | [Spec49] | [Δ49.1] | [release-49-1] | [ΔDtd49] | [49.1.0](https://github.com/unicode-org/cldr-json/releases/tag/49.1.0) |
 
 ## Overview
 

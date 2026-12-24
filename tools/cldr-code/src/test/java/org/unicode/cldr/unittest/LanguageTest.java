@@ -101,6 +101,9 @@ public class LanguageTest extends TestFmwk {
         LanguageTagParser parser = new LanguageTagParser();
         Map<String, Counter2<String>> scriptToLanguageCounter = new TreeMap<>();
         for (String language : supplementalDataInfo.getLanguagesForTerritoriesPopulationData()) {
+            if (language.equals("und")) {
+                continue; // territories without any language, such as AQ
+            }
             String script = parser.set(language).getScript();
             String base = parser.getLanguage();
             if (script.isEmpty()) {

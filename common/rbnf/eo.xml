@@ -46,8 +46,25 @@ x.x: << komo >>;
 1000000000000000: biliardo[ >>];
 2000000000000000: << biliardoj[ >>];
 1000000000000000000: =#,##0=;
+%%cardinal-hyphenated:
+0: =%spellout-cardinal=;
+10: dek[->>];
+20: <<dek[->>];
+100: cent[->>];
+200: <<cent[->>];
+1000: mil[->>];
+2000: <<-mil[->>];
 %spellout-ordinal:
-0: =%spellout-cardinal=a;
+0: =%%cardinal-hyphenated=a;
+1000000: [miliono->>|miliona];
+2000000: <%%cardinal-hyphenated<-[milionoj->>|miliona];
+1000000000: [miliardo->>|miliarda];
+2000000000: <%%cardinal-hyphenated<-[miliardoj->>|miliarda];
+1000000000000: [biliono->>|biliona];
+2000000000000: <%%cardinal-hyphenated<-[bilionoj->>|biliona];
+1000000000000000: [biliardo->>|biliarda];
+2000000000000000: <%%cardinal-hyphenated<-[biliardoj->>|biliarda];
+1000000000000000000: =%spellout-cardinal=a;
 ]]></rbnfRules>
         </rulesetGrouping>
     </rbnf>

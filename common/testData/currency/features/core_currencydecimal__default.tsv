@@ -1,0 +1,13 @@
+# locale	currency	currency_format_length	currency_display	input	expected	main_feature	other_features
+en	EUR		symbol	1.2	€1.20	currencydecimal__default	
+en	EUR		symbol	-1230.05	-€1,230.05	currencydecimal__default	
+en	USD		symbol	1.2	$1.20	currencydecimal__default	
+en	USD		symbol	-1230.05	-$1,230.05	currencydecimal__default	
+de	EUR		symbol	1.2	1,20 €	currencydecimal__default	
+de	EUR		symbol	-1230.05	-1.230,05 €	currencydecimal__default	
+de	USD		symbol	1.2	1,20 $	currencydecimal__default	
+de	USD		symbol	-1230.05	-1.230,05 $	currencydecimal__default	
+ar_EG	EUR		symbol	1.2	‏١٫٢٠ €	currencydecimal__default	
+ar_EG	EUR		symbol	-1230.05	؜-‏١٬٢٣٠٫٠٥ €	currencydecimal__default	
+ar_EG	USD		symbol	1.2	‏١٫٢٠ US$	currencydecimal__default	
+ar_EG	USD		symbol	-1230.05	؜-‏١٬٢٣٠٫٠٥ US$	currencydecimal__default	

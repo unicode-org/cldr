@@ -188,6 +188,19 @@
 				<version>${junit.jupiter.version}</version>
 				<scope>test</scope>
 			</dependency>
+			<!-- parallel spec of the feature-based test data, in two formats until one is chosen -->
+			<dependency>
+				<groupId>org.snakeyaml</groupId>
+				<artifactId>snakeyaml-engine</artifactId>
+				<version>2.9</version>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.tomlj</groupId>
+				<artifactId>tomlj</artifactId>
+				<version>1.1.1</version>
+				<scope>test</scope>
+			</dependency>
 			<dependency>
 				<groupId>org.mybatis</groupId>
 				<artifactId>mybatis</artifactId>

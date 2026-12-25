@@ -10,7 +10,6 @@ import com.ibm.icu.util.ICUUncheckedIOException;
 import com.ibm.icu.util.Output;
 import com.ibm.icu.util.ULocale;
 import java.io.IOException;
-import java.math.BigInteger;
 import java.math.MathContext;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -359,12 +358,10 @@ public class GenerateUnitTestData {
                 formattedUnit.append(TEST_SEP);
             }
             if (remaining != 0) {
-                BigInteger floor = sample.floor();
+                Rational floor = sample.floor();
                 formattedUnit.append(floor + TEST_SEP + unit);
                 // convert back to base unit
-                sampleBaseValue =
-                        converter.convert(
-                                sample.subtract(Rational.of(floor)), unit, baseUnit, false);
+                sampleBaseValue = converter.convert(sample.subtract(floor), unit, baseUnit, false);
             } else {
                 formattedUnit.append(sample + TEST_SEP + sample.doubleValue() + TEST_SEP + unit);
             }

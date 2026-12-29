@@ -15,6 +15,10 @@ For terms of use, see http://www.unicode.org/copyright.html
 		<unitIdComponent type="and" values="and"/>
 		<unitIdComponent type="per" values="per"/>
     </unitIdComponents>
+    <!-- Warning, the notation for values and factors gives / higher precedence than *, 
+    so ft3_to_m3/12*12*12 is equalvalent to ft3_to_m3/(12*12*12). 
+    This follows the notation unit ID notation, 
+    where meter-kilogram-per-ampere-second means (meter * kilogram) / (ampere * second).-->
     <unitPrefixes>
 		<unitPrefix type='quecto' symbol='q' power10='-30'/>
 		<unitPrefix type='ronto' symbol='r' power10='-27'/>
@@ -67,10 +71,10 @@ For terms of use, see http://www.unicode.org/copyright.html
         <unitConstant constant="tsubo_to_m2" value="400/121" description="https://en.wikipedia.org/wiki/Japanese_units_of_measurement"/>
         <unitConstant constant="shaku_to_m" value="10/33" description=""/>
         
-        <unitConstant constant="gravity" value="9.80665"/>
+        <unitConstant constant="gravity" value="9.80665" description='“little g”: exact value, https://physics.nist.gov/cgi-bin/cuu/Value?gn'/>
         <unitConstant constant="PI" value="1068966896/340262731" status='approximate' description='16th continued fraction convergent of π, with 32-bit signed integers: ~17 decimal places'/>
         <!--<unitConstant constant="PI" value="2646693125139304345/842468587426513207" status='approximate' description='35th convergent, with 64-bit signed integers: ~37 decimal places'/> -->
-        <unitConstant constant="G" value="6.67408E-11" status='approximate' description="https://arxiv.org/pdf/1510.07674.pdf see 2014 CODATA"/>
+        <unitConstant constant="G" value="6.67430E-11" status='approximate' description="https://physics.nist.gov/cgi-bin/cuu/Value?bg|search_for=universal_in! see 2022 CODATA"/>
         <unitConstant constant="AMU" value="1.66053906892E-27" status='approximate' description="https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-5-units-outside-si#table7"/>
     </unitConstants>
     <unitQuantities> 
@@ -179,7 +183,7 @@ For terms of use, see http://www.unicode.org/copyright.html
         <convertUnit source='pinch' baseUnit='cubic-meter' factor='gal_to_m3/128*96' systems="ussystem"/>
         <convertUnit source='dessert-spoon' baseUnit='cubic-meter' factor='gal_to_m3/128*3' systems="ussystem"/>
         <convertUnit source='dessert-spoon-imperial' baseUnit='cubic-meter' factor='gal_imp_to_m3/160*4' systems="uksystem"/>
-        <convertUnit source='dram' baseUnit='cubic-meter' factor='gal_to_m3/128*10' systems="ussystem"/>
+        <convertUnit source='dram' baseUnit='cubic-meter' factor='gal_to_m3/128*8' systems="ussystem"/>
         <convertUnit source='teaspoon' baseUnit='cubic-meter' factor='gal_to_m3/16*48' systems="ussystem"/>
         <convertUnit source='tablespoon' baseUnit='cubic-meter' factor='gal_to_m3/256' systems="ussystem"/>
         <convertUnit source='fluid-ounce-metric' baseUnit='cubic-meter' factor='0.03*0.001' systems="metric_adjacent"/>

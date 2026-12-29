@@ -798,13 +798,13 @@ public class TestUnits extends TestFmwkPlus {
             assertEquals("0/0", Rational.NaN, Rational.NaN.add(something));
             assertEquals("0/0", Rational.NaN, Rational.NaN.subtract(something));
             assertEquals("0/0", Rational.NaN, Rational.NaN.divide(something));
-            assertEquals("0/0", Rational.NaN, Rational.NaN.add(something));
+            assertEquals("0/0", Rational.NaN, Rational.NaN.multiply(something));
             assertEquals("0/0", Rational.NaN, Rational.NaN.negate());
 
             assertEquals("0/0", Rational.NaN, something.add(Rational.NaN));
             assertEquals("0/0", Rational.NaN, something.subtract(Rational.NaN));
             assertEquals("0/0", Rational.NaN, something.divide(Rational.NaN));
-            assertEquals("0/0", Rational.NaN, something.add(Rational.NaN));
+            assertEquals("0/0", Rational.NaN, something.multiply(Rational.NaN));
         }
         assertEquals("0/0", Rational.NaN, Rational.ZERO.divide(Rational.ZERO));
         assertEquals("INF-INF", Rational.NaN, Rational.INFINITY.subtract(Rational.INFINITY));
@@ -824,6 +824,7 @@ public class TestUnits extends TestFmwkPlus {
         assertEquals("", a3_5, parser.parse("6/10"));
 
         assertEquals("", a3_5, parser.parse("0.06/0.10"));
+        assertEquals("", a3_5, parser.parse("0.006/0.10*0.1"));
 
         assertEquals("", Rational.of(381, 1250), parser.parse("ft_to_m"));
         assertEquals(
@@ -1026,7 +1027,9 @@ public class TestUnits extends TestFmwkPlus {
         for (String unit : CORE_TO_TYPE.keySet()) {
             if (!STILL_RECOGNIZED_SIMPLES.contains(unit)) {
                 for (String part : unit.split("-")) {
-                    assertTrue(unit + " has no parts < 2 in length", part.length() > 2);
+                    assertTrue(
+                            unit + " has length(subtag) > 2 (barring exceptions like g-force)",
+                            part.length() > 2);
                     assertTrue(
                             unit + " has only allowed characters",
                             ALLOWED_IN_COMPONENT.containsAll(part));

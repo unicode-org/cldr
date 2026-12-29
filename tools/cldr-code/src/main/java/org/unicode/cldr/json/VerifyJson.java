@@ -44,12 +44,16 @@ public class VerifyJson {
     private final String DESTDIR;
     // items above this coverage level will be skipped.
     private final Level maxLevel;
+    private final boolean fullNumbers;
+    private final boolean skipNumberAliases;
 
     public VerifyJson(Options options) {
         this.options = options;
         // TODO CLDR-13978: verbose as an option
         this.DESTDIR = options.get("destdir").getValue();
         this.maxLevel = Level.fromString(options.get("coverage").getValue());
+        this.fullNumbers = Boolean.parseBoolean(options.get("fullnumbers").getValue());
+        this.skipNumberAliases = Boolean.parseBoolean(options.get("skipNumberAliases").getValue());
     }
 
     public static class NestedJsonPath {
@@ -136,8 +140,14 @@ public class VerifyJson {
                                 "fullnumbers",
                                 'n',
                                 "(true|false)",
-                                "false",
-                                "Whether the output JSON should output data for all numbering systems, even those not used in the locale");
+                                "true",
+                                "Whether the output JSON should output data for all numbering systems, even those not used in the locale")
+                        .add(
+                                "skipNumberAliases",
+                                'a',
+                                "(true|false)",
+                                "true",
+                                "When fullnumbers is true, skip non-active numbering systems that only exist via aliases");
 
         options.parse(args, true);
 
@@ -266,7 +276,8 @@ public class VerifyJson {
                         + readFiles.size());
 
         Set<String> missingValues = new HashSet<>();
-        Set<String> activeNumberingSystems = Ldml2JsonConverter.getActiveNumberingSystems(f);
+        Set<String> includedNumberingSystems =
+                Ldml2JsonConverter.getIncludedNumberingSystems(f, fullNumbers, skipNumberAliases);
         // TODO CLDR-13978: COPYPASTA from Ldml2JsonConverter
         Matcher noNumberingSystemMatcher = LdmlConvertRules.NO_NUMBERING_SYSTEM_PATTERN.matcher("");
         Matcher numberingSystemMatcher = LdmlConvertRules.NUMBERING_SYSTEM_PATTERN.matcher("");
@@ -281,7 +292,6 @@ public class VerifyJson {
 
             final CLDRFile file = f;
             final boolean resolve = true;
-            final boolean fullNumbers = false;
 
             // TODO CLDR-13978: COPYPASTA from Ldml2JsonConverter
 
@@ -307,9 +317,9 @@ public class VerifyJson {
 
             // Filter out non-active numbering systems data unless fullNumbers is specified.
             numberingSystemMatcher.reset(fullPath);
-            if (numberingSystemMatcher.matches() && !fullNumbers) {
+            if (numberingSystemMatcher.matches() && includedNumberingSystems != null) {
                 final String currentNS = getNumberingSystem(fullPath);
-                if (currentNS != null && !activeNumberingSystems.contains(currentNS)) {
+                if (currentNS != null && !includedNumberingSystems.contains(currentNS)) {
                     continue;
                 }
             }

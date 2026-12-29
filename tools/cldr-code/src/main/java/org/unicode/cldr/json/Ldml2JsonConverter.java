@@ -252,8 +252,14 @@ public class Ldml2JsonConverter {
                             "fullnumbers",
                             'n',
                             "(true|false)",
-                            "false",
+                            "true",
                             "Whether the output JSON should output data for all numbering systems, even those not used in the locale")
+                    .add(
+                            "skipNumberAliases",
+                            'a',
+                            "(true|false)",
+                            "true",
+                            "When fullnumbers is true, skip non-active numbering systems that only exist via aliases")
                     .add(
                             "other",
                             'o',
@@ -334,6 +340,7 @@ public class Ldml2JsonConverter {
                         options.get("destdir").getValue(),
                         runType,
                         Boolean.parseBoolean(options.get("fullnumbers").getValue()),
+                        Boolean.parseBoolean(options.get("skipNumberAliases").getValue()),
                         Boolean.parseBoolean(options.get("resolved").getValue()),
                         options.get("coverage").getValue(),
                         options.get("match").getValue(),
@@ -359,6 +366,8 @@ public class Ldml2JsonConverter {
     // Whether data in main should output all numbering systems, even those not in use in the
     // locale.
     private boolean fullNumbers;
+    // When fullNumbers is true, skip non-active numbering systems that only exist via aliases.
+    private boolean skipNumberAliases;
     // Whether data in main should be resolved for output.
     private boolean resolve;
     // Used to match specific locales for output
@@ -400,6 +409,7 @@ public class Ldml2JsonConverter {
             String outputDir,
             String runType,
             boolean fullNumbers,
+            boolean skipNumberAliases,
             boolean resolve,
             String coverage,
             String match,
@@ -425,6 +435,7 @@ public class Ldml2JsonConverter {
                     e);
         }
         this.fullNumbers = fullNumbers;
+        this.skipNumberAliases = skipNumberAliases;
         this.resolve = resolve;
         this.match = match;
         this.writePackages = writePackages;
@@ -565,6 +576,79 @@ public class Ldml2JsonConverter {
         return activeNumberingSystems;
     }
 
+    /**
+     * Determine which numbering systems should be included for a CLDRFile.
+     *
+     * @return the set of numbering system IDs to include, or {@code null} if all numbering systems
+     *     should be included without filtering ({@code fullNumbers && !skipNumberAliases}).
+     */
+    public static Set<String> getIncludedNumberingSystems(
+            CLDRFile file, boolean fullNumbers, boolean skipNumberAliases) {
+        if (fullNumbers && !skipNumberAliases) {
+            return null;
+        }
+        Set<String> included = getActiveNumberingSystems(file);
+        if (!fullNumbers) {
+            return included;
+        }
+        Matcher numberingSystemMatcher = LdmlConvertRules.NUMBERING_SYSTEM_PATTERN.matcher("");
+        boolean isRoot = XMLSource.ROOT_ID.equals(file.getLocaleID());
+        if (file.isResolved()) {
+            CLDRFile.Status status = new CLDRFile.Status();
+            for (Iterator<String> it = file.iteratorWithoutExtras("//ldml/numbers/", null);
+                    it.hasNext(); ) {
+                String path = it.next();
+                if (path.endsWith("/alias") || !numberingSystemMatcher.reset(path).matches()) {
+                    continue;
+                }
+                String currentNS = getNumberingSystem(path);
+                if (currentNS == null || currentNS.isEmpty() || included.contains(currentNS)) {
+                    continue;
+                }
+                if (isFallbackValue(file, path)) {
+                    continue;
+                }
+                String value = file.getWinningValue(path);
+                if (value == null || CldrUtility.NO_INHERITANCE_MARKER.equals(value)) {
+                    continue;
+                }
+                String sourceLocale = file.getSourceLocaleID(path, status);
+                if (sourceLocale == null
+                        || XMLSource.CODE_FALLBACK_ID.equals(sourceLocale)
+                        || status.pathWhereFound == null) {
+                    continue;
+                }
+                if (!isRoot && XMLSource.ROOT_ID.equals(sourceLocale)) {
+                    continue;
+                }
+                if (status.pathWhereFound.startsWith("//ldml/numbers/")
+                        && currentNS.equals(getNumberingSystem(status.pathWhereFound))) {
+                    included.add(currentNS);
+                }
+            }
+        } else {
+            for (Iterator<String> it = file.iteratorWithoutExtras("//ldml/numbers/", null);
+                    it.hasNext(); ) {
+                String path = it.next();
+                if (path.endsWith("/alias") || !numberingSystemMatcher.reset(path).matches()) {
+                    continue;
+                }
+                String currentNS = getNumberingSystem(path);
+                if (currentNS == null || currentNS.isEmpty() || included.contains(currentNS)) {
+                    continue;
+                }
+                String value = file.getWinningValue(path);
+                if (value == null
+                        || CldrUtility.INHERITANCE_MARKER.equals(value)
+                        || CldrUtility.NO_INHERITANCE_MARKER.equals(value)) {
+                    continue;
+                }
+                included.add(currentNS);
+            }
+        }
+        return included;
+    }
+
     public static String getNumberingSystem(final String fullPath) {
         XPathParts xpp = XPathParts.getFrozenInstance(fullPath);
         String currentNS = xpp.getAttributeValue(2, "numberSystem");
@@ -593,7 +677,8 @@ public class Ldml2JsonConverter {
             SupplementalDataInfo sdi)
             throws IOException, ParseException {
         final Map<JSONSection, List<CldrItem>> sectionItems = new TreeMap<>();
-        final Set<String> activeNumberingSystems = getActiveNumberingSystems(file);
+        final Set<String> includedNumberingSystems =
+                getIncludedNumberingSystems(file, fullNumbers, skipNumberAliases);
         String locID = file.getLocaleID();
         Matcher noNumberingSystemMatcher = LdmlConvertRules.NO_NUMBERING_SYSTEM_PATTERN.matcher("");
         Matcher numberingSystemMatcher = LdmlConvertRules.NUMBERING_SYSTEM_PATTERN.matcher("");
@@ -654,9 +739,9 @@ public class Ldml2JsonConverter {
 
             // Filter out non-active numbering systems data unless fullNumbers is specified.
             numberingSystemMatcher.reset(fullPath);
-            if (numberingSystemMatcher.matches() && !fullNumbers) {
+            if (numberingSystemMatcher.matches() && includedNumberingSystems != null) {
                 final String currentNS = getNumberingSystem(fullPath);
-                if (currentNS != null && !activeNumberingSystems.contains(currentNS)) {
+                if (currentNS != null && !includedNumberingSystems.contains(currentNS)) {
                     continue;
                 }
             }

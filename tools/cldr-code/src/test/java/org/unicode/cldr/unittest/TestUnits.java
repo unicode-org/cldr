@@ -36,7 +36,6 @@ import com.ibm.icu.util.Measure;
 import com.ibm.icu.util.MeasureUnit;
 import com.ibm.icu.util.Output;
 import com.ibm.icu.util.ULocale;
-
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -2095,7 +2094,7 @@ public class TestUnits extends TestFmwkPlus {
         }
 
         // Check units not in NIST
-        
+
         try (BufferedReader in = CldrUtility.getUTF8Data("external/nistAddendum.txt")) {
             try (Stream<String> s = in.lines()) {
                 for (String line : (Iterable<String>) s::iterator) {
@@ -2107,15 +2106,24 @@ public class TestUnits extends TestFmwkPlus {
                     String targetUnit = parts.get(1);
                     Rational testFactor = Rational.of(parts.get(2));
                     String pageDescription = parts.get(3);
-                    Rational cldrResult = converter.convert(Rational.ONE, sourceUnit, targetUnit, false);
+                    Rational cldrResult =
+                            converter.convert(Rational.ONE, sourceUnit, targetUnit, false);
                     // check that the factor is right for converting source to target units
-                    if (assertTrue(sourceUnit + "->" + targetUnit + ", exp=" + testFactor + ", act=" + cldrResult, cldrResult.approximatelyEquals(testFactor))) {
+                    if (assertTrue(
+                            sourceUnit
+                                    + "->"
+                                    + targetUnit
+                                    + ", exp="
+                                    + testFactor
+                                    + ", act="
+                                    + cldrResult,
+                            cldrResult.approximatelyEquals(testFactor))) {
                         remainingCldrUnits.remove(sourceUnit);
                     }
                 }
             }
         }
-        
+
         // check for missing external data
 
         int unitsWithoutExternalCheck = 0;
@@ -4955,7 +4963,7 @@ public class TestUnits extends TestFmwkPlus {
                     }
                 }
                 if (SHOW_UNITS) {
-                	System.out.println(Joiners.TAB.join(locale, unit, Joiners.TAB.join(results)));
+                    System.out.println(Joiners.TAB.join(locale, unit, Joiners.TAB.join(results)));
                 }
             }
         }

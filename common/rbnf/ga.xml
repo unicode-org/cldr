@@ -31,17 +31,11 @@ x.x: << pointe >>;
 8: a hocht;
 9: a naoi;
 10: a deich;
-11: >> $(cardinal,two{dhéag}other{déag})$;
-20: fiche[ >>];
-30: tríocha[ >>];
-40: daichead[ >>];
-50: caoga[ >>];
-60: seasca[ >>];
-70: seachtó[ >>];
-80: ochtó[ >>];
-90: nócha[ >>];
-100: céad[ is >>];
-200: <%%spellout-cardinal-attributive< $(cardinal,many{gcéad}other{chéad})$[ is >>];
+11: >> déag;
+12: >> dhéag;
+13: >> déag;
+20: <%%tens<[ >>];
+100: <%%hundreds<[ is >>];
 1000: <%%thousands<[ >>];
 1000000: <%%millions<[ >>];
 1000000000: <%%billions<[ >>];
@@ -62,13 +56,11 @@ x.x: << pointe >>;
 8: ocht;
 9: naoi;
 10: deich;
-11: >> $(cardinal,two{dhéag}other{déag})$;
+11: >> déag;
+12: >> dhéag;
+13: >> déag;
 20: =%spellout-numbering=;
-%%is-number-attributive:
-0: [ | is ]=%%spellout-cardinal-attributive=;
 %%spellout-cardinal-attributive:
-0: náid;
-1: aon;
 2: dhá;
 3: trí;
 4: ceithre;
@@ -78,53 +70,73 @@ x.x: << pointe >>;
 8: ocht;
 9: naoi;
 10: deich;
-11: >> $(cardinal,two{dhéag}other{déag})$;
-20: fiche[ is >>];
-30: tríocha[ is >>];
-40: daichead[ is >>];
-50: caoga[ is >>];
-60: seasca[ is >>];
-70: seachtó[ is >>];
-80: ochtó[ is >>];
-90: nócha[ is >>];
-100: céad[ is >>];
-200: <%%spellout-cardinal-attributive< $(cardinal,many{gcéad}other{chéad})$[>%%is-number-attributive>];
-1000: =%spellout-numbering=;
+%%tens:
+2: fiche;
+3: tríocha;
+4: daichead;
+5: caoga;
+6: seasca;
+7: seachtó;
+8: ochtó;
+9: nócha;
+%%hundreds:
+1: céad;
+2: =%%spellout-cardinal-attributive= $(cardinal,many{gcéad}other{chéad})$;
 %%thousands:
 1: míle;
 2: =%%spellout-cardinal-attributive= $(cardinal,many{míle}other{mhíle})$;
-11: >%%spellout-cardinal-attributive> mhíle dhéag;
-20: =%%spellout-cardinal-attributive= mhíle;
-100: céad [>>|míle];
-200: <%%spellout-cardinal-attributive< $(cardinal,many{gcéad}other{chéad})$ [>>|míle];
+11: aon mhíle dhéag;
+12: >> dhéag;
+20: <%%tens< [>%%is-thousands>|míle];
+100: <%%hundreds< [>%%is-thousands>|míle];
+%%is-thousands:
+1: is aon mhíle;
+2: is =%%thousands=;
+20: [<%%tens< >>|is <%%tens< míle];
 %%millions:
 1: milliún;
 2: =%%spellout-cardinal-attributive= $(cardinal,many{milliún}other{mhilliún})$;
-11: >%%spellout-cardinal-attributive> mhilliún dhéag;
-20: =%%spellout-cardinal-attributive= mhilliún;
-100: céad [>>|milliún];
-200: <%%spellout-cardinal-attributive< $(cardinal,many{gcéad}other{chéad})$ [>>|milliún];
+11: aon mhilliún déag;
+12: >> déag;
+20: <%%tens< [>%%is-millions>|milliún];
+100: <%%hundreds< [>%%is-millions>|milliún];
+%%is-millions:
+1: is aon mhilliún;
+2: is =%%millions=;
+20: [<%%tens< >>|is <%%tens< milliún];
 %%billions:
 1: billiún;
-2: =%%spellout-cardinal-attributive= billiún;
-11: >%%spellout-cardinal-attributive> billiún déag;
-20: =%%spellout-cardinal-attributive= billiún;
-100: céad [>>|billiún];
-200: <%%spellout-cardinal-attributive< $(cardinal,many{gcéad}other{chéad})$ [>>|billiún];
+2: =%%spellout-cardinal-attributive= $(cardinal,many{mbilliún}other{bhilliún})$;
+11: aon bhilliún déag;
+12: >> déag;
+20: <%%tens< [>%%is-billions>|billiún];
+100: <%%hundreds< [>%%is-billions>|billiún];
+%%is-billions:
+1: is aon bhilliún;
+2: is =%%billions=;
+20: [<%%tens< >>|is <%%tens< billiún];
 %%trillions:
-1: thrilliún;
+1: trilliún;
 2: =%%spellout-cardinal-attributive= $(cardinal,many{dtrilliún}other{thrilliún})$;
-11: >%%spellout-cardinal-attributive> thrilliún dhéag;
-20: =%%spellout-cardinal-attributive= thrilliún;
-100: céad [>>|thrilliún];
-200: <%%spellout-cardinal-attributive< $(cardinal,many{gcéad}other{chéad})$ [>>|thrilliún];
+11: aon trilliún déag;
+12: >> déag;
+20: <%%tens< [>%%is-trillions>|trilliún];
+100: <%%hundreds< [>%%is-trillions>|trilliún];
+%%is-trillions:
+1: is aon trilliún;
+2: is =%%trillions=;
+20: [<%%tens< >>|is <%%tens< trilliún];
 %%quadrillions:
-1: quadrilliún;
-2: =%%spellout-cardinal-attributive= quadrilliún;
-11: >%%spellout-cardinal-attributive> quadrilliún déag;
-20: =%%spellout-cardinal-attributive= quadrilliún;
-100: céad [>>|quadrilliún];
-200: <%%spellout-cardinal-attributive< $(cardinal,many{gcéad}other{chéad})$ [>>|quadrilliún];
+1: cuaidrilliún;
+2: =%%spellout-cardinal-attributive= $(cardinal,many{gcuaidrilliún}other{chuaidrilliún})$;
+11: aon chuaidrilliún déag;
+12: >> déag;
+20: <%%tens< [>%%is-quadrillions>|cuaidrilliún];
+100: <%%hundreds< [>%%is-quadrillions>|cuaidrilliún];
+%%is-quadrillions:
+1: is aon chuaidrilliún;
+2: is =%%quadrillions=;
+20: [<%%tens< >>|is <%%tens< cuaidrilliún];
 ]]></rbnfRules>
         </rulesetGrouping>
         <rulesetGrouping type="OrdinalRules">

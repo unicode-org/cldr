@@ -240,7 +240,6 @@ public class TestRBNF {
         }
     }
 
-    private static final Set<String> KNOWN_BROKEN_LOCALES = new TreeSet<>(Arrays.asList("ga"));
     private static final Set<String> ALIASES = new TreeSet<>(Arrays.asList("nb", "en_001"));
 
     private static final Number[] ROUNDTRIP_LONG_VALUES = {
@@ -288,10 +287,6 @@ public class TestRBNF {
 
     private void checkRoundtrip(String xmlFile, List<String> errors) {
         String localeId = xmlFile.substring(0, xmlFile.length() - 4);
-        if (KNOWN_BROKEN_LOCALES.contains(localeId)) {
-            System.err.println("WARNING: Skipping known broken locale: " + localeId);
-            return;
-        }
         ULocale locale = new ULocale(localeId);
         File rbnfXml = new File(RBNF_DIR, xmlFile);
         String filePath = rbnfXml.getAbsolutePath();

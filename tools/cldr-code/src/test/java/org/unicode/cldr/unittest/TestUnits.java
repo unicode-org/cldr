@@ -36,6 +36,8 @@ import com.ibm.icu.util.Measure;
 import com.ibm.icu.util.MeasureUnit;
 import com.ibm.icu.util.Output;
 import com.ibm.icu.util.ULocale;
+
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
@@ -100,6 +102,7 @@ import org.unicode.cldr.util.Rational.ContinuedFraction;
 import org.unicode.cldr.util.Rational.FormatStyle;
 import org.unicode.cldr.util.Rational.RationalParser;
 import org.unicode.cldr.util.SimpleXMLSource;
+import org.unicode.cldr.util.Splitters;
 import org.unicode.cldr.util.StandardCodes;
 import org.unicode.cldr.util.StandardCodes.LstrType;
 import org.unicode.cldr.util.SupplementalDataInfo;
@@ -2091,6 +2094,28 @@ public class TestUnits extends TestFmwkPlus {
             }
         }
 
+        // Check units not in NIST
+        
+        try (BufferedReader in = CldrUtility.getUTF8Data("external/nistAddendum.txt")) {
+            try (Stream<String> s = in.lines()) {
+                for (String line : (Iterable<String>) s::iterator) {
+                    if (line.startsWith("#") || line.isBlank()) {
+                        continue;
+                    }
+                    List<String> parts = Splitters.SEMI.splitToList(line);
+                    String sourceUnit = parts.get(0);
+                    String targetUnit = parts.get(1);
+                    Rational testFactor = Rational.of(parts.get(2));
+                    String pageDescription = parts.get(3);
+                    Rational cldrResult = converter.convert(Rational.ONE, sourceUnit, targetUnit, false);
+                    // check that the factor is right for converting source to target units
+                    if (assertTrue(sourceUnit + "->" + targetUnit + ", exp=" + testFactor + ", act=" + cldrResult, cldrResult.approximatelyEquals(testFactor))) {
+                        remainingCldrUnits.remove(sourceUnit);
+                    }
+                }
+            }
+        }
+        
         // check for missing external data
 
         int unitsWithoutExternalCheck = 0;
@@ -2106,7 +2131,7 @@ public class TestUnits extends TestFmwkPlus {
                     System.out.println(
                             remainingUnit
                                     + "\t"
-                                    + targetInfo.unitInfo.factor.doubleValue()
+                                    + targetInfo.unitInfo.factor.toBigDecimal(MathContext.DECIMAL32)
                                     + "\t"
                                     + targetInfo.target);
                 }
@@ -4036,7 +4061,7 @@ public class TestUnits extends TestFmwkPlus {
         Rational.RationalParser rationalParser = new RationalParser();
         List<List<String>> tests =
                 List.of(
-                        List.of("plain", "PI", "411557987/131002976"),
+                        List.of("plain", "PI", "1068966896/340262731"),
                         //
                         List.of("approx", "125/7", "125/7"),
                         List.of("approx", "0.0000007˙716049382", "~771.6×10ˆ-9"),
@@ -4044,14 +4069,14 @@ public class TestUnits extends TestFmwkPlus {
                         //
                         List.of("repeating", "125/7", "17.˙857142"),
                         List.of("repeating", "0.0000007˙716049382", "0.0000007˙716049382"),
-                        List.of("repeating", "PI", "12,861,187.09375/4093843"),
+                        List.of("repeating", "PI", "1,068,966,896/340262731"),
                         //
                         List.of("repeatingAll", "123456/7919", "123,456/7919"),
-                        List.of("repeatingAll", "PI", "12,861,187.09375/4093843"),
+                        List.of("repeatingAll", "PI", "1,068,966,896/340262731"),
                         //
-                        List.of("formatted", "PI", "12,861,187.09375/4093843"),
+                        List.of("formatted", "PI", "1,068,966,896/340262731"),
                         //
-                        List.of("html", "PI", "<sup>12,861,187.09375</sup>/<sub>4093843<sub>"));
+                        List.of("html", "PI", "<sup>1,068,966,896</sup>/<sub>340262731<sub>"));
         int i = 0;
         for (List<String> test : tests) {
             FormatStyle formatStyle = FormatStyle.valueOf(test.get(0));
@@ -4929,7 +4954,9 @@ public class TestUnits extends TestFmwkPlus {
                         results.add(result);
                     }
                 }
-                System.out.println(Joiners.TAB.join(locale, unit, Joiners.TAB.join(results)));
+                if (SHOW_UNITS) {
+                	System.out.println(Joiners.TAB.join(locale, unit, Joiners.TAB.join(results)));
+                }
             }
         }
     }

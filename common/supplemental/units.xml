@@ -15,7 +15,7 @@ For terms of use, see http://www.unicode.org/copyright.html
 		<unitIdComponent type="and" values="and"/>
 		<unitIdComponent type="per" values="per"/>
     </unitIdComponents>
-    <!-- Warning, the notation for values and factors gives / higher precedence than *, 
+    <!-- Warning, the notation for values and factors gives * higher precedence than /, 
     so ft3_to_m3/12*12*12 is equalvalent to ft3_to_m3/(12*12*12). 
     This follows the notation unit ID notation, 
     where meter-kilogram-per-ampere-second means (meter * kilogram) / (ampere * second).-->
@@ -69,7 +69,7 @@ For terms of use, see http://www.unicode.org/copyright.html
         
         <unitConstant constant="sho_to_m3" value="2401/1331*1000" description="https://en.wikipedia.org/wiki/Japanese_units_of_measurement"/>
         <unitConstant constant="tsubo_to_m2" value="400/121" description="https://en.wikipedia.org/wiki/Japanese_units_of_measurement"/>
-        <unitConstant constant="shaku_to_m" value="10/33" description=""/>
+        <unitConstant constant="shaku_to_m" value="10/33" description="https://en.wikipedia.org/wiki/Japanese_units_of_measurement"/>
         
         <unitConstant constant="gravity" value="9.80665" description='“little g”: exact value, https://physics.nist.gov/cgi-bin/cuu/Value?gn'/>
         <unitConstant constant="PI" value="1068966896/340262731" status='approximate' description='16th continued fraction convergent of π, with 32-bit signed integers: ~17 decimal places'/>

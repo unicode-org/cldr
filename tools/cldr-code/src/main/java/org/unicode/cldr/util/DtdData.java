@@ -1677,6 +1677,7 @@ public class DtdData extends XMLFileReader.SimpleHandler {
                                         "angle-degree",
                                         "angle-arc-minute",
                                         "angle-arc-second",
+                                        "angle-spat",
                                         "area-square-kilometer",
                                         "area-hectare",
                                         "area-square-meter",

@@ -14,6 +14,8 @@ In each proposal, please add a header and a TOC if it is longer than a page. You
 
 [BCP47 Validation and Canonicalization](/development/development-process/design-proposals/bcp47-validation-and-canonicalization)
 
+[Behaviour-Based Test Generation for CLDR Conformance Tests](/development/development-process/design-proposals/behaviour-based-test-generation)
+
 [BIDI handling of Structured Text](/development/development-process/design-proposals/bidi-handling-of-structured-text)
 
 [Change to Sites?](/development/development-process/design-proposals/change-to-sites)

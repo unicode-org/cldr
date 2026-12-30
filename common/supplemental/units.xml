@@ -132,7 +132,7 @@ For terms of use, see http://www.unicode.org/copyright.html
         <unitQuantity baseUnit='revolution' quantity='angle' status='simple'/> <!-- also called a 'turn'; use for base instead of radian, to avoid rounding -->
         <unitQuantity baseUnit='revolution-per-meter' quantity='wave-number'/>
         <unitQuantity baseUnit='revolution-per-second' quantity='frequency'/>
-        <unitQuantity baseUnit='square-revolution' quantity='solid-angle'/>    <!-- also called a 'spat';  https://en.wikipedia.org/wiki/Spat_(angular_unit) -->
+        <unitQuantity baseUnit='spat' quantity='solid-angle' status='simple'/>    <!-- https://en.wikipedia.org/wiki/Spat_(angular_unit) -->
 
         <unitQuantity baseUnit='item' quantity='substance-amount' status='simple'/> <!-- use instead of mole -->
         <unitQuantity baseUnit='item-per-kilogram' quantity='concentration-mass'/>
@@ -267,6 +267,10 @@ For terms of use, see http://www.unicode.org/copyright.html
         <convertUnit source='radian' baseUnit='revolution' factor='1/2*PI' systems="si metric"/>
         <convertUnit source='revolution' baseUnit='revolution' systems="metric_adjacent ussystem uksystem"/>
         
+                <!-- solid-angle -->
+        <convertUnit source='spat' baseUnit='spat' factor='1' systems="metric_adjacent ussystem uksystem"/>
+        <convertUnit source='steradian' baseUnit='spat' factor='1/4*PI' systems='si metric' description="https://en.wikipedia.org/wiki/Spat_(angular_unit)"/>
+       
         <!-- substance-amount -->
         <convertUnit source='item' baseUnit='item' systems="metric_adjacent ussystem uksystem"/>
         <convertUnit source='mole' baseUnit='item' factor='item_per_mole' systems="si metric prefixable"/>
@@ -350,9 +354,6 @@ For terms of use, see http://www.unicode.org/copyright.html
         
         <!-- catalytic-activity -->
         <convertUnit source='katal' baseUnit='item-per-second' factor='item_per_mole' systems="si metric"/>
-       
-        <!-- solid-angle -->
-        <convertUnit source='steradian' baseUnit='square-revolution' factor='1/4*PI' systems='si metric' description="https://en.wikipedia.org/wiki/Spat_(angular_unit)"/>
        
         <!-- speed -->
         <convertUnit source='knot' baseUnit='meter-per-second' factor='1852/3600' systems="ussystem uksystem si_acceptable"/>

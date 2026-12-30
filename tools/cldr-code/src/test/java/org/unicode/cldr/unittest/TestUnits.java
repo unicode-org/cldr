@@ -2398,16 +2398,14 @@ public class TestUnits extends TestFmwkPlus {
                         .build();
 
         final BiMap<String, String> shortToLong = Units.LONG_TO_SHORT.inverse();
-        assertSuperset(
-                "converter short-long",
-                "units short-long",
-                converter.SHORT_TO_LONG_ID.entrySet(),
-                shortToLong.entrySet());
-        assertSuperset(
-                "units short-long",
-                "converter short-long",
-                shortToLong.entrySet(),
-                converter.SHORT_TO_LONG_ID.entrySet());
+        assertEquals(
+                formatSuper("converter short-long", "units short-long"),
+                Set.of(),
+                Sets.difference(shortToLong.entrySet(), converter.SHORT_TO_LONG_ID.entrySet()));
+        assertEquals(
+                formatSuper("units short-long", "converter short-long"),
+                Set.of(),
+                Sets.difference(converter.SHORT_TO_LONG_ID.entrySet(), shortToLong.entrySet()));
 
         Set<String> errors = new LinkedHashSet<>();
         Set<String> unitsConvertibleLongIds =
@@ -2438,13 +2436,22 @@ public class TestUnits extends TestFmwkPlus {
 
         // English and root have the same units, and have the same as valid
 
-        assertSameCollections(
-                "VALID_REGULAR_UNITS",
-                "unitLongIdsEnglish",
-                VALID_REGULAR_UNITS,
-                unitLongIdsEnglish);
-        assertSameCollections(
-                "VALID_REGULAR_UNITS", "unitLongIdsRoot", VALID_REGULAR_UNITS, unitLongIdsRoot);
+        assertEquals(
+                formatSuper("VALID_REGULAR_UNITS", "unitLongIdsEnglish"),
+                Set.of(),
+                Sets.difference(unitLongIdsEnglish, VALID_REGULAR_UNITS));
+        assertEquals(
+                formatSuper("unitLongIdsEnglish", "VALID_REGULAR_UNITS"),
+                Set.of(),
+                Sets.difference(VALID_REGULAR_UNITS, unitLongIdsEnglish));
+        assertEquals(
+                formatSuper("VALID_REGULAR_UNITS", "unitLongIdsRoot"),
+                Set.of(),
+                Sets.difference(unitLongIdsRoot, VALID_REGULAR_UNITS));
+        assertEquals(
+                formatSuper("unitLongIdsRoot", "VALID_REGULAR_UNITS"),
+                Set.of(),
+                Sets.difference(VALID_REGULAR_UNITS, unitLongIdsRoot));
 
         //        ImmutableSet<String> onlyEnglish =
         // ImmutableSet.of("pressure-gasoline-energy-density");
@@ -2461,23 +2468,29 @@ public class TestUnits extends TestFmwkPlus {
         final Set<String> validRootUnitIdsMinusOddballs = unitLongIdsRoot;
         final Set<String> validLongUnitIdsMinusOddballs = unitLongIdsEnglish;
         // minus(validLongUnitIds, longUntranslatedUnitIds);
-        assertSuperset(
-                "valid regular",
-                "root unit IDs",
-                validLongUnitIdsMinusOddballs,
-                validRootUnitIdsMinusOddballs);
+        assertEquals(
+                formatSuper("valid regular", "root unit IDs"),
+                Set.of(),
+                Sets.difference(validRootUnitIdsMinusOddballs, validLongUnitIdsMinusOddballs));
 
-        assertSameCollections(
-                "comparatorUnitIds (DtdData)",
-                "valid regular&deprecated",
-                comparatorUnitIds,
-                validAndDeprecatedLongUnitIds);
+        assertEquals(
+                formatSuper("comparatorUnitIds (DtdData)", "valid regular&deprecated"),
+                Set.of(),
+                Sets.difference(validAndDeprecatedLongUnitIds, comparatorUnitIds));
+        assertEquals(
+                formatSuper("valid regular&deprecated", "comparatorUnitIds (DtdData)"),
+                Set.of(),
+                Sets.difference(comparatorUnitIds, validAndDeprecatedLongUnitIds));
 
-        assertSuperset(
-                "valid regular", "specials", validLongUnitIds, GrammarInfo.getUnitsToAddGrammar());
+        assertEquals(
+                formatSuper("valid regular", "specials"),
+                Set.of(),
+                Sets.difference(GrammarInfo.getUnitsToAddGrammar(), validLongUnitIds));
 
-        assertSuperset(
-                "root unit IDs", "specials", unitLongIdsRoot, GrammarInfo.getUnitsToAddGrammar());
+        assertEquals(
+                formatSuper("root unit IDs", "specials"),
+                Set.of(),
+                Sets.difference(GrammarInfo.getUnitsToAddGrammar(), unitLongIdsRoot));
 
         // assertSuperset("long convertible units", "valid regular", unitsConvertibleLongIds,
         // validLongUnitIds);
@@ -2494,38 +2507,16 @@ public class TestUnits extends TestFmwkPlus {
             }
         }
 
-        assertSuperset(
-                "valid regular",
-                "simple convertible units",
-                validLongUnitIds,
-                simpleConvertibleLongIds);
+        assertEquals(
+                formatSuper("valid regular", "simple convertible units"),
+                Set.of(),
+                Sets.difference(simpleConvertibleLongIds, validLongUnitIds));
 
         SupplementalDataInfo.getInstance().getUnitConverter();
     }
 
-    public void assertSameCollections(
-            String title1, String title2, Collection<String> c1, Collection<String> c2) {
-        assertSuperset(title1, title2, c1, c2);
-        assertSuperset(title2, title1, c2, c1);
-    }
-
-    public <V> void assertSuperset(
-            String title1, String title2, Collection<V> c1, Collection<V> c2) {
-        if (!assertEquals(title1 + " ⊇ " + title2, Collections.emptySet(), minus(c2, c1))) {
-            int debug = 0;
-        }
-    }
-
-    public <V> Set<V> minus(Collection<V> a, Collection<V> b) {
-        Set<V> result = new LinkedHashSet<>(a);
-        result.removeAll(b);
-        return result;
-    }
-
-    public <V> Set<V> minus(Collection<V> a, V... b) {
-        Set<V> result = new LinkedHashSet<>(a);
-        result.removeAll(Arrays.asList(b));
-        return result;
+    private String formatSuper(String title1, String title2) {
+        return title1 + " ⊇ " + title2;
     }
 
     public Set<String> getUnits(CLDRFile root, Set<String> unitLongIds) {
@@ -4141,15 +4132,27 @@ public class TestUnits extends TestFmwkPlus {
                 System.out.println(systemSet + "\t" + unitSet);
             }
             if (systemSet.contains(UnitSystem.si)) {
-                assertNotContains(systemSet, UnitSystem.si_acceptable, unitSet);
-                assertContains(systemSet, UnitSystem.metric, unitSet);
+                assertFalse(
+                        formatNotContains(systemSet, UnitSystem.si_acceptable, unitSet),
+                        systemSet.contains(UnitSystem.si_acceptable));
+                assertTrue(
+                        formatContains(systemSet, UnitSystem.metric, unitSet),
+                        systemSet.contains(UnitSystem.metric));
             }
             if (systemSet.contains(UnitSystem.metric)) {
-                assertNotContains(systemSet, UnitSystem.metric_adjacent, unitSet);
+                assertFalse(
+                        formatNotContains(systemSet, UnitSystem.metric_adjacent, unitSet),
+                        systemSet.contains(UnitSystem.metric_adjacent));
                 if (!ONLY_METRIC_AND_OTHERS.containsAll(unitSet)) {
-                    assertNotContains(systemSet, UnitSystem.ussystem, unitSet);
-                    assertNotContains(systemSet, UnitSystem.uksystem, unitSet);
-                    assertNotContains(systemSet, UnitSystem.jpsystem, unitSet);
+                    assertFalse(
+                            formatNotContains(systemSet, UnitSystem.ussystem, unitSet),
+                            systemSet.contains(UnitSystem.ussystem));
+                    assertFalse(
+                            formatNotContains(systemSet, UnitSystem.uksystem, unitSet),
+                            systemSet.contains(UnitSystem.uksystem));
+                    assertFalse(
+                            formatNotContains(systemSet, UnitSystem.jpsystem, unitSet),
+                            systemSet.contains(UnitSystem.jpsystem));
                 }
             }
         }
@@ -4176,18 +4179,14 @@ public class TestUnits extends TestFmwkPlus {
         warnln("Use -DTestUnits:SHOW_SYSTEMS to see details");
     }
 
-    public <T> boolean assertContains(
+    private <T> String formatContains(
             final Set<T> systemSet, T unitSystem, Collection<String> units) {
-        return assertTrue(
-                units + ": " + systemSet + " contains " + unitSystem,
-                systemSet.contains(unitSystem));
+        return units + ": " + systemSet + " ∋ " + unitSystem;
     }
 
-    public <T> boolean assertNotContains(
+    private <T> String formatNotContains(
             final Set<T> systemSet, T unitSystem, Collection<String> units) {
-        return assertFalse(
-                units + ": " + systemSet + " does not contain " + unitSystem,
-                systemSet.contains(unitSystem));
+        return units + ": " + systemSet + " ∌ " + unitSystem;
     }
 
     public void testQuantitiesMissingFromPreferences() {
@@ -4633,11 +4632,15 @@ public class TestUnits extends TestFmwkPlus {
         String longUnit = "//ldml/units/unitLength[@type=\"short\"]/unit";
         Multimap<Level, String> enCoverage = getCoverage("en", longUnit);
         Set<String> enModern = (Set<String>) enCoverage.get(Level.MODERN);
-        assertSameCollections(
-                "VALID_REGULAR_UNITS",
-                "en Modern",
-                validShortNoAliases,
-                Sets.difference(enModern, aliasedShortUnits.keySet()));
+        Set<String> c2 = Sets.difference(enModern, aliasedShortUnits.keySet());
+        assertEquals(
+                formatSuper("VALID_REGULAR_UNITS", "en Modern"),
+                Set.of(),
+                Sets.difference(c2, validShortNoAliases));
+        assertEquals(
+                formatSuper("en Modern", "VALID_REGULAR_UNITS"),
+                Set.of(),
+                Sets.difference(validShortNoAliases, c2));
         final Set<String> enOrJaOnly =
                 Set.of(
                         "bu-jp",
@@ -4678,11 +4681,10 @@ public class TestUnits extends TestFmwkPlus {
                         "milliinch");
         Multimap<Level, String> deCoverage = getCoverage("de", longUnit);
         Set<String> deModern = (Set<String>) deCoverage.get(Level.MODERN);
-        assertSameCollections(
-                "VALID_REGULAR_UNITS",
-                "de Modern",
-                Sets.difference(validShortNoAliases, enOrJaOnly),
-                Sets.difference(deModern, aliasedShortUnits.keySet()));
+        Set<String> c1 = Sets.difference(validShortNoAliases, enOrJaOnly);
+        Set<String> c21 = Sets.difference(deModern, aliasedShortUnits.keySet());
+        assertEquals(formatSuper("VALID_REGULAR_UNITS", "de Modern"), Set.of(), Sets.difference(c21, c1));
+        assertEquals(formatSuper("de Modern", "VALID_REGULAR_UNITS"), Set.of(), Sets.difference(c1, c21));
 
         if (SHOW_UNITS) {
             System.out.println("enModern " + enModern);

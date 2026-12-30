@@ -127,6 +127,7 @@ public class UnitConverter implements Freezable<UnitConverter> {
                     "pixel",
                     "em",
                     "revolution",
+                    "spat",
                     "part",
                     "night");
 

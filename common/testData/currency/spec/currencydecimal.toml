@@ -1,0 +1,49 @@
+[spec_block]
+id = "currencydecimal"
+spec = "docs/ldml/tr35-numbers.md#currencydecimal"
+quote = """
+Optional. If specified, then for currency formatting/parsing this is used
+as the decimal separator instead of using the regular decimal separator;
+otherwise, the regular decimal separator is used.
+"""
+
+[invariants.locale_override]
+kind = "instructional"
+rule = "Currency formats use the locale's currencyDecimal as the decimal separator."
+
+[invariants.default]
+kind = "instructional"
+rule = "Without currencyDecimal, currency formats use the regular decimal separator."
+
+[invariants.parsing]
+kind = "instructional"
+rule = "currencyDecimal also applies to currency parsing."
+
+[features.locale_override]
+invariants = ["locale_override"]
+status = "covered"
+
+[features.compact]
+invariants = ["locale_override"]
+inputs = { currency_format_length = "short" }
+status = "covered"
+
+[features.display_name]
+invariants = ["locale_override"]
+inputs = { currency_display = "name" }
+status = "covered"
+
+[features.no_currency]
+invariants = ["locale_override"]
+inputs = { currency_display = "noCurrency" }
+status = "waiting"
+ticket = "CLDR-19825"
+
+[features.default]
+invariants = ["default"]
+status = "covered"
+
+[features.parsing]
+invariants = ["parsing"]
+status = "out_of_scope"
+reason = "The test data covers formatting only."

@@ -13,5 +13,6 @@ public class GenerateTestData {
         GenerateRBNFTestData.main(args);
         GenerateDecimalFormatTestData.main(args);
         GenerateCurrencyFormatTestData.main(args);
+        GenerateCurrencyFeatureTestData.main(args);
     }
 }

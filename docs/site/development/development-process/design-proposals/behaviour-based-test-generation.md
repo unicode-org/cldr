@@ -8,8 +8,7 @@ title: Behaviour-Based Test Generation for CLDR Conformance Tests
 |---|---|
 | Author | Younies Mahmoud |
 | Date | 2026-12-30 |
-| Status | Draft |
-| Bugs | [CLDR-19925](https://unicode-org.atlassian.net/browse/CLDR-19925) |
+| Ticket | [CLDR-19925](https://unicode-org.atlassian.net/browse/CLDR-19925) |
 
 ## Problem
 

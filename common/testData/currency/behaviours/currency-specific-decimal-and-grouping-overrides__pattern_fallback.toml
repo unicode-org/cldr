@@ -13,6 +13,7 @@ currency = "EUR"
 format_length = "standard"
 format_type = "standard"
 number = "12.5"
+expected = "12,50 €"
 
 [[core_test_cases]]
 currency_display = "symbol"
@@ -22,6 +23,7 @@ currency = "EUR"
 format_length = "standard"
 format_type = "accounting"
 number = "-12.5"
+expected = "(12,50 €)"
 
 [[core_test_cases]]
 currency_display = "symbol"
@@ -31,3 +33,4 @@ currency = "EUR"
 format_length = "short"
 format_type = "standard"
 number = "1200000"
+expected = "1,2 M €"

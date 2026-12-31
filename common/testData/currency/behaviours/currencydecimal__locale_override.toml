@@ -13,6 +13,7 @@ currency = "CHF"
 format_length = "standard"
 format_type = "standard"
 number = "12.5"
+expected = "12.50 CHF"
 
 [[core_test_cases]]
 currency_display = "symbol"
@@ -22,6 +23,7 @@ currency = "CHF"
 format_length = "standard"
 format_type = "accounting"
 number = "-12.5"
+expected = "(12.50 CHF)"
 
 [[core_test_cases]]
 currency_display = "symbol"
@@ -31,6 +33,7 @@ currency = "CHF"
 format_length = "short"
 format_type = "standard"
 number = "1200000"
+expected = "1.2 M CHF"
 
 [[core_test_cases]]
 currency_display = "name"
@@ -40,3 +43,4 @@ currency = "CHF"
 format_length = "standard"
 format_type = "standard"
 number = "12.5"
+expected = "12.50 francs suisses"

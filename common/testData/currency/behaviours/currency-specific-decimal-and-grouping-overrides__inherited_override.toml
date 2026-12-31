@@ -13,6 +13,7 @@ currency = "PTE"
 format_length = "standard"
 format_type = "standard"
 number = "12345.5"
+expected = "12,345$50 \u200B"
 
 [[core_test_cases]]
 currency_display = "symbol"
@@ -22,3 +23,5 @@ currency = "EUR"
 format_length = "standard"
 format_type = "standard"
 number = "12.5"
+expected_status = "implementation_issue"
+ai_comment = "ICU4J gives '€12.50'. With the pattern of EUR, it also takes the separators of en_150. The decimal separator of en_DE is ',', so the value is '€12,50'. This is ICU-23640."

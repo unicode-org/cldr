@@ -74,3 +74,13 @@ Extended numeric test inputs (covering edge cases, negative values, large number
 * **`currencies_narrow_extended_numbers.tsv`**
 * **`currencies_code_extended_numbers.tsv`**
 * **`currencies_name_extended_numbers.tsv`** (only tests standard length/type)
+
+---
+
+## Behaviours (`behaviours/`)
+
+These files are TOML, not TSV. Each file has one behaviour of UTS #35 with its test cases, and `scope.toml` lists the spec pieces and the Input Enums that they use.
+
+A test case without `expected` has no confirmed value yet, and its `ai_comment` says why. Skip it in tests.
+
+See [Behaviour-Based Test Generation](../../../docs/site/development/development-process/design-proposals/behaviour-based-test-generation.md) for the format.

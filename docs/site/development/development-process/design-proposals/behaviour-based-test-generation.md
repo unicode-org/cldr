@@ -76,7 +76,7 @@ expected = "12.50 francs suisses"
 | `spec` | The spec piece |
 | `description` | The behaviour, in plain English |
 | `quote` | The exact spec text that states the behaviour |
-| `status` | `testable`, `untestable`, or `needs_review` if the spec text is unclear |
+| `status` | `testable`, `untestable`, `todo` if its test cases come later, or `needs_review` if the spec text is unclear |
 | `reason` | Why it has this status. If it is testable, the CLDR data that the test cases use |
 | `core_test_cases` | The test cases. Only a testable behaviour has them |
 
@@ -115,6 +115,7 @@ Output folder: [the folder of the scope, such as common/testData/currency]
 2. Give each Behaviour one status:
    - testable: at least one Test Case shows whether an implementation follows it.
    - untestable: no Test Case can show it. For example, the output never shows it, the rule is about another operation such as parsing, or no CLDR data uses it today.
+   - todo: it is testable, but its Core Test Cases have to come later. Say in "reason" what is missing.
    - needs_review: you cannot decide, because the spec text is unclear or contradicts another piece.
 3. For each testable Behaviour, choose the Core Test Cases from the Cartesian product of the Input Enums of its piece.
 4. Write scope.toml, and one file for each Behaviour.
@@ -183,7 +184,7 @@ description = "The amount to format"
 - "description" is the Behaviour, in plain English.
 - "quote" is the exact spec text that states the Behaviour.
 - "status" and "reason" are the status, and why the Behaviour has it.
-- Each "core_test_cases" entry has one value for every Input Enum of the piece. A Behaviour that is not testable has no entries.
+- Each "core_test_cases" entry has one value for every Input Enum of the piece. Only a testable Behaviour has entries.
 
 Example of a testable Behaviour, behaviours/currencydecimal__locale_override.toml:
 

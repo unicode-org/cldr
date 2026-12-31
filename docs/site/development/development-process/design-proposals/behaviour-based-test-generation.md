@@ -77,7 +77,7 @@ expected = "12.50 francs suisses"
 | `description` | The behaviour, in plain English |
 | `quote` | The exact spec text that states the behaviour |
 | `status` | `testable`, `untestable`, `todo` if its test cases come later, or `needs_review` if the spec text is unclear |
-| `reason` | Why it has this status. If it is testable, the CLDR data that the test cases use |
+| `reason` | Why it has this status: for `testable`, the CLDR data that the test cases use; for `todo`, what is missing |
 | `core_test_cases` | The test cases. Only a testable behaviour has them |
 
 If ICU4J does not give the right value, the test case has no `expected`. It has an `expected_status` (`not_implemented`, `implementation_issue` or `spec_unclear`) and an `ai_comment` that says why.
@@ -115,7 +115,7 @@ Output folder: [the folder of the scope, such as common/testData/currency]
 2. Give each Behaviour one status:
    - testable: at least one Test Case shows whether an implementation follows it.
    - untestable: no Test Case can show it. For example, the output never shows it, the rule is about another operation such as parsing, or no CLDR data uses it today.
-   - todo: it is testable, but its Core Test Cases have to come later. Say in "reason" what is missing.
+   - todo: it is testable, but its Core Test Cases come later, because something that they need is missing now.
    - needs_review: you cannot decide, because the spec text is unclear or contradicts another piece.
 3. For each testable Behaviour, choose the Core Test Cases from the Cartesian product of the Input Enums of its piece.
 4. Write scope.toml, and one file for each Behaviour.
@@ -127,7 +127,7 @@ Output folder: [the folder of the scope, such as common/testData/currency]
 - Write one rule per Behaviour. "If X is specified, use X; otherwise use Y" is two Behaviours. If the spec is unclear only for some input values, write a separate needs_review Behaviour for them.
 - Test Cases test a Behaviour if an implementation that breaks the rule gives a different output for at least one of them.
 - A set of Test Cases is minimal if removing any of them leaves a case untested. Add a Test Case for each input value that uses another pattern or other data.
-- Check the CLDR data before you pick a value such as a locale, and name that data in "reason". If you cannot open the data, write "data not checked" in "reason".
+- Check the CLDR data before you pick a value such as a locale, and name that data in "reason". If you cannot open the data, the Behaviour is todo.
 - Do not write expected values.
 - If the output folder already has these files, keep the IDs that they use.
 
@@ -183,8 +183,9 @@ description = "The amount to format"
 - "spec" is the ID of the piece.
 - "description" is the Behaviour, in plain English.
 - "quote" is the exact spec text that states the Behaviour.
-- "status" and "reason" are the status, and why the Behaviour has it.
-- Each "core_test_cases" entry has one value for every Input Enum of the piece. Only a testable Behaviour has entries.
+- "status" is "testable", "untestable", "todo" or "needs_review".
+- "reason" says why the Behaviour has this status. For todo, it says what is missing.
+- Each "core_test_cases" entry has one value for every Input Enum of the piece. Only a testable Behaviour has entries. A todo Behaviour gets them later.
 
 Example of a testable Behaviour, behaviours/currencydecimal__locale_override.toml:
 
@@ -216,7 +217,7 @@ currency = "CHF"
 format_length = "standard"
 number = "12.5"
 
-Example of an untestable Behaviour, behaviours/currencydecimal__parsing.toml:
+Example of an untestable Behaviour, behaviours/currencydecimal__parsing.toml. A todo or needs_review Behaviour has the same fields:
 
 id = "currencydecimal__parsing"
 spec = "tr35-numbers.md#currencydecimal"

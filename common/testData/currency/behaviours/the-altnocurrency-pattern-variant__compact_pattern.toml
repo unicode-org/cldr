@@ -1,0 +1,6 @@
+id = "the-altnocurrency-pattern-variant__compact_pattern"
+spec = "tr35-numbers.md#the-altnocurrency-pattern-variant"
+description = "If the compact currency format has an alt=\"noCurrency\" pattern, compact formatting without the currency symbol uses that pattern."
+quote = "should be used if no `alt=\"noCurrency\"` pattern is present"
+status = "untestable"
+reason = "No locale has an alt=\"noCurrency\" pattern in currencyFormatLength type=\"short\", so no Test Case can show it today."

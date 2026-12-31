@@ -1,0 +1,24 @@
+id = "the-altnocurrency-pattern-variant__no_symbol"
+spec = "tr35-numbers.md#the-altnocurrency-pattern-variant"
+description = "Currency formatting without the currency symbol uses the alt=\"noCurrency\" pattern."
+quote = "The `alt=\"noCurrency\"` pattern can be used when a currency-style format is desired but without the currency symbol."
+status = "testable"
+reason = "fy has its own noCurrency pattern for standard, '#,##0.00;#,##0.00-', and fr has one for accounting, '#,##0.00;(#,##0.00)'. For a negative amount, both differ from the decimal pattern, and from the currency pattern with only ¤ removed."
+
+[[core_test_cases]]
+currency_display = "noCurrency"
+locale = "fy"
+numbering_system = "default"
+currency = "EUR"
+format_length = "standard"
+format_type = "standard"
+number = "-12.5"
+
+[[core_test_cases]]
+currency_display = "noCurrency"
+locale = "fr"
+numbering_system = "default"
+currency = "EUR"
+format_length = "standard"
+format_type = "accounting"
+number = "-12.5"

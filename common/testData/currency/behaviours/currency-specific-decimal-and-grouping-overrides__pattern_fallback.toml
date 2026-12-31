@@ -1,0 +1,33 @@
+id = "currency-specific-decimal-and-grouping-overrides__pattern_fallback"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "If no locale in the chain up to root has a pattern for the currency, amounts in that currency use the currency pattern of the locale."
+quote = "This data is inherited from the `<symbols>` in the same locale data (if not present in the chain up to root)"
+status = "testable"
+reason = "The text names <symbols>, which has no patterns, but the section that it links to (tr35.md#lateral-inheritance) names currencyFormat. In ca, ESP has its own pattern '¤ #,##0.00', but EUR has none in the chain. So EUR uses the patterns of ca, such as '#,##0.00 ¤' for standard. Each case uses another one: standard, accounting and short."
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "ca"
+numbering_system = "default"
+currency = "EUR"
+format_length = "standard"
+format_type = "standard"
+number = "12.5"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "ca"
+numbering_system = "default"
+currency = "EUR"
+format_length = "standard"
+format_type = "accounting"
+number = "-12.5"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "ca"
+numbering_system = "default"
+currency = "EUR"
+format_length = "short"
+format_type = "standard"
+number = "1200000"

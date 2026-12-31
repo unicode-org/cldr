@@ -1,0 +1,6 @@
+id = "currencydecimal__no_currency"
+spec = "tr35-numbers.md#currencydecimal"
+description = "If the locale has currencyDecimal, formatting without the currency symbol (noCurrency) also uses it as the decimal separator."
+quote = "for currency formatting/parsing this is used as the decimal separator instead of using the regular decimal separator"
+status = "needs_review"
+reason = "The text is about all currency formatting. But the table of pattern characters (tr35-numbers.md#table-number-pattern-character-definitions) says that the monetary separators are used if ¤ is in the pattern, and noCurrency patterns have no ¤. So the separator in fr_CH can be '.' or ','."

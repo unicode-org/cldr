@@ -1,0 +1,42 @@
+id = "currency-specific-decimal-and-grouping-overrides__group_fallback"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "If no locale in the chain up to root has a group for the currency, amounts in that currency use the group separator from the <symbols> of the locale."
+quote = "This data is inherited from the `<symbols>` in the same locale data (if not present in the chain up to root)"
+status = "testable"
+reason = "In pt_CV, CVE has its own decimal but no group, and EUR has neither. So both use U+00A0 from <symbols>, not the ',' of PTE. The short and name cases use EUR in de_LU, where <symbols> has '.' and LUF has its own group ','. There, the short pattern for 10000 is '0' (the standard pattern), so short shows a group separator."
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "pt_CV"
+numbering_system = "default"
+currency = "CVE"
+format_length = "standard"
+format_type = "standard"
+number = "12345.5"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "pt_CV"
+numbering_system = "default"
+currency = "EUR"
+format_length = "standard"
+format_type = "accounting"
+number = "-12345.5"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "de_LU"
+numbering_system = "default"
+currency = "EUR"
+format_length = "short"
+format_type = "standard"
+number = "12000"
+
+[[core_test_cases]]
+currency_display = "name"
+locale = "de_LU"
+numbering_system = "default"
+currency = "EUR"
+format_length = "standard"
+format_type = "standard"
+number = "12345.5"

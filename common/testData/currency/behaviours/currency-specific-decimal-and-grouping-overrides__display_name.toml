@@ -1,0 +1,6 @@
+id = "currency-specific-decimal-and-grouping-overrides__display_name"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "If the locale has a decimal or group for the currency, formatting with the currency display name also uses them."
+quote = "Currencies can also contain optional grouping, decimal data, and pattern elements."
+status = "needs_review"
+reason = "The text does not limit this to the symbol. But step 5 for display names (tr35-numbers.md#formatting-currency-display-names-unitpattern) names only currencyDecimal, not the data of the currency. So the decimal separator for CVE in pt_CV can be '$' or ','."

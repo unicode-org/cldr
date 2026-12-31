@@ -1,0 +1,6 @@
+id = "currency-specific-decimal-and-grouping-overrides__inheritance_order"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "If a parent locale has data for the currency, but the locale itself has other separators or another currency pattern, amounts in that currency use the data of the parent locale."
+quote = "This data is inherited from the `<symbols>` in the same locale data (if not present in the chain up to root)"
+status = "needs_review"
+reason = "This text looks for the currency in the whole chain first. But the section that it links to (tr35.md#lateral-inheritance) looks in the same locale first, before the parent. So the group of ITL in it_CH can be '.' (from the locale it) or U+0027 (from it_CH), and the pattern of EUR in en_NL can be '¤#,##0.00' (from en_150) or '¤ #,##0.00;¤ -#,##0.00' (from en_NL)."

@@ -1,0 +1,51 @@
+id = "currencydecimal__regular_fallback"
+spec = "tr35-numbers.md#currencydecimal"
+description = "If the locale has no currencyDecimal for the numbering system, currency formatting uses the regular decimal separator."
+quote = "otherwise, the regular decimal separator is used"
+status = "testable"
+reason = "fr has no currencyDecimal, and its decimal is ','. Its cases use the standard, accounting and short patterns. The name case uses de_AT (decimal ','), which has currencyGroup but no currencyDecimal. The arab case uses fr_CH, which has currencyDecimal for latn but not for arab. For arab, decimal is U+066B."
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "fr"
+numbering_system = "default"
+currency = "CHF"
+format_length = "standard"
+format_type = "standard"
+number = "12.5"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "fr"
+numbering_system = "default"
+currency = "CHF"
+format_length = "standard"
+format_type = "accounting"
+number = "-12.5"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "fr"
+numbering_system = "default"
+currency = "CHF"
+format_length = "short"
+format_type = "standard"
+number = "1200000"
+
+[[core_test_cases]]
+currency_display = "name"
+locale = "de_AT"
+numbering_system = "default"
+currency = "EUR"
+format_length = "standard"
+format_type = "standard"
+number = "12.5"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "fr_CH"
+numbering_system = "arab"
+currency = "CHF"
+format_length = "standard"
+format_type = "standard"
+number = "12.5"

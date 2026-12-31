@@ -1,0 +1,33 @@
+id = "currency-specific-decimal-and-grouping-overrides__decimal_override"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "If the locale has a decimal for the currency, amounts in that currency use it as the decimal separator."
+quote = "Currencies can also contain optional grouping, decimal data, and pattern elements."
+status = "testable"
+reason = "In pt_CV, CVE has its own decimal '$', and the decimal in <symbols> is ','. Each case uses another pattern: standard, accounting and short. For name and noCurrency, see the Behaviours display_name and no_currency of this piece."
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "pt_CV"
+numbering_system = "default"
+currency = "CVE"
+format_length = "standard"
+format_type = "standard"
+number = "12.5"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "pt_CV"
+numbering_system = "default"
+currency = "CVE"
+format_length = "standard"
+format_type = "accounting"
+number = "-12.5"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "pt_CV"
+numbering_system = "default"
+currency = "CVE"
+format_length = "short"
+format_type = "standard"
+number = "1200000"

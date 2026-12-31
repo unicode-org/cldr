@@ -1,0 +1,6 @@
+id = "currency-specific-decimal-and-grouping-overrides__pattern_override_scope"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "If the locale has a pattern for the currency, it also replaces the accounting, short and alphaNextToNumber patterns."
+quote = "Currencies can also contain optional grouping, decimal data, and pattern elements."
+status = "needs_review"
+reason = "The text does not say which patterns of the locale it replaces. In en_150, EUR has its own pattern '¤#,##0.00', but the locale has '#,##0.00 ¤' for accounting and alphaNextToNumber, and '¤0M' for 1000000 in short. So for these three, it is unclear which pattern formats EUR."

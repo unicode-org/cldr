@@ -1,0 +1,43 @@
+source = "docs/ldml/tr35-numbers.md"
+scope = "formatting a currency amount"
+commit = "10396d06ba"
+spec_pieces = [
+  "tr35-numbers.md#currencydecimal",
+  "tr35-numbers.md#the-altnocurrency-pattern-variant",
+  "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides",
+]
+
+[[input_enums]]
+id = "currency_display"
+type = "limited"
+values = ["symbol", "symbolNarrow", "code", "name", "noCurrency"]
+
+[[input_enums]]
+id = "locale"
+type = "long"
+description = "CLDR locales"
+
+[[input_enums]]
+id = "numbering_system"
+type = "long"
+description = "CLDR numbering systems, or \"default\" if the call gives none"
+
+[[input_enums]]
+id = "currency"
+type = "long"
+description = "ISO 4217 currency codes"
+
+[[input_enums]]
+id = "format_length"
+type = "limited"
+values = ["standard", "short"]
+
+[[input_enums]]
+id = "format_type"
+type = "limited"
+values = ["standard", "accounting"]
+
+[[input_enums]]
+id = "number"
+type = "long"
+description = "The amount to format"

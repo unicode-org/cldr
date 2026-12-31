@@ -22,6 +22,7 @@ This design covers the first two. The third is an open question.
 
 ## Definitions
 
+- **Scope**: what one run of the prompt covers, such as currency, decimal or unit formatting. Each scope has its own folder, such as `common/testData/currency/`.
 - **Behaviour**: one rule of the spec, in plain English. It is the smallest part of the spec that needs its own test.
 - **Smallest Linkable Spec Piece**: the smallest section of TR35 with its own heading anchor. Its ID is the file and the anchor, such as [`tr35-numbers.md#currencydecimal`](https://github.com/unicode-org/cldr/blob/main/docs/ldml/tr35-numbers.md#currencydecimal).
 - **Input Enum**: a set of input values that cannot be used together. For example, the unit width is `long`, `short` or `narrow`, never two at once.
@@ -30,14 +31,14 @@ This design covers the first two. The third is an open question.
 
 ## How It Works
 
-1. An engineer sets the source and the scope in [the prompt](#the-prompt), such as currency, decimal or unit formatting.
+1. An engineer sets the source and the scope in [the prompt](#the-prompt).
 2. An LLM reads the spec piece by piece, and writes one TOML file for each behaviour.
 3. A tool adds the expected value of each test case. It uses ICU4J for now, and our own implementation later.
 4. People review the files.
 
 ## The Files
 
-| File in `common/testData/<category>/` | Content |
+| File in the folder of the scope | Content |
 |---|---|
 | `behaviours/<behaviour_id>.toml` | One behaviour with its test cases |
 | `scope.toml` | The spec pieces that the LLM read, and the Input Enums |
@@ -96,7 +97,7 @@ You are an expert internationalization engineer. Read the part of UTS #35 (TR35)
 
 Source: [the TR35 file, or some of its sections, such as docs/ldml/tr35-numbers.md] in https://github.com/unicode-org/cldr
 Scope: [the operation, such as formatting a currency amount, a decimal number or a unit]
-Output folder: [the folder of the category, such as common/testData/currency]
+Output folder: [the folder of the scope, such as common/testData/currency]
 
 # Definitions
 

@@ -1,0 +1,46 @@
+id = "currencydecimal__locale_override"
+spec = "tr35-numbers.md#currencydecimal"
+description = "If the locale has currencyDecimal, currency formatting uses it as the decimal separator."
+quote = "If specified, then for currency formatting/parsing this is used as the decimal separator instead of using the regular decimal separator"
+status = "testable"
+reason = "Only fr_CH has currencyDecimal. It is '.', and the regular decimal is ','. Each case uses another pattern: standard, accounting, short and name. The accounting amount is negative, because the accounting pattern differs from standard only for negative amounts. For noCurrency, see currencydecimal__no_currency."
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "fr_CH"
+numbering_system = "default"
+currency = "CHF"
+format_length = "standard"
+format_type = "standard"
+number = "12.5"
+expected = "12.50 CHF"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "fr_CH"
+numbering_system = "default"
+currency = "CHF"
+format_length = "standard"
+format_type = "accounting"
+number = "-12.5"
+expected = "(12.50 CHF)"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "fr_CH"
+numbering_system = "default"
+currency = "CHF"
+format_length = "short"
+format_type = "standard"
+number = "1200000"
+expected = "1.2 M CHF"
+
+[[core_test_cases]]
+currency_display = "name"
+locale = "fr_CH"
+numbering_system = "default"
+currency = "CHF"
+format_length = "standard"
+format_type = "standard"
+number = "12.5"
+expected = "12.50 francs suisses"

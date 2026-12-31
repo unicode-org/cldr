@@ -1,0 +1,6 @@
+id = "currency-specific-decimal-and-grouping-overrides__differing_data"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "A locale has a decimal, group or pattern for a currency only if it differs from the one of the locale."
+quote = "so only the _differing_ data will be present"
+status = "untestable"
+reason = "This is about what CLDR stores. If a currency repeats the data of the locale, as TRY does with its pattern in tr, the output is the same."

@@ -1,0 +1,6 @@
+id = "currencydecimal__parsing_fallback"
+spec = "tr35-numbers.md#currencydecimal"
+description = "If the locale has no currencyDecimal, currency parsing uses the regular decimal separator."
+quote = "otherwise, the regular decimal separator is used"
+status = "untestable"
+reason = "This is about parsing. No Test Case of a formatting call can show it."

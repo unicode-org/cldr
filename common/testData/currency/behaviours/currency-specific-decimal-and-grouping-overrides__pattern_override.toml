@@ -1,0 +1,16 @@
+id = "currency-specific-decimal-and-grouping-overrides__pattern_override"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "If the locale has a pattern for the currency, amounts in that currency use it instead of the standard currency pattern."
+quote = "Currencies can also contain optional grouping, decimal data, and pattern elements."
+status = "testable"
+reason = "In en_150, EUR has its own pattern '¤#,##0.00', and the standard currency pattern is '#,##0.00 ¤'. For the other patterns of the locale, see the Behaviour pattern_override_scope of this piece."
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "en_150"
+numbering_system = "default"
+currency = "EUR"
+format_length = "standard"
+format_type = "standard"
+number = "12.5"
+expected = "€12.50"

@@ -1,0 +1,37 @@
+id = "currency-specific-decimal-and-grouping-overrides__group_override"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "If the locale has a group for the currency, amounts in that currency use it as the group separator."
+quote = "Currencies can also contain optional grouping, decimal data, and pattern elements."
+status = "testable"
+reason = "In de_LU, LUF has its own group ',', and the group in <symbols> is '.'. The short pattern for 10000 is '0', which stands for the standard pattern, so short shows a group separator too. Accounting has the same pattern as standard in de_LU, so that case uses PTE in pt_PT: its own group is ',', and the group in <symbols> is U+00A0."
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "de_LU"
+numbering_system = "default"
+currency = "LUF"
+format_length = "standard"
+format_type = "standard"
+number = "12345"
+expected = "12,345 F"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "pt_PT"
+numbering_system = "default"
+currency = "PTE"
+format_length = "standard"
+format_type = "accounting"
+number = "-12345.5"
+expected_status = "implementation_issue"
+ai_comment = "ICU4J gives '-12,345$50 \u200B'. It uses the standard pattern for a currency that has its own separators. The accounting pattern gives '(12,345$50 \u200B)'."
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "de_LU"
+numbering_system = "default"
+currency = "LUF"
+format_length = "short"
+format_type = "standard"
+number = "12000"
+expected = "12,000 F"

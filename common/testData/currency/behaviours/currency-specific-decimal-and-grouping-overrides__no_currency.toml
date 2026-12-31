@@ -1,0 +1,6 @@
+id = "currency-specific-decimal-and-grouping-overrides__no_currency"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "If the locale has a decimal or group for the currency, formatting without the currency symbol (noCurrency) also uses them."
+quote = "Currencies can also contain optional grouping, decimal data, and pattern elements."
+status = "needs_review"
+reason = "The text does not limit this to the symbol. But the table of pattern characters (tr35-numbers.md#table-number-pattern-character-definitions) says that the monetary separators are used if ¤ is in the pattern, and noCurrency patterns have no ¤. So the decimal separator for CVE in pt_CV can be '$' or ','."

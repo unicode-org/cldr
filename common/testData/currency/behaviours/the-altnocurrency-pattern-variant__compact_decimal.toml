@@ -1,0 +1,17 @@
+id = "the-altnocurrency-pattern-variant__compact_decimal"
+spec = "tr35-numbers.md#the-altnocurrency-pattern-variant"
+description = "If the compact currency format has no alt=\"noCurrency\" pattern, compact formatting without the currency symbol uses the compact decimal format."
+quote = "For compact currency formats (`<currencyFormatLength type=\"short\">`), the compact decimal format (`<decimalFormatLength type=\"short\">`) should be used if no `alt=\"noCurrency\"` pattern is present"
+status = "testable"
+reason = "No locale has an alt=\"noCurrency\" pattern for short. In es_PE, the short patterns for 10000000000 differ in more than the symbol: '00 mil M' in decimalFormats (from es) and '¤ 00 MRD' in currencyFormats. So the output shows which one was used."
+
+[[core_test_cases]]
+currency_display = "noCurrency"
+locale = "es_PE"
+numbering_system = "default"
+currency = "PEN"
+format_length = "short"
+format_type = "standard"
+number = "12000000000"
+expected_status = "implementation_issue"
+ai_comment = "ICU4J gives ' 12 MRD', which starts with a no-break space. It removes the symbol from the short currency pattern. The compact decimal format gives '12 mil M'."

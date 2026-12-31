@@ -1,0 +1,6 @@
+id = "currency-specific-decimal-and-grouping-overrides__monetary_fallback"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "If no locale in the chain up to root has a decimal or group for the currency, the currency inherits currencyDecimal or currencyGroup if the locale has them, not decimal or group."
+quote = "This data is inherited from the `<symbols>` in the same locale data"
+status = "needs_review"
+reason = "The text does not say which symbols. The section that it links to (tr35.md#lateral-inheritance) names decimal and group. But tr35-numbers.md#currencydecimal and tr35-numbers.md#currencygroup say that currency formatting uses currencyDecimal and currencyGroup instead of those. So the inherited decimal in fr_CH can be ',' or '.', and the inherited group in de_AT can be U+00A0 or '.'."

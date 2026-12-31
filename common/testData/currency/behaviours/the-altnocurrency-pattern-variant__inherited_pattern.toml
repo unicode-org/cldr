@@ -1,0 +1,6 @@
+id = "the-altnocurrency-pattern-variant__inherited_pattern"
+spec = "tr35-numbers.md#the-altnocurrency-pattern-variant"
+description = "If the locale has no alt=\"noCurrency\" pattern of its own, formatting without the currency symbol uses the one of a parent locale."
+quote = "The `alt=\"noCurrency\"` pattern can be used when a currency-style format is desired but without the currency symbol."
+status = "needs_review"
+reason = "Lateral Inheritance (tr35.md#lateral-inheritance) says that a missing alt first falls back to the pattern without alt in the same locale. In de, that is '#,##0.00 ¤', which has the symbol, against this text. The alt=\"noCurrency\" pattern of root is '#,##0.00'. So it is unclear which of the two de uses."

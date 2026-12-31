@@ -1,0 +1,46 @@
+id = "currency-specific-decimal-and-grouping-overrides__decimal_fallback"
+spec = "tr35-numbers.md#currency-specific-decimal-and-grouping-overrides"
+description = "If no locale in the chain up to root has a decimal for the currency, amounts in that currency use the decimal separator from the <symbols> of the locale."
+quote = "This data is inherited from the `<symbols>` in the same locale data (if not present in the chain up to root)"
+status = "testable"
+reason = "In pt_CV, CVE has its own decimal '$', but EUR has none in the chain. So EUR uses ',' from <symbols>. Each case uses another pattern: standard, accounting, short and name."
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "pt_CV"
+numbering_system = "default"
+currency = "EUR"
+format_length = "standard"
+format_type = "standard"
+number = "12.5"
+expected = "12,50 €"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "pt_CV"
+numbering_system = "default"
+currency = "EUR"
+format_length = "standard"
+format_type = "accounting"
+number = "-12.5"
+expected = "(12,50 €)"
+
+[[core_test_cases]]
+currency_display = "symbol"
+locale = "pt_CV"
+numbering_system = "default"
+currency = "EUR"
+format_length = "short"
+format_type = "standard"
+number = "1200000"
+expected = "1,2 M €"
+
+[[core_test_cases]]
+currency_display = "name"
+locale = "pt_CV"
+numbering_system = "default"
+currency = "EUR"
+format_length = "standard"
+format_type = "standard"
+number = "12.5"
+expected = "12,50 euros"

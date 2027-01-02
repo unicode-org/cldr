@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<keyboard3 xmlns="https://schemas.unicode.org/cldr/47/keyboard3" locale="kaa-Latn" conformsTo="47">
+
+    <version number="1.0.0" />
+
+    <info
+        name="Qaraqalpaq (Latin)"
+        author="Timur Daniyarov"
+        layout="QWERTY"
+        indicator="KAA"
+    />
+
+    <keys>
+        <import base="cldr" path="45/keys-Zyyy-punctuation.xml" />
+        <import base="cldr" path="45/keys-Zyyy-currency.xml" />
+
+        <key id="nbsp" output="\u{A0}" /> <!-- U+00A0 -->
+        <key id="laquo" output="\u{AB}" /> <!-- U+00AB -->
+        <key id="raquo" output="\u{BB}" /> <!-- U+00BB -->
+        <key id="A-acute" output="\u{C1}" /> <!-- U+00C1 -->
+        <key id="I-acute" output="\u{CD}" /> <!-- U+00CD -->
+        <key id="O-acute" output="\u{D3}" /> <!-- U+00D3 -->
+        <key id="U-acute" output="\u{DA}" /> <!-- U+00DA -->
+        <key id="a-acute" output="\u{E1}" /> <!-- U+00E1 -->
+        <key id="o-acute" output="\u{F3}" /> <!-- U+00F3 -->
+        <key id="u-acute" output="\u{FA}" /> <!-- U+00FA -->
+        <key id="dotless-i" output="\u{131}" /> <!-- U+0131 -->
+        <key id="N-acute" output="\u{143}" /> <!-- U+0143 -->
+        <key id="n-acute" output="\u{144}" /> <!-- U+0144 -->
+        <key id="G-acute" output="\u{1F4}" /> <!-- U+01F4 -->
+        <key id="g-acute" output="\u{1F5}" /> <!-- U+01F5 -->
+        <key id="en-dash" output="\u{2013}" /> <!-- U+2013 -->
+        <key id="em-dash" output="\u{2014}" /> <!-- U+2014 -->
+        <key id="rsquo" output="\u{2019}" /> <!-- U+2019 -->
+        <key id="ldquo" output="\u{201C}" /> <!-- U+201C -->
+        <key id="rdquo" output="\u{201D}" /> <!-- U+201D -->
+        <key id="ellipsis" output="\u{2026}" /> <!-- U+2026 -->
+        <key id="numero" output="\u{2116}" /> <!-- U+2116 -->
+        <key id="minus" output="\u{2212}" /> <!-- U+2212 -->
+    </keys>
+
+    <layers formId="us">
+        <layer modifiers="none">
+            <row keys="grave 1 2 3 4 5 6 7 8 9 0 hyphen equal" />
+            <row keys="q w e r t y u i o p g-acute u-acute slash" />
+            <row keys="a s d f g h j k l n-acute dotless-i" />
+            <row keys="z x c v b n m o-acute a-acute period" />
+            <row keys="space" />
+        </layer>
+        <layer modifiers="shift">
+            <row keys="tilde bang at hash semi-colon percent colon question asterisk open-paren close-paren underscore plus" />
+            <row keys="Q W E R T Y U I O P G-acute U-acute backslash" />
+            <row keys="A S D F G H J K L N-acute I-acute" />
+            <row keys="Z X C V B N M O-acute A-acute comma" />
+            <row keys="space" />
+        </layer>
+        <layer modifiers="caps">
+            <row keys="grave 1 2 3 4 5 6 7 8 9 0 hyphen equal" />
+            <row keys="Q W E R T Y U I O P G-acute U-acute slash" />
+            <row keys="A S D F G H J K L N-acute I-acute" />
+            <row keys="Z X C V B N M O-acute A-acute period" />
+            <row keys="space" />
+        </layer>
+        <layer modifiers="caps shift">
+            <row keys="tilde bang at hash semi-colon percent colon question asterisk open-paren close-paren underscore plus" />
+            <row keys="q w e r t y u i o p g-acute u-acute backslash" />
+            <row keys="a s d f g h j k l n-acute dotless-i" />
+            <row keys="z x c v b n m o-acute a-acute comma" />
+            <row keys="space" />
+        </layer>
+        <layer modifiers="altR">
+            <row keys="apos gap double-quote numero dollar gap caret amp gap laquo raquo em-dash gap" />
+            <row keys="gap gap gap gap gap gap gap gap gap gap open-square close-square gap" />
+            <row keys="gap gap gap gap gap gap gap ldquo rdquo gap rsquo" />
+            <row keys="gap gap gap gap gap gap minus open-angle close-angle ellipsis" />
+            <row keys="nbsp" />
+        </layer>
+        <layer modifiers="altR shift">
+            <row keys="gap gap gap gap gap gap gap gap gap gap gap en-dash gap" />
+            <row keys="gap gap gap gap gap gap gap gap gap gap gap gap gap" />
+            <row keys="gap gap gap gap gap gap gap gap gap gap gap" />
+            <row keys="gap gap gap gap gap gap gap gap gap gap" />
+            <row keys="gap" />
+        </layer>
+    </layers>
+</keyboard3>

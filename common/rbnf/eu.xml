@@ -1,0 +1,605 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE ldml SYSTEM "../../common/dtd/ldml.dtd">
+<!--
+Copyright © 1991-2026 Unicode, Inc.
+For terms of use, see http://www.unicode.org/copyright.html
+SPDX-License-Identifier: Unicode-DFS-2016
+CLDR data files are interpreted according to the LDML specification (http://unicode.org/reports/tr35/)
+-->
+<ldml>
+    <identity>
+        <version number="$Revision$"/>
+        <language type="eu"/>
+    </identity>
+    <rbnf>
+        <rulesetGrouping type="SpelloutRules">
+            <rbnfRules><![CDATA[
+%spellout-numbering-year:
+x.x: =0.0=;
+0: =%spellout-numbering=;
+%spellout-numbering:
+0: =%spellout-cardinal=;
+%spellout-cardinal:
+-x: minus >>;
+x.x: << koma >>;
+Inf: infinitu;
+0: zero;
+1: bat;
+2: bi;
+3: hiru;
+4: lau;
+5: bost;
+6: sei;
+7: zazpi;
+8: zortzi;
+9: bederatzi;
+10: hamar;
+11: hamaika;
+12: hamabi;
+13: hamahiru;
+14: hamalau;
+15: hamabost;
+16: hamasei;
+17: hamazazpi;
+18: hemezortzi;
+19: hemeretzi;
+20/20: <%%twenties<[ta >>];
+100: <%%hundreds<[ eta >>];
+1000: mila[>%%and>];
+2000: << mila[>%%and>];
+1000000: milioi bat[>%%and>];
+2000000: << milioi[>%%and>];
+1000000000000: bilioi bat[>%%and>];
+2000000000000: << bilioi[>%%and>];
+1000000000000000000: =#,##0=;
+%%twenties:
+1: hogei;
+2: berrogei;
+3: hirurogei;
+4: laurogei;
+%%hundreds:
+1: ehun;
+2: berrehun;
+3: hirurehun;
+4: laurehun;
+5: bostehun;
+6: seiehun;
+7: zazpiehun;
+8: zortziehun;
+9: bederatziehun;
+%%and:
+1: ' eta =%spellout-cardinal=;
+100: [ <%%hundreds< eta >%spellout-cardinal>| eta <%%hundreds<];
+1000: [ mila>>| eta mila];
+2000: [ <%spellout-cardinal< mila>>|<< mila];
+1000000: [ milioi bat>>| eta milioi bat];
+2000000: [ <%spellout-cardinal< milioi>>|<< milioi];
+1000000000000: [ bilioi bat>>| eta bilioi bat];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<< bilioi];
+%spellout-cardinal-definite:
+-x: minus >>;
+x.x: <%spellout-cardinal< koma >%%definite-fraction>;
+Inf: infinitua;
+0: zeroa;
+1: bata;
+2: =%spellout-cardinal=a;
+5: bosta;
+6: =%spellout-cardinal=a;
+10: hamarra;
+11: hamaika;
+12: =%spellout-cardinal=a;
+15: hamabosta;
+16: =%spellout-cardinal=a;
+20/20: <%%twenties<[ta >%spellout-cardinal-definite>|a];
+100: <%%hundreds<[ eta >%spellout-cardinal-definite>|a];
+1000: mila[>%%definite-and>];
+2000: <%spellout-cardinal< mila[>%%definite-and>];
+1000000: milioi bat[>%%definite-and>|a];
+2000000: <%spellout-cardinal< milioi[>%%definite-and>|a];
+1000000000000: bilioi bat[>%%definite-and>|a];
+2000000000000: <%spellout-cardinal< bilioi[>%%definite-and>|a];
+1000000000000000000: =#,##0=;
+%%definite-and:
+1: ' eta =%spellout-cardinal-definite=;
+100: [ <%%hundreds< eta >%spellout-cardinal-definite>| eta <%%hundreds<a];
+1000: [ mila>>| eta mila];
+2000: [ <%spellout-cardinal< mila>>|<%%and< mila];
+1000000: [ milioi bat>>| eta milioi bata];
+2000000: [ <%spellout-cardinal< milioi>>|<%%and< milioia];
+1000000000000: [ bilioi bat>>| eta bilioi bata];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<%%and< bilioia];
+%%definite-fraction:
+10: <%%definite-fraction-digits<<;
+100: <%%definite-fraction-digits<<;
+1000: <%%definite-fraction-digits<<;
+10000: <%%definite-fraction-digits<<;
+100000: <%%definite-fraction-digits<<;
+1000000: <%%definite-fraction-digits<<;
+%%definite-fraction-digits:
+0: zero;
+1: =%spellout-cardinal-definite=;
+10: <%%fraction-digits< >>;
+%spellout-cardinal-inessive-definite:
+-x: minus >>;
+x.x: <%spellout-cardinal< koma >%%inessive-definite-fraction>;
+Inf: infinituan;
+0: zeroan;
+1: batean;
+2: =%spellout-cardinal=an;
+5: bostean;
+6: =%spellout-cardinal=an;
+10: hamarrean;
+11: hamaikan;
+12: =%spellout-cardinal=an;
+15: hamabostean;
+16: =%spellout-cardinal=an;
+20/20: <%%twenties<[ta >%spellout-cardinal-inessive-definite>|an];
+100: <%%hundreds<[ eta >%spellout-cardinal-inessive-definite>|ean];
+1000: [mila>%%inessive-definite-and>|milan];
+2000: <%spellout-cardinal< [mila>%%inessive-definite-and>|milan];
+1000000: milioi bat[>%%inessive-definite-and>|ean];
+2000000: <%spellout-cardinal< milioi[>%%inessive-definite-and>|an];
+1000000000000: bilioi bat[>%%inessive-definite-and>|ean];
+2000000000000: <%spellout-cardinal< bilioi[>%%inessive-definite-and>|an];
+1000000000000000000: =#,##0=;
+%%inessive-definite-and:
+1: ' eta =%spellout-cardinal-inessive-definite=;
+100: [ <%%hundreds< eta >%spellout-cardinal-inessive-definite>| eta <%%hundreds<ean];
+1000: [ mila>>| eta milan];
+2000: [ <%spellout-cardinal< mila>>|<%%and< milan];
+1000000: [ milioi bat>>| eta milioi batean];
+2000000: [ <%spellout-cardinal< milioi>>|<%%and< milioian];
+1000000000000: [ bilioi bat>>| eta bilioi batean];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<%%and< bilioian];
+%%inessive-definite-fraction:
+10: <%%inessive-definite-fraction-digits<<;
+100: <%%inessive-definite-fraction-digits<<;
+1000: <%%inessive-definite-fraction-digits<<;
+10000: <%%inessive-definite-fraction-digits<<;
+100000: <%%inessive-definite-fraction-digits<<;
+1000000: <%%inessive-definite-fraction-digits<<;
+%%inessive-definite-fraction-digits:
+0: zero;
+1: =%spellout-cardinal-inessive-definite=;
+10: <%%fraction-digits< >>;
+%spellout-cardinal-locative-definite:
+-x: minus >>;
+x.x: <%spellout-cardinal< koma >%%locative-definite-fraction>;
+Inf: infinituko;
+0: zeroko;
+1: bateko;
+2: =%spellout-cardinal=ko;
+5: bosteko;
+6: =%spellout-cardinal=ko;
+10: hamarreko;
+11: hamaikako;
+12: =%spellout-cardinal=ko;
+15: hamabosteko;
+16: =%spellout-cardinal=ko;
+20/20: <%%twenties<[ta >%spellout-cardinal-locative-definite>|ko];
+100: <%%hundreds<[ eta >%spellout-cardinal-locative-definite>|eko];
+1000: [mila>%%locative-definite-and>|milako];
+2000: <%spellout-cardinal< [mila>%%locative-definite-and>|milako];
+1000000: milioi bat[>%%locative-definite-and>|eko];
+2000000: <%spellout-cardinal< milioi[>%%locative-definite-and>|ko];
+1000000000000: bilioi bat[>%%locative-definite-and>|eko];
+2000000000000: <%spellout-cardinal< bilioi[>%%locative-definite-and>|ko];
+1000000000000000000: =#,##0=;
+%%locative-definite-and:
+1: ' eta =%spellout-cardinal-locative-definite=;
+100: [ <%%hundreds< eta >%spellout-cardinal-locative-definite>| eta <%%hundreds<eko];
+1000: [ mila>>| eta milako];
+2000: [ <%spellout-cardinal< mila>>|<%%and< milako];
+1000000: [ milioi bat>>| eta milioi bateko];
+2000000: [ <%spellout-cardinal< milioi>>|<%%and< milioiko];
+1000000000000: [ bilioi bat>>| eta bilioi bateko];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<%%and< bilioiko];
+%%locative-definite-fraction:
+10: <%%locative-definite-fraction-digits<<;
+100: <%%locative-definite-fraction-digits<<;
+1000: <%%locative-definite-fraction-digits<<;
+10000: <%%locative-definite-fraction-digits<<;
+100000: <%%locative-definite-fraction-digits<<;
+1000000: <%%locative-definite-fraction-digits<<;
+%%locative-definite-fraction-digits:
+0: zero;
+1: =%spellout-cardinal-locative-definite=;
+10: <%%fraction-digits< >>;
+%spellout-cardinal-ablative-definite:
+-x: minus >>;
+x.x: <%spellout-cardinal< koma >%%ablative-definite-fraction>;
+Inf: infinitutik;
+0: zerotik;
+1: batetik;
+2: =%spellout-cardinal=tik;
+5: bostetik;
+6: =%spellout-cardinal=tik;
+10: hamarretik;
+11: hamaikatik;
+12: =%spellout-cardinal=tik;
+15: hamabostetik;
+16: =%spellout-cardinal=tik;
+20/20: <%%twenties<[ta >%spellout-cardinal-ablative-definite>|tik];
+100: <%%hundreds<[ eta >%spellout-cardinal-ablative-definite>|etik];
+1000: [mila>%%ablative-definite-and>|milatik];
+2000: <%spellout-cardinal< [mila>%%ablative-definite-and>|milatik];
+1000000: milioi bat[>%%ablative-definite-and>|etik];
+2000000: <%spellout-cardinal< milioi[>%%ablative-definite-and>|tik];
+1000000000000: bilioi bat[>%%ablative-definite-and>|etik];
+2000000000000: <%spellout-cardinal< bilioi[>%%ablative-definite-and>|tik];
+1000000000000000000: =#,##0=;
+%%ablative-definite-and:
+1: ' eta =%spellout-cardinal-ablative-definite=;
+100: [ <%%hundreds< eta >%spellout-cardinal-ablative-definite>| eta <%%hundreds<etik];
+1000: [ mila>>| eta milatik];
+2000: [ <%spellout-cardinal< mila>>|<%%and< milatik];
+1000000: [ milioi bat>>| eta milioi batetik];
+2000000: [ <%spellout-cardinal< milioi>>|<%%and< milioitik];
+1000000000000: [ bilioi bat>>| eta bilioi batetik];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<%%and< bilioitik];
+%%ablative-definite-fraction:
+10: <%%ablative-definite-fraction-digits<<;
+100: <%%ablative-definite-fraction-digits<<;
+1000: <%%ablative-definite-fraction-digits<<;
+10000: <%%ablative-definite-fraction-digits<<;
+100000: <%%ablative-definite-fraction-digits<<;
+1000000: <%%ablative-definite-fraction-digits<<;
+%%ablative-definite-fraction-digits:
+0: zero;
+1: =%spellout-cardinal-ablative-definite=;
+10: <%%fraction-digits< >>;
+%spellout-cardinal-allative-definite:
+-x: minus >>;
+x.x: <%spellout-cardinal< koma >%%allative-definite-fraction>;
+Inf: infinitura;
+0: zerora;
+1: batera;
+2: =%spellout-cardinal=ra;
+5: bostera;
+6: =%spellout-cardinal=ra;
+10: hamarrera;
+11: hamaikara;
+12: =%spellout-cardinal=ra;
+15: hamabostera;
+16: =%spellout-cardinal=ra;
+20/20: <%%twenties<[ta >%spellout-cardinal-allative-definite>|ra];
+100: <%%hundreds<[ eta >%spellout-cardinal-allative-definite>|era];
+1000: [mila>%%allative-definite-and>|milara];
+2000: <%spellout-cardinal< [mila>%%allative-definite-and>|milara];
+1000000: milioi bat[>%%allative-definite-and>|era];
+2000000: <%spellout-cardinal< milioi[>%%allative-definite-and>|ra];
+1000000000000: bilioi bat[>%%allative-definite-and>|era];
+2000000000000: <%spellout-cardinal< bilioi[>%%allative-definite-and>|ra];
+1000000000000000000: =#,##0=;
+%%allative-definite-and:
+1: ' eta =%spellout-cardinal-allative-definite=;
+100: [ <%%hundreds< eta >%spellout-cardinal-allative-definite>| eta <%%hundreds<era];
+1000: [ mila>>| eta milara];
+2000: [ <%spellout-cardinal< mila>>|<%%and< milara];
+1000000: [ milioi bat>>| eta milioi batera];
+2000000: [ <%spellout-cardinal< milioi>>|<%%and< milioira];
+1000000000000: [ bilioi bat>>| eta bilioi batera];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<%%and< bilioira];
+%%allative-definite-fraction:
+10: <%%allative-definite-fraction-digits<<;
+100: <%%allative-definite-fraction-digits<<;
+1000: <%%allative-definite-fraction-digits<<;
+10000: <%%allative-definite-fraction-digits<<;
+100000: <%%allative-definite-fraction-digits<<;
+1000000: <%%allative-definite-fraction-digits<<;
+%%allative-definite-fraction-digits:
+0: zero;
+1: =%spellout-cardinal-allative-definite=;
+10: <%%fraction-digits< >>;
+%spellout-cardinal-plural:
+-x: minus >>;
+x.x: <%spellout-cardinal< koma >%%plural-fraction>;
+Inf: infinituak;
+0: zeroak;
+1: batak;
+2: =%spellout-cardinal=ak;
+3: hirurak;
+4: laurak;
+5: bostak;
+6: =%spellout-cardinal=ak;
+10: hamarrak;
+11: hamaikak;
+12: =%spellout-cardinal=ak;
+15: hamabostak;
+16: =%spellout-cardinal=ak;
+20/20: <%%twenties<[ta >%%plural-tail>|ak];
+100: <%%hundreds<[ eta >%%plural-tail>|ak];
+1000: [mila>%%plural-and>|milak];
+2000: <%spellout-cardinal< [mila>%%plural-and>|milak];
+1000000: milioi bat[>%%plural-and>|ak];
+2000000: <%spellout-cardinal< milioi[>%%plural-and>|ak];
+1000000000000: bilioi bat[>%%plural-and>|ak];
+2000000000000: <%spellout-cardinal< bilioi[>%%plural-and>|ak];
+1000000000000000000: =#,##0=;
+%%plural-tail:
+1: =%spellout-cardinal-plural=;
+3: hiruak;
+4: lauak;
+5: =%spellout-cardinal-plural=;
+%%plural-and:
+1: ' eta =%%plural-tail=;
+100: [ <%%hundreds< eta >%%plural-tail>| eta <%%hundreds<ak];
+1000: [ mila>>| eta milak];
+2000: [ <%spellout-cardinal< mila>>|<%%and< milak];
+1000000: [ milioi bat>>| eta milioi batak];
+2000000: [ <%spellout-cardinal< milioi>>|<%%and< milioiak];
+1000000000000: [ bilioi bat>>| eta bilioi batak];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<%%and< bilioiak];
+%%plural-fraction:
+10: <%%plural-fraction-digits<<;
+100: <%%plural-fraction-digits<<;
+1000: <%%plural-fraction-digits<<;
+10000: <%%plural-fraction-digits<<;
+100000: <%%plural-fraction-digits<<;
+1000000: <%%plural-fraction-digits<<;
+%%plural-fraction-digits:
+0: zero;
+1: =%%plural-tail=;
+10: <%%fraction-digits< >>;
+%spellout-cardinal-inessive-plural:
+-x: minus >>;
+x.x: <%spellout-cardinal< koma >%%inessive-plural-fraction>;
+Inf: infinituetan;
+0: zeroetan;
+1: batetan;
+2: =%spellout-cardinal=etan;
+3: hiruretan;
+4: lauretan;
+5: bostetan;
+6: =%spellout-cardinal=etan;
+10: hamarretan;
+11: hamaiketan;
+12: =%spellout-cardinal=etan;
+15: hamabostetan;
+16: =%spellout-cardinal=etan;
+20/20: <%%twenties<[ta >%%inessive-plural-tail>|etan];
+100: <%%hundreds<[ eta >%%inessive-plural-tail>|etan];
+1000: [mila>%%inessive-plural-and>|miletan];
+2000: <%spellout-cardinal< [mila>%%inessive-plural-and>|miletan];
+1000000: milioi bat[>%%inessive-plural-and>|etan];
+2000000: <%spellout-cardinal< milioi[>%%inessive-plural-and>|etan];
+1000000000000: bilioi bat[>%%inessive-plural-and>|etan];
+2000000000000: <%spellout-cardinal< bilioi[>%%inessive-plural-and>|etan];
+1000000000000000000: =#,##0=;
+%%inessive-plural-tail:
+1: =%spellout-cardinal-inessive-plural=;
+3: hiruetan;
+4: lauetan;
+5: =%spellout-cardinal-inessive-plural=;
+%%inessive-plural-and:
+1: ' eta =%%inessive-plural-tail=;
+100: [ <%%hundreds< eta >%%inessive-plural-tail>| eta <%%hundreds<etan];
+1000: [ mila>>| eta miletan];
+2000: [ <%spellout-cardinal< mila>>|<%%and< miletan];
+1000000: [ milioi bat>>| eta milioi batetan];
+2000000: [ <%spellout-cardinal< milioi>>|<%%and< milioietan];
+1000000000000: [ bilioi bat>>| eta bilioi batetan];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<%%and< bilioietan];
+%%inessive-plural-fraction:
+10: <%%inessive-plural-fraction-digits<<;
+100: <%%inessive-plural-fraction-digits<<;
+1000: <%%inessive-plural-fraction-digits<<;
+10000: <%%inessive-plural-fraction-digits<<;
+100000: <%%inessive-plural-fraction-digits<<;
+1000000: <%%inessive-plural-fraction-digits<<;
+%%inessive-plural-fraction-digits:
+0: zero;
+1: =%%inessive-plural-tail=;
+10: <%%fraction-digits< >>;
+%spellout-cardinal-ablative-plural:
+-x: minus >>;
+x.x: <%spellout-cardinal< koma >%%ablative-plural-fraction>;
+Inf: infinituetatik;
+0: zeroetatik;
+1: batetatik;
+2: =%spellout-cardinal=etatik;
+3: hiruretatik;
+4: lauretatik;
+5: bostetatik;
+6: =%spellout-cardinal=etatik;
+10: hamarretatik;
+11: hamaiketatik;
+12: =%spellout-cardinal=etatik;
+15: hamabostetatik;
+16: =%spellout-cardinal=etatik;
+20/20: <%%twenties<[ta >%%ablative-plural-tail>|etatik];
+100: <%%hundreds<[ eta >%%ablative-plural-tail>|etatik];
+1000: [mila>%%ablative-plural-and>|miletatik];
+2000: <%spellout-cardinal< [mila>%%ablative-plural-and>|miletatik];
+1000000: milioi bat[>%%ablative-plural-and>|etatik];
+2000000: <%spellout-cardinal< milioi[>%%ablative-plural-and>|etatik];
+1000000000000: bilioi bat[>%%ablative-plural-and>|etatik];
+2000000000000: <%spellout-cardinal< bilioi[>%%ablative-plural-and>|etatik];
+1000000000000000000: =#,##0=;
+%%ablative-plural-tail:
+1: =%spellout-cardinal-ablative-plural=;
+3: hiruetatik;
+4: lauetatik;
+5: =%spellout-cardinal-ablative-plural=;
+%%ablative-plural-and:
+1: ' eta =%%ablative-plural-tail=;
+100: [ <%%hundreds< eta >%%ablative-plural-tail>| eta <%%hundreds<etatik];
+1000: [ mila>>| eta miletatik];
+2000: [ <%spellout-cardinal< mila>>|<%%and< miletatik];
+1000000: [ milioi bat>>| eta milioi batetatik];
+2000000: [ <%spellout-cardinal< milioi>>|<%%and< milioietatik];
+1000000000000: [ bilioi bat>>| eta bilioi batetatik];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<%%and< bilioietatik];
+%%ablative-plural-fraction:
+10: <%%ablative-plural-fraction-digits<<;
+100: <%%ablative-plural-fraction-digits<<;
+1000: <%%ablative-plural-fraction-digits<<;
+10000: <%%ablative-plural-fraction-digits<<;
+100000: <%%ablative-plural-fraction-digits<<;
+1000000: <%%ablative-plural-fraction-digits<<;
+%%ablative-plural-fraction-digits:
+0: zero;
+1: =%%ablative-plural-tail=;
+10: <%%fraction-digits< >>;
+%spellout-cardinal-allative-plural:
+-x: minus >>;
+x.x: <%spellout-cardinal< koma >%%allative-plural-fraction>;
+Inf: infinituetara;
+0: zeroetara;
+1: batetara;
+2: =%spellout-cardinal=etara;
+3: hiruretara;
+4: lauretara;
+5: bostetara;
+6: =%spellout-cardinal=etara;
+10: hamarretara;
+11: hamaiketara;
+12: =%spellout-cardinal=etara;
+15: hamabostetara;
+16: =%spellout-cardinal=etara;
+20/20: <%%twenties<[ta >%%allative-plural-tail>|etara];
+100: <%%hundreds<[ eta >%%allative-plural-tail>|etara];
+1000: [mila>%%allative-plural-and>|miletara];
+2000: <%spellout-cardinal< [mila>%%allative-plural-and>|miletara];
+1000000: milioi bat[>%%allative-plural-and>|etara];
+2000000: <%spellout-cardinal< milioi[>%%allative-plural-and>|etara];
+1000000000000: bilioi bat[>%%allative-plural-and>|etara];
+2000000000000: <%spellout-cardinal< bilioi[>%%allative-plural-and>|etara];
+1000000000000000000: =#,##0=;
+%%allative-plural-tail:
+1: =%spellout-cardinal-allative-plural=;
+3: hiruetara;
+4: lauetara;
+5: =%spellout-cardinal-allative-plural=;
+%%allative-plural-and:
+1: ' eta =%%allative-plural-tail=;
+100: [ <%%hundreds< eta >%%allative-plural-tail>| eta <%%hundreds<etara];
+1000: [ mila>>| eta miletara];
+2000: [ <%spellout-cardinal< mila>>|<%%and< miletara];
+1000000: [ milioi bat>>| eta milioi batetara];
+2000000: [ <%spellout-cardinal< milioi>>|<%%and< milioietara];
+1000000000000: [ bilioi bat>>| eta bilioi batetara];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<%%and< bilioietara];
+%%allative-plural-fraction:
+10: <%%allative-plural-fraction-digits<<;
+100: <%%allative-plural-fraction-digits<<;
+1000: <%%allative-plural-fraction-digits<<;
+10000: <%%allative-plural-fraction-digits<<;
+100000: <%%allative-plural-fraction-digits<<;
+1000000: <%%allative-plural-fraction-digits<<;
+%%allative-plural-fraction-digits:
+0: zero;
+1: =%%allative-plural-tail=;
+10: <%%fraction-digits< >>;
+%spellout-cardinal-distributive:
+-x: minus >>;
+x.x: <%spellout-cardinal< koma >%%distributive-fraction>;
+0: zerona;
+1: bana;
+2: =%spellout-cardinal=na;
+5: bosna;
+6: =%spellout-cardinal=na;
+15: hamabosna;
+16: =%spellout-cardinal=na;
+20/20: <%%twenties<[ta >>|na];
+100: <%%hundreds<[ eta >>|a];
+1000: mila[>%%distributive-and>| bana];
+2000: [<%spellout-cardinal< mila>%%distributive-and>|<< mila];
+1000000: milioi [bat>%%distributive-and>|bana];
+2000000: [<%spellout-cardinal< milioi>%%distributive-and>|<< milioi];
+1000000000000: bilioi [bat>%%distributive-and>|bana];
+2000000000000: [<%spellout-cardinal< bilioi>%%distributive-and>|<< bilioi];
+1000000000000000000: =#,##0=;
+%%distributive-and:
+1: ' eta =%spellout-cardinal-distributive=;
+100: [ <%%hundreds< eta >%spellout-cardinal-distributive>| eta <%%hundreds<a];
+1000: [ mila>>| eta mila bana];
+2000: [ <%spellout-cardinal< mila>>|<< mila];
+1000000: [ milioi bat>>| eta milioi bana];
+2000000: [ <%spellout-cardinal< milioi>>|<< milioi];
+1000000000000: [ bilioi bat>>| eta bilioi bana];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<< bilioi];
+%%distributive-fraction:
+10: <%%distributive-fraction-digits<<;
+100: <%%distributive-fraction-digits<<;
+1000: <%%distributive-fraction-digits<<;
+10000: <%%distributive-fraction-digits<<;
+100000: <%%distributive-fraction-digits<<;
+1000000: <%%distributive-fraction-digits<<;
+%%distributive-fraction-digits:
+0: zero;
+1: =%spellout-cardinal-distributive=;
+10: <%%fraction-digits< >>;
+%%fraction-digits:
+0: =%spellout-cardinal=;
+10: << >>;
+%spellout-ordinal:
+-x: minus >>;
+x.x: =#,##0.#=;
+0: zerogarren;
+1: lehen;
+2: =%%ordinal=;
+%%ordinal:
+1: =%spellout-cardinal=garren;
+5: bosgarren;
+6: =%spellout-cardinal=garren;
+15: hamabosgarren;
+16: =%spellout-cardinal=garren;
+20/20: <%%twenties<[ta >>|garren];
+100: <%%hundreds<[ eta >>|garren];
+1000: mila[>%%and-ordinal>|garren];
+2000: <%spellout-cardinal< mila[>%%and-ordinal>|garren];
+1000000: milioi[ bat>%%and-ordinal>|garren];
+2000000: <%spellout-cardinal< milioi[>%%and-ordinal>|garren];
+1000000000000: bilioi[ bat>%%and-ordinal>|garren];
+2000000000000: <%spellout-cardinal< bilioi[>%%and-ordinal>|garren];
+1000000000000000000: =#,##0=.;
+%%and-ordinal:
+1: ' eta =%%ordinal=;
+100: [ <%%hundreds< eta >%%ordinal>| eta <%%hundreds<garren];
+1000: [ mila>>| eta milagarren];
+2000: [ <%spellout-cardinal< mila>>|<%%and< milagarren];
+1000000: [ milioi bat>>| eta milioigarren];
+2000000: [ <%spellout-cardinal< milioi>>|<%%and< milioigarren];
+1000000000000: [ bilioi bat>>| eta bilioigarren];
+2000000000000: [ <%spellout-cardinal< bilioi>>|<%%and< bilioigarren];
+%spellout-ordinal-definite:
+-x: minus >>;
+x.x: =#,##0.#=;
+0: =%spellout-ordinal=a;
+%spellout-ordinal-inessive-definite:
+-x: minus >>;
+x.x: =#,##0.#=;
+0: =%spellout-ordinal=ean;
+%spellout-ordinal-locative-definite:
+-x: minus >>;
+x.x: =#,##0.#=;
+0: =%spellout-ordinal=eko;
+%spellout-ordinal-ablative-definite:
+-x: minus >>;
+x.x: =#,##0.#=;
+0: =%spellout-ordinal=etik;
+%spellout-ordinal-allative-definite:
+-x: minus >>;
+x.x: =#,##0.#=;
+0: =%spellout-ordinal=era;
+%spellout-ordinal-plural:
+-x: minus >>;
+x.x: =#,##0.#=;
+0: =%spellout-ordinal=ak;
+%spellout-ordinal-inessive-plural:
+-x: minus >>;
+x.x: =#,##0.#=;
+0: =%spellout-ordinal=etan;
+%spellout-ordinal-ablative-plural:
+-x: minus >>;
+x.x: =#,##0.#=;
+0: =%spellout-ordinal=etatik;
+%spellout-ordinal-allative-plural:
+-x: minus >>;
+x.x: =#,##0.#=;
+0: =%spellout-ordinal=etara;
+]]></rbnfRules>
+        </rulesetGrouping>
+    </rbnf>
+</ldml>

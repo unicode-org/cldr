@@ -464,7 +464,7 @@ public class UnitConverter implements Freezable<UnitConverter> {
         };
 
         private Rational scaleToBase(Rational scaleValue, Rational[] minBaseForScaleValues) {
-            BigInteger scaleRound = scaleValue.abs().add(Rational.of(1, 2)).floor();
+            BigInteger scaleRound = scaleValue.abs().add(Rational.of(1, 2)).floor().numerator;
             BigInteger scaleMax = BigInteger.valueOf(minBaseForScaleValues.length - 2);
             if (scaleRound.compareTo(scaleMax) > 0) {
                 scaleRound = scaleMax;

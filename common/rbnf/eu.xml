@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE ldml SYSTEM "../../common/dtd/ldml.dtd">
+<!--
+Copyright © 1991-2026 Unicode, Inc.
+For terms of use, see http://www.unicode.org/copyright.html
+SPDX-License-Identifier: Unicode-DFS-2016
+CLDR data files are interpreted according to the LDML specification (http://unicode.org/reports/tr35/)
+-->
+<ldml>
+    <identity>
+        <version number="$Revision$"/>
+        <language type="eu"/>
+    </identity>
+    <rbnf>
+        <rulesetGrouping type="SpelloutRules">
+            <rbnfRules><![CDATA[
+%spellout-numbering-year:
+x.x: =0.0=;
+0: =%spellout-numbering=;
+%spellout-numbering:
+0: =%spellout-cardinal=;
+%%and:
+1: ' eta =%spellout-cardinal=;
+100: ' eta =%spellout-cardinal=;
+101: ' =%spellout-cardinal=;
+200: ' eta =%spellout-cardinal=;
+201: ' =%spellout-cardinal=;
+300: ' eta =%spellout-cardinal=;
+301: ' =%spellout-cardinal=;
+400: ' eta =%spellout-cardinal=;
+401: ' =%spellout-cardinal=;
+500: ' eta =%spellout-cardinal=;
+501: ' =%spellout-cardinal=;
+600: ' eta =%spellout-cardinal=;
+601: ' =%spellout-cardinal=;
+700: ' eta =%spellout-cardinal=;
+701: ' =%spellout-cardinal=;
+800: ' eta =%spellout-cardinal=;
+801: ' =%spellout-cardinal=;
+900: ' eta =%spellout-cardinal=;
+901: ' =%spellout-cardinal=;
+1000: [ mila>%%and>| eta mila];
+2000: [ <%spellout-cardinal< mila>%%and>|<%%and< mila];
+1000000: [ milioi bat>%%and>| eta milioi bat];
+2000000: [ <%spellout-cardinal< milioi>%%and>|<%%and< milioi];
+1000000000000: [ bilioi bat>%%and>| eta bilioi bat];
+2000000000000: [ <%spellout-cardinal< bilioi>%%and>|<%%and< bilioi];
+%%and-ordinal:
+1: ' eta =%%ordinal=;
+100: ' eta =%%ordinal=;
+101: ' =%%ordinal=;
+200: ' eta =%%ordinal=;
+201: ' =%%ordinal=;
+300: ' eta =%%ordinal=;
+301: ' =%%ordinal=;
+400: ' eta =%%ordinal=;
+401: ' =%%ordinal=;
+500: ' eta =%%ordinal=;
+501: ' =%%ordinal=;
+600: ' eta =%%ordinal=;
+601: ' =%%ordinal=;
+700: ' eta =%%ordinal=;
+701: ' =%%ordinal=;
+800: ' eta =%%ordinal=;
+801: ' =%%ordinal=;
+900: ' eta =%%ordinal=;
+901: ' =%%ordinal=;
+1000: [ mila>%%and-ordinal>| eta milagarren];
+2000: [ <%spellout-cardinal< mila>%%and-ordinal>|<%%and< milagarren];
+1000000: [ milioi bat>%%and-ordinal>| eta milioigarren];
+2000000: [ <%spellout-cardinal< milioi>%%and-ordinal>|<%%and< milioigarren];
+1000000000000: [ bilioi bat>%%and-ordinal>| eta bilioigarren];
+2000000000000: [ <%spellout-cardinal< bilioi>%%and-ordinal>|<%%and< bilioigarren];
+%spellout-cardinal:
+-x: minus >>;
+x.x: << koma >>;
+0: zero;
+1: bat;
+2: bi;
+3: hiru;
+4: lau;
+5: bost;
+6: sei;
+7: zazpi;
+8: zortzi;
+9: bederatzi;
+10: hamar;
+11: hamaika;
+12: hamabi;
+13: hamahiru;
+14: hamalau;
+15: hamabost;
+16: hamasei;
+17: hamazazpi;
+18: hemezortzi;
+19: hemeretzi;
+20/20: hogei;
+21/20: hogeita >>;
+40/20: berrogei;
+41/20: berrogeita >>;
+60/20: hirurogei;
+61/20: hirurogeita >>;
+80/20: laurogei;
+81/20: laurogeita >>;
+100: ehun[ eta >>];
+200: berrehun[ eta >>];
+300: hirurehun[ eta >>];
+400: laurehun[ eta >>];
+500: bostehun[ eta >>];
+600: seiehun[ eta >>];
+700: zazpiehun[ eta >>];
+800: zortziehun[ eta >>];
+900: bederatziehun[ eta >>];
+1000: mila[>%%and>];
+2000: << mila[>%%and>];
+1000000: milioi bat[>%%and>];
+2000000: << milioi[>%%and>];
+1000000000000: bilioi bat[>%%and>];
+2000000000000: << bilioi[>%%and>];
+1000000000000000000: =#,##0=;
+%%ordinal:
+1: batgarren;
+2: bigarren;
+3: hirugarren;
+4: laugarren;
+5: bosgarren;
+6: seigarren;
+7: zazpigarren;
+8: zortzigarren;
+9: bederatzigarren;
+10: hamargarren;
+11: hamaikagarren;
+12: hamabigarren;
+13: hamahirugarren;
+14: hamalaugarren;
+15: hamabosgarren;
+16: hamaseigarren;
+17: hamazazpigarren;
+18: hemezortzigarren;
+19: hemeretzigarren;
+20/20: hogeigarren;
+21/20: hogeita >>;
+40/20: berrogeigarren;
+41/20: berrogeita >>;
+60/20: hirurogeigarren;
+61/20: hirurogeita >>;
+80/20: laurogeigarren;
+81/20: laurogeita >>;
+100: ehun[ eta >>|garren];
+200: berrehun[ eta >>|garren];
+300: hirurehun[ eta >>|garren];
+400: laurehun[ eta >>|garren];
+500: bostehun[ eta >>|garren];
+600: seiehun[ eta >>|garren];
+700: zazpiehun[ eta >>|garren];
+800: zortziehun[ eta >>|garren];
+900: bederatziehun[ eta >>|garren];
+1000: mila[>%%and-ordinal>|garren];
+2000: <%spellout-cardinal< mila[>%%and-ordinal>|garren];
+1000000: milioi[ bat>%%and-ordinal>|garren];
+2000000: <%spellout-cardinal< milioi[>%%and-ordinal>|garren];
+1000000000000: bilioi[ bat>%%and-ordinal>|garren];
+2000000000000: <%spellout-cardinal< bilioi[>%%and-ordinal>|garren];
+1000000000000000000: =#,##0=.;
+%spellout-ordinal:
+-x: minus >>;
+x.x: =#,##0.#=;
+0: zerogarren;
+1: lehen;
+2: =%%ordinal=;
+]]></rbnfRules>
+        </rulesetGrouping>
+    </rbnf>
+</ldml>

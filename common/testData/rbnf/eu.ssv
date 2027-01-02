@@ -1,0 +1,160 @@
+#
+# Copyright © 2026-2026 Unicode, Inc.
+# For terms of use, see https://www.unicode.org/terms_of_use.html
+#
+# Format: type;rule name;number;expected result
+# type: spell=SpelloutRules, digits=OrdinalRules, number=NumberingSystemRules
+# rule name: empty for the default ruleset
+#
+spell;%spellout-ordinal;1;lehen
+spell;%spellout-ordinal;2;bigarren
+spell;%spellout-ordinal;3;hirugarren
+spell;%spellout-ordinal;4;laugarren
+spell;%spellout-ordinal;5;bosgarren
+spell;%spellout-ordinal;6;seigarren
+spell;%spellout-ordinal;7;zazpigarren
+spell;%spellout-ordinal;8;zortzigarren
+spell;%spellout-ordinal;9;bederatzigarren
+spell;%spellout-ordinal;10;hamargarren
+spell;%spellout-cardinal;-1;minus bat
+spell;%spellout-cardinal;0;zero
+spell;%spellout-cardinal;0.5;zero koma bost
+spell;%spellout-cardinal;1;bat
+spell;%spellout-cardinal;1.5;bat koma bost
+spell;%spellout-cardinal;2;bi
+spell;%spellout-cardinal;3;hiru
+spell;%spellout-cardinal;4;lau
+spell;%spellout-cardinal;5;bost
+spell;%spellout-cardinal;6;sei
+spell;%spellout-cardinal;7;zazpi
+spell;%spellout-cardinal;8;zortzi
+spell;%spellout-cardinal;9;bederatzi
+spell;%spellout-cardinal;10;hamar
+spell;%spellout-cardinal;11;hamaika
+spell;%spellout-cardinal;12;hamabi
+spell;%spellout-cardinal;13;hamahiru
+spell;%spellout-cardinal;14;hamalau
+spell;%spellout-cardinal;15;hamabost
+spell;%spellout-cardinal;16;hamasei
+spell;%spellout-cardinal;17;hamazazpi
+spell;%spellout-cardinal;18;hemezortzi
+spell;%spellout-cardinal;19;hemeretzi
+spell;%spellout-cardinal;20;hogei
+spell;%spellout-cardinal;21;hogeita bat
+spell;%spellout-cardinal;22;hogeita bi
+spell;%spellout-cardinal;25;hogeita bost
+spell;%spellout-cardinal;30;hogeita hamar
+spell;%spellout-cardinal;39;hogeita hemeretzi
+spell;%spellout-cardinal;40;berrogei
+spell;%spellout-cardinal;41;berrogeita bat
+spell;%spellout-cardinal;42;berrogeita bi
+spell;%spellout-cardinal;50;berrogeita hamar
+spell;%spellout-cardinal;59;berrogeita hemeretzi
+spell;%spellout-cardinal;60;hirurogei
+spell;%spellout-cardinal;61;hirurogeita bat
+spell;%spellout-cardinal;62;hirurogeita bi
+spell;%spellout-cardinal;70;hirurogeita hamar
+spell;%spellout-cardinal;79;hirurogeita hemeretzi
+spell;%spellout-cardinal;80;laurogei
+spell;%spellout-cardinal;81;laurogeita bat
+spell;%spellout-cardinal;82;laurogeita bi
+spell;%spellout-cardinal;90;laurogeita hamar
+spell;%spellout-cardinal;99;laurogeita hemeretzi
+spell;%spellout-cardinal;100;ehun
+spell;%spellout-cardinal;101;ehun eta bat
+spell;%spellout-cardinal;199;ehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;200;berrehun
+spell;%spellout-cardinal;201;berrehun eta bat
+spell;%spellout-cardinal;299;berrehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;300;hirurehun
+spell;%spellout-cardinal;301;hirurehun eta bat
+spell;%spellout-cardinal;399;hirurehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;400;laurehun
+spell;%spellout-cardinal;401;laurehun eta bat
+spell;%spellout-cardinal;499;laurehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;500;bostehun
+spell;%spellout-cardinal;501;bostehun eta bat
+spell;%spellout-cardinal;599;bostehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;600;seiehun
+spell;%spellout-cardinal;601;seiehun eta bat
+spell;%spellout-cardinal;699;seiehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;700;zazpiehun
+spell;%spellout-cardinal;701;zazpiehun eta bat
+spell;%spellout-cardinal;799;zazpiehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;800;zortziehun
+spell;%spellout-cardinal;801;zortziehun eta bat
+spell;%spellout-cardinal;899;zortziehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;900;bederatziehun
+spell;%spellout-cardinal;901;bederatziehun eta bat
+spell;%spellout-cardinal;999;bederatziehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;1000;mila
+spell;%spellout-cardinal;1001;mila eta bat
+spell;%spellout-cardinal;1999;mila bederatziehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;2000;bi mila
+spell;%spellout-cardinal;2001;bi mila eta bat
+spell;%spellout-cardinal;5000;bost mila
+spell;%spellout-cardinal;10000;hamar mila
+spell;%spellout-cardinal;100000;ehun mila
+spell;%spellout-cardinal;999999;bederatziehun eta laurogeita hemeretzi mila bederatziehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;1000000;milioi bat
+spell;%spellout-cardinal;1000001;milioi bat eta bat
+spell;%spellout-cardinal;1999999;milioi bat bederatziehun eta laurogeita hemeretzi mila bederatziehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;2000000;bi milioi
+spell;%spellout-cardinal;2000001;bi milioi eta bat
+spell;%spellout-cardinal;999999999999;bederatziehun eta laurogeita hemeretzi mila bederatziehun eta laurogeita hemeretzi milioi bederatziehun eta laurogeita hemeretzi mila bederatziehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;1000000000000;bilioi bat
+spell;%spellout-cardinal;1000000000001;bilioi bat eta bat
+spell;%spellout-cardinal;1999999999999;bilioi bat bederatziehun eta laurogeita hemeretzi mila bederatziehun eta laurogeita hemeretzi milioi bederatziehun eta laurogeita hemeretzi mila bederatziehun eta laurogeita hemeretzi
+spell;%spellout-cardinal;2000000000000;bi bilioi
+spell;%spellout-cardinal;2000000000001;bi bilioi eta bat
+spell;%spellout-cardinal;9007199254740991;bederatzi mila eta zazpi bilioi ehun eta laurogeita hemeretzi mila berrehun eta berrogeita hamalau milioi zazpiehun eta berrogei mila bederatziehun eta laurogeita hamaika
+spell;%spellout-numbering;-1;minus bat
+spell;%spellout-numbering;0;zero
+spell;%spellout-numbering;0.5;zero koma bost
+spell;%spellout-numbering;1;bat
+spell;%spellout-numbering;2;bi
+spell;%spellout-numbering;3;hiru
+spell;%spellout-numbering;4;lau
+spell;%spellout-numbering;5;bost
+spell;%spellout-numbering;6;sei
+spell;%spellout-numbering;7;zazpi
+spell;%spellout-numbering;8;zortzi
+spell;%spellout-numbering;9;bederatzi
+spell;%spellout-numbering;10;hamar
+spell;%spellout-numbering;11;hamaika
+spell;%spellout-numbering;12;hamabi
+spell;%spellout-numbering;13;hamahiru
+spell;%spellout-numbering;14;hamalau
+spell;%spellout-numbering;15;hamabost
+spell;%spellout-numbering;16;hamasei
+spell;%spellout-numbering;17;hamazazpi
+spell;%spellout-numbering;18;hemezortzi
+spell;%spellout-numbering;19;hemeretzi
+spell;%spellout-numbering;20;hogei
+spell;%spellout-numbering;21;hogeita bat
+spell;%spellout-numbering;25;hogeita bost
+spell;%spellout-numbering;30;hogeita hamar
+spell;%spellout-numbering;40;berrogei
+spell;%spellout-numbering;50;berrogeita hamar
+spell;%spellout-numbering;60;hirurogei
+spell;%spellout-numbering;70;hirurogeita hamar
+spell;%spellout-numbering;80;laurogei
+spell;%spellout-numbering;90;laurogeita hamar
+spell;%spellout-numbering;99;laurogeita hemeretzi
+spell;%spellout-numbering;100;ehun
+spell;%spellout-numbering;101;ehun eta bat
+spell;%spellout-numbering;200;berrehun
+spell;%spellout-numbering;300;hirurehun
+spell;%spellout-numbering;500;bostehun
+spell;%spellout-numbering;1000;mila
+spell;%spellout-numbering;1001;mila eta bat
+spell;%spellout-numbering;2000;bi mila
+spell;%spellout-numbering;5000;bost mila
+spell;%spellout-numbering;10000;hamar mila
+spell;%spellout-numbering;100000;ehun mila
+spell;%spellout-numbering;1000000;milioi bat
+spell;%spellout-numbering;2000000;bi milioi
+spell;%spellout-numbering-year;1;bat
+spell;%spellout-numbering-year;1999;mila bederatziehun eta laurogeita hemeretzi
+spell;%spellout-numbering-year;2000;bi mila
+spell;%spellout-numbering-year;2001;bi mila eta bat

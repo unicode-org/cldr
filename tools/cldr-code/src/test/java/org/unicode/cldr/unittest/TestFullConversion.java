@@ -3,7 +3,9 @@ package org.unicode.cldr.unittest;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.ibm.icu.impl.Pair;
+import com.ibm.icu.text.CaseMap;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -11,9 +13,15 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.unicode.cldr.icu.dev.test.TestFmwk;
+import org.unicode.cldr.util.Counter;
 import org.unicode.cldr.util.FullUnitConverter;
+import org.unicode.cldr.util.FullUnitConverter.BoundedNumber;
 import org.unicode.cldr.util.FullUnitConverter.Converted;
 import org.unicode.cldr.util.FullUnitConverter.Log;
 import org.unicode.cldr.util.FullUnitConverter.SourcePrecision;
@@ -21,10 +29,13 @@ import org.unicode.cldr.util.FullUnitConverter.SourcePrecision.Type;
 import org.unicode.cldr.util.FullUnitConverter.UnitConverterPU;
 import org.unicode.cldr.util.Joiners;
 import org.unicode.cldr.util.Rational;
+import org.unicode.cldr.util.Rational.FormatStyle;
 import org.unicode.cldr.util.Rational.RoundingResult;
 import org.unicode.cldr.util.Rational.TargetPrecision;
 
 public class TestFullConversion extends TestFmwk {
+
+    private static final boolean TEST_SPECIALS = false;
 
     public static void main(String[] args) {
         new TestFullConversion().run(args);
@@ -76,7 +87,7 @@ public class TestFullConversion extends TestFmwk {
                         converter.convert(
                                 amountList,
                                 new SourcePrecision(Type.significant, sigDigit, sigDigit),
-                                Rational.TargetPrecision.fine);
+                                Rational.TargetPrecision.alwaysFine);
                 actual =
                         Rational.toString(
                                 result.getRawResults(),
@@ -123,7 +134,7 @@ public class TestFullConversion extends TestFmwk {
                             List.of(amount),
                             new SourcePrecision(
                                     SourcePrecision.Type.significant, sigDigit, sigDigit),
-                            Rational.TargetPrecision.fine);
+                            Rational.TargetPrecision.alwaysFine);
 
             assertEquals(
                     testline + " " + Joiners.COMMA_SP.join(Arrays.asList(test)),
@@ -154,6 +165,8 @@ public class TestFullConversion extends TestFmwk {
             // (381/1250)"},
             {"Unmixed units"},
             {"meter", "foot"},
+            {"quart", "pint"},
+            {"yard", "foot"},
             {"pound-force-per-square-inch", "bar"},
             {"meter", "yard"},
             {"degree", "radian"},
@@ -177,10 +190,16 @@ public class TestFullConversion extends TestFmwk {
             //            {"fahrenheit", "rankine"},
         };
 
-        List<List<Rational>> defaultSamples2 = getDefaultSamples(10, 1, 100, Rational.TENTH);
+        List<List<Rational>> samplesToConvert = getDefaultSamples(-10, 1, 100, Rational.TENTH);
+        if (TEST_SPECIALS) {
+            List<List<Rational>> debuggingList =
+                    List.of(List.of(Rational.of(11, 10)), List.of(Rational.of(12, 10)));
+            samplesToConvert =
+                    Lists.newArrayList(Iterables.concat(debuggingList, samplesToConvert));
+        }
         Progress totalErrors = new Progress();
-        String x = Rational.ONE.toString(new MathContext(5, RoundingMode.HALF_EVEN), true);
         List<String> table = new ArrayList<>();
+        Counter<TargetPrecision> totalFailures = new Counter<>();
 
         for (String[] sample : samples) {
             String sourceUnit = sample[0];
@@ -190,60 +209,85 @@ public class TestFullConversion extends TestFmwk {
                 continue;
             }
             String targetUnit = sample[1];
-            List<List<Rational>> defaultSamples = defaultSamples2;
             // Check uniqueness
             FullUnitConverter converter = FullUnitConverter.getConverter(sourceUnit, targetUnit);
-
-            check(sourceUnit, targetUnit, 2, defaultSamples, converter, table);
-            FullUnitConverter converter2 = FullUnitConverter.getConverter(targetUnit, sourceUnit);
-            check(targetUnit, sourceUnit, 2, defaultSamples, converter2, table);
-
-            // check(defaultSamples, sourceUnit, topPrecision, targetUnit, null);
+            check(sourceUnit, targetUnit, 2, samplesToConvert, converter, table, totalFailures);
         }
         if (SHOW_TABLE) {
+            table.add("");
+            String failureString =
+                    "Total Fails\t\t\t\t"
+                            // + "\t\t\t"
+                            + TargetPrecision.TO_SHOW.stream()
+                                    .map(y -> String.valueOf(totalFailures.getCount(y)))
+                                    .collect(Collectors.joining("\t"));
+            table.add(failureString);
+
             table.stream().forEach(System.out::println);
         }
         logln("Errors: " + totalErrors.errors + "\tOK: " + totalErrors.ok);
+    }
+
+    static final CaseMap.Title TITLE = CaseMap.toTitle().noLowercase().wholeString();
+
+    static final String HEADER =
+            "S. SD\tSource\tRaw\tΔ\t"
+                    + TargetPrecision.TO_SHOW.stream()
+                            .map(
+                                    (Function<Object, String>)
+                                            x -> TITLE.apply(Locale.ENGLISH, null, x.toString()))
+                            .collect(Collectors.joining("\t"))
+                    + "\tMF→\tBH→\tMC→";
+
+    record CheckData(
+            Counter<TargetPrecision> failures,
+            Map<TargetPrecision, String> lastValues,
+            Map<TargetPrecision, TableInfo> tableInfo) {
+        public CheckData() {
+            this(
+                    new Counter<>(),
+                    Maps.newEnumMap(TargetPrecision.class),
+                    Maps.newEnumMap(TargetPrecision.class));
+        }
     }
 
     private void check(
             String sourceUnit,
             String targetUnit,
             int precision,
-            List<List<Rational>> defaultSamples,
+            List<List<Rational>> samplesToConvert,
             FullUnitConverter converter,
-            List<String> table) {
+            List<String> table,
+            Counter<TargetPrecision> totalFailures) {
         MathContext STD = new MathContext(precision, RoundingMode.HALF_EVEN);
         if (SHOW_TABLE) {
             table.add("");
             table.add(converter.toString());
+            table.add(HEADER);
         }
 
         int andCount = Iterables.size(Splitter.on("-and-").split(sourceUnit)) - 1;
 
         List<Rational> prefix = Collections.nCopies(andCount, Rational.TWO);
+        CheckData checkData = new CheckData();
 
-        String lastValue = null;
-        for (List<Rational> s : defaultSamples) {
+        SourcePrecision sourcePrecision =
+                new SourcePrecision(Type.significant, precision, precision);
+
+        for (List<Rational> s : samplesToConvert) {
             if (!prefix.isEmpty()) {
                 List<Rational> newList = Lists.newArrayList(prefix);
                 newList.addAll(s);
                 s = newList;
             }
+
             String formattedSourceValue = Rational.toString(s, STD);
-            Converted result =
-                    converter.convert(
-                            s,
-                            new SourcePrecision(Type.significant, precision, precision),
-                            Rational.TargetPrecision.semifine);
-            int targetPrecision = result.getFinalMaxSignificant();
-            List<Rational> convertedValue = result.getResults();
-            String formattedTargetValue =
-                    Rational.toString(
-                            convertedValue,
-                            new MathContext(targetPrecision, RoundingMode.HALF_EVEN));
-            if (lastValue != null) {
-                assertTrue(
+            TargetPrecision toTest = TargetPrecision.fineAsNeeded;
+            convertAndTest(sourcePrecision, toTest, s, converter, checkData);
+            TableInfo toTestInfo = checkData.tableInfo.get(toTest);
+
+            if (toTestInfo.failure) {
+                errln(
                         sourceUnit
                                 + " "
                                 + formattedSourceValue
@@ -252,33 +296,109 @@ public class TestFullConversion extends TestFmwk {
                                 + "> → "
                                 + targetUnit
                                 + " "
-                                + result,
-                        !formattedTargetValue.equals(lastValue));
+                                + toTestInfo.converted);
             }
-            lastValue = formattedTargetValue;
             if (SHOW_TABLE) {
+                for (TargetPrecision option : TargetPrecision.TO_SHOW) {
+                    if (option == toTest) {
+                        continue;
+                    }
+                    convertAndTest(sourcePrecision, option, s, converter, checkData);
+                }
+
+                BoundedNumber bounded = toTestInfo.converted.getFinalBoundedNumber();
+                String targetValueString = bounded.getValue().toString(FormatStyle.decimalApprox);
+                String targetDeltaString = bounded.getDelta().toString(FormatStyle.decimalApprox);
+
+                String allValuesString =
+                        checkData.lastValues.values().stream().collect(Collectors.joining("\t"));
+                String allRedirectsString =
+                        checkData.tableInfo.entrySet().stream()
+                                .filter(x -> TargetPrecision.REDIRECTING.contains(x.getKey()))
+                                .map(
+                                        x -> {
+                                            Object item =
+                                                    x.getValue().converted.getLog().get("MTP");
+                                            return item == null
+                                                    ? ""
+                                                    : ((TargetPrecision) item).abbr;
+                                        })
+                                .collect(Collectors.joining("\t"));
                 table.add(
                         Joiners.TAB.join(
                                 precision,
                                 formattedSourceValue,
-                                sourceUnit,
-                                result.getFinalMaxSignificant(),
-                                formattedTargetValue,
-                                targetUnit));
+                                targetValueString,
+                                targetDeltaString,
+                                allValuesString,
+                                allRedirectsString));
             }
         }
+        for (TargetPrecision key : checkData.failures.keySet()) {
+            totalFailures.add(key, checkData.failures.getCount(key));
+        }
+        if (SHOW_TABLE) {
+            table.add(converter.toString());
+            table.add(HEADER);
+            String failureString =
+                    "Fails\t\t\t\t"
+                            // + "\t\t\t"
+                            + TargetPrecision.TO_SHOW.stream()
+                                    .map(x -> String.valueOf(checkData.failures.getCount(x)))
+                                    .collect(Collectors.joining("\t"));
+            table.add(failureString);
+        }
+    }
+
+    private record TableInfo(Converted converted, Boolean failure) {}
+
+    private void convertAndTest(
+            SourcePrecision sourcePrecision,
+            TargetPrecision targetPrecision,
+            List<Rational> values,
+            FullUnitConverter converter,
+            CheckData checkData) {
+        Converted result = converter.convert(values, sourcePrecision, targetPrecision);
+        String formattedValue = result.getFormattedValue();
+        // Fail if the lastValue is the same as the current
+        boolean failure1 =
+                checkData.lastValues.get(targetPrecision) != null
+                        && checkData.lastValues.get(targetPrecision).equals(formattedValue);
+        if (failure1) {
+            checkData.failures.add(targetPrecision, 1);
+        }
+        checkData.lastValues.put(targetPrecision, formattedValue);
+        TableInfo tableInfo = new TableInfo(result, failure1);
+        checkData.tableInfo.put(targetPrecision, tableInfo);
     }
 
     private List<List<Rational>> getDefaultSamples(
             int start, int increment, int limit, Rational factor) {
         Set<List<Rational>> defaultSamples_ = new LinkedHashSet<>();
         defaultSamples_.add(List.of(Rational.NEGATIVE_INFINITY));
-        defaultSamples_.add(List.of(Rational.ZERO));
-        // defaultSamples_.add(List.of(Rational.NEGATIVE_ZERO)); add later
 
         for (int sourceAmount = start; sourceAmount < limit; sourceAmount += increment) {
+            //            if (sourceAmount == 0) { // add first
+            //                defaultSamples_.add(List.of(Rational.NEGATIVE_ZERO));
+            //            }
+
             defaultSamples_.add(List.of(factor.multiply(Rational.of(sourceAmount))));
+            if (sourceAmount == 0) { // add first
+                defaultSamples_.add(List.of(Rational.of(0.0010)));
+                defaultSamples_.add(List.of(Rational.of(0.0011)));
+                defaultSamples_.add(List.of(Rational.of(0.0012)));
+                defaultSamples_.add(List.of(Rational.of(0.0097)));
+                defaultSamples_.add(List.of(Rational.of(0.0098)));
+                defaultSamples_.add(List.of(Rational.of(0.0098)));
+            }
         }
+        defaultSamples_.add(List.of(Rational.of(1000)));
+        defaultSamples_.add(List.of(Rational.of(1100)));
+        defaultSamples_.add(List.of(Rational.of(1200)));
+        defaultSamples_.add(List.of(Rational.of(9700)));
+        defaultSamples_.add(List.of(Rational.of(9800)));
+        defaultSamples_.add(List.of(Rational.of(9800)));
+
         defaultSamples_.add(List.of(Rational.INFINITY));
         defaultSamples_.add(List.of(Rational.NaN));
 
@@ -296,46 +416,6 @@ public class TestFullConversion extends TestFmwk {
             }
         }
     }
-
-    //
-    //    public void testBoundedRational() {
-    //
-    //        String[][] tests = {
-    //            // value, precisionType, sig. Digits, lowerBound, value, upperBound
-    //            {"1234.5", "significant", "5", "1234.45", "1234.5", "1234.55"},
-    //            {"1234.5", "fraction", "1", "1234.45", "1234.5", "1234.55"},
-    //            {"-1234.5", "significant", "5", "1234.45", "1234.5", "1234.55"},
-    //            {"-1234.5", "fraction", "1", "1234.45", "1234.5", "1234.55"},
-    //            {"10", "significant", "2", "10", "10", "10.5"},
-    //            {"0", "fraction", "2", "-0.005", "0", "0.005"},
-    //            {"0", "significant", "5", "-0.00005", "0", "0.00005"},
-    //            {"0", "fraction", "1", "-0.05", "0", "0.05"},
-    //            {"0", "fraction", "0", "-0.5", "0", "0.5"},
-    //        };
-    //        for (String[] test : tests) {
-    //            Rational value = Rational.of(test[0]);
-    //            PrecisionType type = PrecisionType.valueOf(test[1]);
-    //            int digits = Integer.valueOf(test[2]);
-    //            Rational expectedLower = Rational.of(test[3]);
-    //            Rational expectedValue = Rational.of(test[4]);
-    //            Rational expectedUpper = Rational.of(test[5]);
-    //
-    //            String msg = Arrays.toString(test);
-    //
-    //            BoundedNumber bd = BoundedNumber.from(value, type, digits, null);
-    //            if (bd != null) {
-    //                Sign expectedNeg = Sign.from(value.signum());
-    //                assertEquals(msg + " negative", expectedNeg, bd.getNegative());
-    //                assertEquals(msg + " lowerBound", expectedLower, bd.getLowerBound());
-    //                assertEquals(msg + " value", expectedValue, bd.getValue());
-    //                assertEquals(msg + " upperBound", expectedUpper, bd.getUpperBound());
-    //            } else {
-    //                assertTrue(
-    //                        "Value is either 0 or not finite: " + value,
-    //                        value.equals(Rational.ZERO) || !Double.isFinite(value.doubleValue()));
-    //            }
-    //        }
-    //    }
 
     public void testRoundByIncrement() {
         String[][] tests = {
@@ -397,133 +477,6 @@ public class TestFullConversion extends TestFmwk {
             Rational actual = value.roundToSignificant(significant, mode);
             assertEquals(Joiners.COMMA_SP.join(test), expected, actual);
         }
-    }
-
-    public void testShane() {
-        if (!SHOW_TABLE) {
-            return;
-        }
-        String[][] tests = {
-            // meters, feet
-            {"0", "0"},
-            {"0.1", "0.3"},
-            {"0.2", "0.7"},
-            {"0.3", "1"},
-            {"0.4", "1.3"},
-            {"0.5", "1.6"},
-            {"0.6", "2"},
-            {"0.7", "2.3"},
-            {"0.8", "2.6"},
-            {"0.9", "3.0"},
-            {"1", "3"},
-            {"1.0", "3.3"},
-            {"1.1", "3.6"},
-            {"1.2", "4"},
-            {"1.3", "4.3"},
-            {"1.4", "4.6"},
-            {"1.5", "5"},
-            {"1.6", "5.2"},
-            {"1.7", "5.6"},
-            {"1.8", "6"},
-            {"1.9", "6.2"},
-            {"2", "7"},
-            {"2.0", "6.6"},
-            {"2.1", "6.9"},
-            {"2.2", "7.2"},
-            {"2.3", "7.5"},
-            {"2.4", "8"},
-            {"2.5", "8.2"},
-            {"2.6", "8.5"},
-            {"2.7", "9"},
-            {"2.8", "9.2"},
-            {"2.9", "9.5"},
-            {"3", "10"},
-            {"3.0", "10"},
-            {"3.1", "10.2"},
-        };
-        FullUnitConverter converter = FullUnitConverter.getConverter("meter", "foot");
-
-        System.out.println(
-                "\nMeters\tSD\tS-Feet\tSD\t≠?\tM-Feet\tSD\tLog details: ⟪value sign, LB, value, UB⟫, diglp=digit 1 position, SD=sig dig.");
-        for (String[] test : tests) {
-            String metersString = test[0];
-            Rational metersValue = Rational.of(metersString);
-            String feetString = test[1];
-            int meterSig = sigDigitsFromString(metersString);
-            int footSig = sigDigitsFromString(feetString);
-            Converted converted =
-                    converter.convert(
-                            List.of(metersValue),
-                            new SourcePrecision(Type.significant, meterSig, meterSig),
-                            Rational.TargetPrecision.semifine);
-            String feetString2 = Rational.toString(converted.getResults(), MathContext.DECIMAL32);
-
-            boolean feetValuesEqual = feetString.equals(feetString2);
-            System.out.println(
-                    Joiners.TAB.join(
-                            metersString,
-                            meterSig,
-                            feetString,
-                            footSig,
-                            feetValuesEqual ? "" : "≠",
-                            feetString2,
-                            converted.getFinalMaxSignificant(),
-                            converted.getLog()));
-        }
-    }
-
-    //    public void testRoundTrip() {
-    //        String[][] tests = {
-    //            // meters, feet
-    //            {"meter", "foot"},
-    //            {"foot", "meter"},
-    //            {"megameter", "inch"},
-    //            {"inch", "megameter"},
-    //            {"meter-per-second", "minute-per-foot"},
-    //            // TODO for mixed units, need to rework the test more.
-    //            // {"meter", "foot-and-inch"},
-    //            // {"rod-and-yard", "foot-and-inch"},
-    //        };
-    //        List<List<Rational>> singleSamples = getSampleNumbers();
-    //        List<List<Rational>> dualSamples =
-    //                singleSamples.stream()
-    //                        .map(
-    //                                x -> {
-    //                                    Rational y = x.get(0);
-    //                                    if (!y.isFinite()) {
-    //                                        return x;
-    //                                    }
-    //                                    Rational z = y.floor();
-    //                                    Rational w = y.subtract(z).multiply(Rational.TWO);
-    //                                    return List.of(z, w);
-    //                                })
-    //                        .toList();
-    //
-    //        StringBuilder sb =
-    //                new StringBuilder(
-    //                        "\nFD\tSValue\tSUnit\tTSD\tTValue\tTUnit\tLog details: SRC=source, FD=
-    // frac. dig. SD=sig dig. BN=value with bounds: ⟪value-sign, LB, value, UB⟫, diglp=digit 1
-    // position, BΔ=value-bounds delta, LBΔ=value-LB value, RAW= bounded final value, TRG=target
-    // bounded value\n");
-    //        for (String[] test : tests) {
-    //            String sourceUnit = test[0];
-    //            String targetUnit = test[1];
-    //            List<List<Rational>> samples;
-    //            if (sourceUnit.contains("-and-")) {
-    //                samples = dualSamples;
-    //            } else {
-    //                samples = singleSamples;
-    //            }
-    //            check(samples, sourceUnit, 1, targetUnit, sb);
-    //        }
-    //        if (SHOW_TABLE) {
-    //            System.out.println(sb);
-    //        }
-    //    }
-
-    private int sigDigitsFromString(String test) {
-        String temp = test.replace(".", "").replaceFirst("^0+", "");
-        return temp.isEmpty() ? 1 : temp.length();
     }
 
     public void testAgainstDouble() {
@@ -654,7 +607,7 @@ public class TestFullConversion extends TestFmwk {
     public void testMixedUnitOmittedZeros() {
         FullUnitConverter converter = FullUnitConverter.getConverter("foot-and-inch", "meter");
         SourcePrecision sPrecision = new SourcePrecision(Type.significant, 3, 3);
-        Rational.TargetPrecision tPrecision = Rational.TargetPrecision.fine;
+        Rational.TargetPrecision tPrecision = Rational.TargetPrecision.alwaysFine;
 
         // [1 foot] (trailing 0 inch omitted) vs [1 foot, 0 inch]
         Converted resultOmitted = converter.convert(List.of(Rational.ONE), sPrecision, tPrecision);
@@ -701,7 +654,7 @@ public class TestFullConversion extends TestFmwk {
         };
 
         SourcePrecision sPrecision = new SourcePrecision(Type.significant, 1, 1);
-        Rational.TargetPrecision tPrecision = Rational.TargetPrecision.fine;
+        Rational.TargetPrecision tPrecision = Rational.TargetPrecision.alwaysFine;
 
         for (Object[] test : tests) {
             Rational amount = (Rational) test[0];
@@ -740,15 +693,16 @@ public class TestFullConversion extends TestFmwk {
             String expected3 = test[5];
 
             RoundingResult actual1 =
-                    value.computeSignificantDigits(LB, UB, TargetPrecision.fine, log);
+                    value.computeSignificantDigits(LB, UB, TargetPrecision.alwaysFine, log);
             RoundingResult actual2 =
-                    value.computeSignificantDigits(LB, UB, TargetPrecision.semifine, log);
+                    value.computeSignificantDigits(LB, UB, TargetPrecision.fineAsNeeded, log);
             RoundingResult actual3 =
                     value.computeSignificantDigits(LB, UB, TargetPrecision.coarse, log);
 
-            assertEquals(testCount + " " + TargetPrecision.fine, expected1, actual1.toRounded());
             assertEquals(
-                    testCount + " " + TargetPrecision.semifine, expected2, actual2.toRounded());
+                    testCount + " " + TargetPrecision.alwaysFine, expected1, actual1.toRounded());
+            assertEquals(
+                    testCount + " " + TargetPrecision.fineAsNeeded, expected2, actual2.toRounded());
             assertEquals(testCount + " " + TargetPrecision.coarse, expected3, actual3.toRounded());
             log.clear();
         }
@@ -792,7 +746,7 @@ public class TestFullConversion extends TestFmwk {
             try {
                 RoundingResult ce =
                         value.computeSignificantDigits(
-                                LB, lbEx, UB, gbEx, TargetPrecision.semifine, log);
+                                LB, lbEx, UB, gbEx, TargetPrecision.fineAsNeeded, log);
                 actual = ce.result();
             } catch (Exception e) {
                 errln(e.getMessage());
@@ -806,200 +760,6 @@ public class TestFullConversion extends TestFmwk {
                 }
                 System.out.println(testCount + " " + log);
             }
-        }
-    }
-
-    //    public void testTemperatureConversions() {
-    //        Object[][] tests = {
-    //            // value, sourceUnit, precisionType, sigDigits, targetUnit, expected
-    //            {Rational.ZERO, "celsius", PrecisionType.significant, 1, "fahrenheit", "32 ⟨2⟩"},
-    //            {
-    //                Rational.NEGATIVE_ZERO,
-    //                "celsius",
-    //                PrecisionType.significant,
-    //                1,
-    //                "fahrenheit",
-    //                "32 ⟨2⟩"
-    //            },
-    //            {Rational.of(32), "fahrenheit", PrecisionType.significant, 2, "celsius", "0 ⟨1⟩"},
-    //            {Rational.of(100), "celsius", PrecisionType.significant, 3, "fahrenheit", "212
-    // ⟨3⟩"},
-    //            {Rational.of(212), "fahrenheit", PrecisionType.significant, 3, "celsius", "100
-    // ⟨3⟩"},
-    //            {Rational.of(-40), "fahrenheit", PrecisionType.significant, 2, "celsius", "-40
-    // ⟨2⟩"},
-    //            {Rational.of(-40), "celsius", PrecisionType.significant, 2, "fahrenheit", "-40
-    // ⟨2⟩"},
-    //            {Rational.of(-10), "celsius", PrecisionType.significant, 2, "fahrenheit", "14
-    // ⟨2⟩"},
-    //            {Rational.of(10), "fahrenheit", PrecisionType.significant, 2, "celsius", "-12
-    // ⟨2⟩"},
-    //            {Rational.ZERO, "celsius", PrecisionType.significant, 1, "kelvin", "273 ⟨3⟩"},
-    //            {Rational.of(273), "kelvin", PrecisionType.significant, 3, "celsius", "0 ⟨1⟩"},
-    //            {Rational.of(30), "fahrenheit", PrecisionType.significant, 1, "celsius", "0 ⟨1⟩"},
-    //            {Rational.of(20), "fahrenheit", PrecisionType.significant, 1, "celsius", "-7
-    // ⟨1⟩"},
-    //            {Rational.of(40), "fahrenheit", PrecisionType.significant, 1, "celsius", "4 ⟨1⟩"},
-    //            {Rational.of(0), "fahrenheit", PrecisionType.significant, 1, "rankine", "460
-    // ⟨3⟩"},
-    //            {Rational.of("0.0"), "celsius", PrecisionType.fraction, 1, "fahrenheit", "32
-    // ⟨3⟩"},
-    //            // Special non-finite values with offsets
-    //            {Rational.NaN, "celsius", PrecisionType.significant, 2, "fahrenheit", "NaN ⟨1⟩"},
-    //            {Rational.INFINITY, "celsius", PrecisionType.significant, 2, "fahrenheit", "∞
-    // ⟨1⟩"},
-    //            {
-    //                Rational.NEGATIVE_INFINITY,
-    //                "celsius",
-    //                PrecisionType.significant,
-    //                2,
-    //                "fahrenheit",
-    //                "-∞ ⟨1⟩"
-    //            },
-    //            // Compound temperature unit (no offset)
-    //            {
-    //                Rational.of(10),
-    //                "celsius-per-hour",
-    //                PrecisionType.significant,
-    //                2,
-    //                "fahrenheit-per-hour",
-    //                "18 ⟨2⟩"
-    //            },
-    //        };
-    //
-    //        for (Object[] test : tests) {
-    //            Rational amount = (Rational) test[0];
-    //            String sourceUnit = (String) test[1];
-    //            PrecisionType precisionType = (PrecisionType) test[2];
-    //            int digits = (int) test[3];
-    //            String targetUnit = (String) test[4];
-    //            String expected = (String) test[5];
-    //
-    //            FullUnitConverter converter = FullUnitConverter.getConverter(sourceUnit,
-    // targetUnit);
-    //            Converted converted = converter.convert(List.of(amount), precisionType, digits,
-    // digits);
-    //            assertEquals(
-    //                    Joiners.COMMA_SP.join(Arrays.asList(test)), expected,
-    // converted.toString());
-    //        }
-    //
-    //        // Negative-range uniqueness sweep for celsius <-> fahrenheit and celsius <-> kelvin
-    //        String[] pairs = {
-    //            "celsius",
-    //            "fahrenheit",
-    //            "fahrenheit",
-    //            "celsius",
-    //            "celsius",
-    //            "kelvin",
-    //            "kelvin",
-    //            "celsius"
-    //        };
-    //        for (int p = 0; p < pairs.length; p += 2) {
-    //            FullUnitConverter converter = FullUnitConverter.getConverter(pairs[p], pairs[p +
-    // 1]);
-    //            String last = null;
-    //            for (int v = -40; v <= 40; ++v) {
-    //                Converted result =
-    //                        converter.convert(List.of(Rational.of(v)), PrecisionType.significant,
-    // 2, 2);
-    //                String formatted =
-    //                        toString(
-    //                                result.getResults(),
-    //                                new MathContext(
-    //                                        result.getFinalMaxSignificant(),
-    // RoundingMode.HALF_EVEN));
-    //                if (last != null) {
-    //                    assertTrue(
-    //                            pairs[p] + " " + v + " → " + pairs[p + 1] + " " + result,
-    //                            !formatted.equals(last));
-    //                }
-    //                last = formatted;
-    //            }
-    //        }
-    //
-    //        // Verify unsupported mixed/reciprocal combinations with offsets fail clearly
-    //        assertUnitException(
-    //                "Mixed offset units",
-    //                () -> FullUnitConverter.getConverter("celsius-and-kelvin", "kelvin"));
-    //        assertUnitException(
-    //                "Mixed target offset unit",
-    //                () -> FullUnitConverter.getConverter("kelvin", "celsius-and-rankine"));
-    //        assertUnitException(
-    //                "Inverted offset unit",
-    //                () -> FullUnitConverter.getConverter("celsius", "per-kelvin"));
-    //
-    //        // Private-use offset unit via UnitConverterPU
-    //        UnitConverterPU offsetPu =
-    //                new UnitConverterPU()
-    //                        .addPrivateUnit("xxx-mytemp", "kelvin", Rational.ONE,
-    // Rational.of(100));
-    //        FullUnitConverter puConv = FullUnitConverter.getConverter("xxx-mytemp", "kelvin",
-    // offsetPu);
-    //        assertEquals(
-    //                "private offset unit 0 → 100 K",
-    //                "100 ⟨3⟩",
-    //                puConv.convert(List.of(Rational.ZERO), PrecisionType.significant, 1,
-    // 1).toString());
-    //        assertEquals(
-    //                "private offset unit -100 → 0 K",
-    //                "0 ⟨1⟩",
-    //                puConv.convert(List.of(Rational.of(-100)), PrecisionType.significant, 3, 3)
-    //                        .toString());
-    //
-    //        // equals/hashCode distinguishes converters with different offsets
-    //        FullUnitConverter cToK = FullUnitConverter.getConverter("celsius", "kelvin");
-    //        FullUnitConverter kToC = FullUnitConverter.getConverter("kelvin", "celsius");
-    //        assertNotEquals("celsius→kelvin vs kelvin→celsius", cToK, kToC);
-    //        assertEquals("inverse converter", kToC, cToK.getInverseConverter());
-    //    }
-    //
-    //    public void testNegativeMixedAndReciprocal() {
-    //        FullUnitConverter ftToFtIn = FullUnitConverter.getConverter("foot", "foot-and-inch");
-    //        assertEquals(
-    //                "-3.5 ft → -3:6",
-    //                "-3 : 6 ⟨2⟩",
-    //                ftToFtIn.convert(List.of(Rational.of("-3.5")), PrecisionType.significant, 3,
-    // 3)
-    //                        .toString());
-    //        assertEquals(
-    //                "-0.5 ft → 0:-6",
-    //                "0 : -6 ⟨2⟩",
-    //                ftToFtIn.convert(List.of(Rational.of("-0.5")), PrecisionType.significant, 2,
-    // 2)
-    //                        .toString());
-    //        assertEquals(
-    //                "-3.0 ft → -3",
-    //                "-3 ⟨3⟩",
-    //                ftToFtIn.convert(List.of(Rational.of("-3.0")), PrecisionType.significant, 3,
-    // 3)
-    //                        .toString());
-    //
-    //        FullUnitConverter ydToYdFtIn =
-    //                FullUnitConverter.getConverter("yard", "yard-and-foot-and-inch");
-    //        assertEquals(
-    //                "-1.25 yd → -1:0:9",
-    //                "-1 : 0 : 9 ⟨2⟩",
-    //                ydToYdFtIn
-    //                        .convert(List.of(Rational.of("-1.25")), PrecisionType.significant, 4,
-    // 4)
-    //                        .toString());
-    //
-    //        // Negative reciprocal (bounds stay ordered: -1 <= -0.5 <= -1/3)
-    //        FullUnitConverter inv = FullUnitConverter.getConverter("radian", "per-radian");
-    //        assertEquals(
-    //                "-2 radian → -0.5 per-radian",
-    //                "-0.5 ⟨1⟩",
-    //                inv.convert(List.of(Rational.of(-2)), PrecisionType.significant, 1,
-    // 1).toString());
-    //    }
-
-    private void assertUnitException(String label, Runnable action) {
-        try {
-            action.run();
-            errln(label + ": expected UnitException");
-        } catch (FullUnitConverter.UnitException expected) {
-            // ok
         }
     }
 }

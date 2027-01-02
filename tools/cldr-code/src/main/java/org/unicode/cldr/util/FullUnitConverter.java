@@ -5,9 +5,11 @@ import com.google.common.base.Splitter;
 import com.ibm.icu.impl.Pair;
 import com.ibm.icu.util.Output;
 import java.math.MathContext;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import org.unicode.cldr.util.FullUnitConverter.SourcePrecision.Type;
@@ -444,6 +446,7 @@ public class FullUnitConverter {
         private int finalMaxSignificant = Integer.MIN_VALUE;
         private int finalMinSignificant = Integer.MIN_VALUE;
         private BoundedNumber finalBoundedNumber;
+        private String formattedValue;
         private Log log = new Log();
 
         public void setFinal(
@@ -469,6 +472,11 @@ public class FullUnitConverter {
             ArrayList<Rational> results = new ArrayList<>(leadingValues);
             results.add(finalRoundedValue);
             return results;
+        }
+
+        public String getFormattedValue() {
+            return Rational.toString(
+                    getResults(), new MathContext(finalMaxSignificant, RoundingMode.HALF_EVEN));
         }
 
         public List<Rational> getRawResults() {
@@ -870,6 +878,12 @@ public class FullUnitConverter {
                     upperBound.toString(MathContext.DECIMAL32),
                     "⟫");
         }
+
+        public Rational getDelta() {
+            Rational deltaLB = value.subtract(lowerBound);
+            Rational deltaUB = upperBound.subtract(value);
+            return deltaLB.min(deltaUB);
+        }
     }
 
     public static class UnitException extends RuntimeException {
@@ -897,6 +911,12 @@ public class FullUnitConverter {
 
         public void put(String label, Object info) {
             items.add(Pair.of(label, info));
+        }
+
+        public Object get(String label) {
+            Optional<Pair<String, Object>> temp =
+                    items.stream().filter(x -> x.first.equals(label)).findFirst();
+            return temp.isEmpty() ? null : temp.get().second;
         }
 
         public String toString(String separator) {

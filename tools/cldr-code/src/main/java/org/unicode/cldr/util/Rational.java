@@ -3,6 +3,7 @@ package org.unicode.cldr.util;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSortedSet;
 import com.google.common.collect.Streams;
 import com.google.common.math.BigIntegerMath;
 import com.ibm.icu.number.LocalizedNumberFormatter;
@@ -25,6 +26,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.unicode.cldr.util.FullUnitConverter.Log;
@@ -48,6 +51,8 @@ import org.unicode.cldr.util.FullUnitConverter.Log;
  * @author markdavis
  */
 public final class Rational extends Number implements Comparable<Rational> {
+
+    private static final Rational THREE = Rational.of(3);
 
     private static final long serialVersionUID = 1L;
 
@@ -84,6 +89,7 @@ public final class Rational extends Number implements Comparable<Rational> {
     public static final Rational NEGATIVE_INFINITY = INFINITY.negate();
 
     public static final Rational TWO = new Rational(BI_TWO, BigInteger.ONE);
+    public static final Rational FIVE = new Rational(BI_FIVE, BigInteger.ONE);
     public static final Rational TEN = new Rational(BI_TEN, BigInteger.ONE);
     public static final Rational TENTH = TEN.reciprocal();
 
@@ -112,7 +118,13 @@ public final class Rational extends Number implements Comparable<Rational> {
             constantStatus = new LinkedHashMap<>(constantStatus2);
         }
 
+        static final Pattern ALLOWED_IN_CONSTANTS =
+                Pattern.compile("[A-Za-z]([A-Za-z0-9_]*[A-Za-z0-9])?");
+
         public RationalParser addConstant(String id, String value, String status) {
+            if (!ALLOWED_IN_CONSTANTS.matcher(id).matches()) {
+                throw new IllegalArgumentException("Disallowed character in " + id);
+            }
             final Rational parsed = parse(value);
             if (constants.put(id, parsed) != null) {
                 throw new IllegalArgumentException("Can't reset constant " + id + " = " + value);
@@ -130,6 +142,7 @@ public final class Rational extends Number implements Comparable<Rational> {
          * */
 
         public Rational parse(String input) {
+            input = input.trim();
             switch (input) {
                 case "NaN":
                     return NaN;
@@ -176,6 +189,13 @@ public final class Rational extends Number implements Comparable<Rational> {
                 int pos = input.indexOf(REPTEND_MARKER);
                 if (pos < 0) {
                     return Rational.of(new BigDecimal(input));
+                }
+                if (!input.contains(".")) {
+                    throw new IllegalArgumentException(
+                            "The " + REPTEND_MARKER + " can only occur after '.'");
+                } else if (pos == input.length()) {
+                    throw new IllegalArgumentException(
+                            "Must have at least one digit after " + REPTEND_MARKER);
                 }
                 // handle repeating fractions
                 String reptend = input.substring(pos + 1);
@@ -273,7 +293,7 @@ public final class Rational extends Number implements Comparable<Rational> {
         return new Rational(numerator, denominator);
     }
 
-    /** WARNING — does not check that arguments are reduced. Don't call except when safe */
+    /** WARNING — does not check that arguments are reduced. Don't call except when safe! */
     private Rational(BigInteger numerator, BigInteger denominator) {
         this.numerator = numerator;
         this.denominator = denominator;
@@ -339,6 +359,19 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     public Rational pow(int i) {
+        if (equals(Rational.NaN)) {
+            return Rational.NaN;
+        }
+        if (i == 0) {
+            return Rational.ONE;
+        } else if (i < 0) {
+            if (i == -1) {
+                return reciprocal();
+            }
+            return Rational.of(denominator.pow(-i), numerator.pow(-i));
+        } else if (i == 1) {
+            return this;
+        }
         return Rational.of(numerator.pow(i), denominator.pow(i));
     }
 
@@ -407,6 +440,20 @@ public final class Rational extends Number implements Comparable<Rational> {
         return toBigDecimal(MathContext.DECIMAL32).floatValue();
     }
 
+    public static Rational of(Number number) {
+        if (number instanceof BigDecimal) {
+            return of((BigDecimal) number);
+        } else if (number instanceof BigInteger) {
+            return of((BigInteger) number);
+        } else if (number instanceof Rational) {
+            return (Rational) number;
+        } else if (number instanceof Long) {
+            return of(number.longValue());
+        } else {
+            return Rational.of(number.doubleValue());
+        }
+    }
+
     public static Rational of(BigDecimal bigDecimal) {
         // scale()
         // If zero or positive, the scale is the number of digits to the right of the decimal point.
@@ -461,7 +508,8 @@ public final class Rational extends Number implements Comparable<Rational> {
          */
         formatted,
         /** HTML Formatted numerator / denominator, using sup/sub, dropping "/1" */
-        html
+        html,
+        decimalApprox
     }
 
     @Override
@@ -533,6 +581,8 @@ public final class Rational extends Number implements Comparable<Rational> {
         }
         if (equals(NEGATIVE_ZERO)) {
             return "-0";
+        } else if (equals(ZERO)) {
+            return "0";
         }
 
         boolean denIsOne = denominator.equals(BigInteger.ONE);
@@ -541,6 +591,9 @@ public final class Rational extends Number implements Comparable<Rational> {
         switch (style) {
             case plain:
                 result = numerator + (denIsOne ? "" : DIVIDER + denominator);
+                break;
+            case decimalApprox:
+                result = simpleFormat();
                 break;
             case approx:
                 if (denIsOne) {
@@ -558,14 +611,7 @@ public final class Rational extends Number implements Comparable<Rational> {
                                         + DIVIDER
                                         + formatNoGroup.format(denominator);
                     } else {
-                        final double doubleValue =
-                                numerator.doubleValue() / denominator.doubleValue();
-                        double absDoubleValue = Math.abs(doubleValue);
-                        if (DOUBLE_LOW < absDoubleValue && absDoubleValue < DOUBLE_HIGH) {
-                            result = formatSigDig5.format(doubleValue).toString();
-                        } else {
-                            result = formatSciSigDig5.format(doubleValue).toString();
-                        }
+                        result = simpleFormat();
                     }
                 }
                 break;
@@ -605,6 +651,18 @@ public final class Rational extends Number implements Comparable<Rational> {
         return replaceE(roundtrip.equals(this) ? result : APPROX + result);
     }
 
+    private String simpleFormat() {
+        String result;
+        final double doubleValue = numerator.doubleValue() / denominator.doubleValue();
+        double absDoubleValue = Math.abs(doubleValue);
+        if (DOUBLE_LOW < absDoubleValue && absDoubleValue < DOUBLE_HIGH) {
+            result = formatSigDig5.format(doubleValue).toString();
+        } else {
+            result = formatSciSigDig5.format(doubleValue).toString();
+        }
+        return result;
+    }
+
     static final String HUMAN_EXPONENT = "×10ˆ";
 
     private String replaceE(String format2) {
@@ -640,7 +698,11 @@ public final class Rational extends Number implements Comparable<Rational> {
      * 0). 3. NaN is strictly greater than +INF (returns 1).
      */
     public int compareTo(Rational other) {
+        // fast paths
         if (this == other) return 0;
+        if (this.denominator.equals(other.denominator) && this.numerator.equals(other.numerator)) {
+            return 0;
+        }
 
         int c1 = category(this);
         int c2 = category(other);
@@ -663,6 +725,16 @@ public final class Rational extends Number implements Comparable<Rational> {
                 .compareTo(other.numerator.multiply(this.denominator));
     }
 
+    /**
+     * Returns ordering category:<br>
+     * 0: -INF<br>
+     * 1: negative finite<br>
+     * 2: -0<br>
+     * 3: +0<br>
+     * 4: positive finite<br>
+     * 5: +INF<br>
+     * 6: NaN
+     */
     private static int category(Rational r) {
         if (r.denominator.signum() == 0) {
             int s = r.numerator.signum();
@@ -741,9 +813,6 @@ public final class Rational extends Number implements Comparable<Rational> {
             while (true) {
                 Rational floorRat = source.floor();
                 BigInteger floor = floorRat.numerator;
-                if (floor.signum() < 0) {
-                    floor = floor.subtract(BigInteger.ONE);
-                }
                 Rational remainder = source.subtract(Rational.of(floor, BigInteger.ONE));
                 _sequence.add(floor);
                 if (remainder.equals(Rational.ZERO)) {
@@ -811,12 +880,6 @@ public final class Rational extends Number implements Comparable<Rational> {
         }
     }
 
-    public enum TargetPrecision {
-        fine,
-        semifine,
-        coarse
-    }
-
     /** Standard math floor(), largest integer less than or equal to this */
     public Rational floor() {
         if (!isFinite()) {
@@ -865,9 +928,9 @@ public final class Rational extends Number implements Comparable<Rational> {
         return nSig;
     }
 
-    /** The symmetric difference of a and b is 2 * abs(a - b) / (a + b) */
+    /** The symmetric difference of a and b is 2 * |a - b| / (|a| + |b|) */
     public Rational symmetricDiff(Rational b) {
-        return equals(b) ? ZERO : subtract(b).abs().multiply(TWO).divide(add(b));
+        return equals(b) ? ZERO : subtract(b).abs().multiply(TWO).divide(abs().add(b.abs()));
     }
 
     /** Return repeating fraction, as long as the length is reasonable */
@@ -950,7 +1013,7 @@ public final class Rational extends Number implements Comparable<Rational> {
     }
 
     public boolean approximatelyEquals(Number b) {
-        return approximatelyEquals(Rational.of(b.doubleValue()), EPSILON);
+        return approximatelyEquals(Rational.of(b), EPSILON);
     }
 
     @Override
@@ -1002,16 +1065,24 @@ public final class Rational extends Number implements Comparable<Rational> {
 
     /**
      * The increment is the power of 10 that is just below the last significant digit. So with
-     * 345.67 and 2 significant digits, the value is 1. So with 4 significant digit, the value is
+     * 345.67 and 2 significant digits, the value is 10. So with 4 significant digits, the value is
      * 0.01.
      */
     public static Rational getIncrement(int firstDigit, int significantDigits) {
         return Rational.pow10(firstDigit - significantDigits);
     }
 
+    /**
+     * Returns roundByIncrement(increment, RoundingMode.HALF_EVEN)
+     *
+     * @param increment
+     * @return
+     */
     public Rational roundByIncrement(Rational increment) {
         return roundByIncrement(increment, RoundingMode.HALF_EVEN);
     }
+
+    static final Rational LOG10_THREE = TWO;
 
     /**
      * Round an number V to an increment in the following way: the result is a number R such that R
@@ -1138,10 +1209,34 @@ public final class Rational extends Number implements Comparable<Rational> {
         return numerator.signum() == 0 && denominator.signum() != 0;
     }
 
-    public record RoundingResult(int significantDigits, Rational result) {
+    public enum TargetPrecision {
+        fineAsNeeded,
+        alwaysFine,
+        mostlyFine,
+        balancedHalves,
+        mostlyCoarse,
+        coarse,
+        coarse5,
+        semifine5,
+        ;
+        public final String abbr;
+
+        private TargetPrecision() {
+            abbr = Character.toUpperCase(name().charAt(0)) + name().replaceAll("[a-z]", "");
+        }
+
+        public static final Set<TargetPrecision> TO_SHOW =
+                ImmutableSortedSet.of(
+                        fineAsNeeded, alwaysFine, mostlyFine, balancedHalves, mostlyCoarse, coarse);
+        public static final Set<TargetPrecision> REDIRECTING =
+                ImmutableSortedSet.of(mostlyFine, balancedHalves, mostlyCoarse);
+    }
+
+    public record RoundingResult(
+            int significantDigits, Rational result, TargetPrecision precision) {
         @Override
         public final String toString() {
-            return significantDigits + " " + result.toString(MathContext.DECIMAL32);
+            return significantDigits + " " + result.toString(FormatStyle.approx) + " " + precision;
         }
 
         public final String toRounded() {
@@ -1165,6 +1260,8 @@ public final class Rational extends Number implements Comparable<Rational> {
         return computeSignificantDigits(lowerBound, true, upperBound, true, targetPrecision, log);
     }
 
+    private static final Rational SEVEN_AND_HALF = Rational.of(75, 10);
+
     /**
      * Same as {@link #computeSignificantDigits(Rational, Rational, TargetPrecision, Log)}, with
      * explicit inclusivity for each bound so adjacent HALF_EVEN source intervals remain disjoint
@@ -1187,32 +1284,85 @@ public final class Rational extends Number implements Comparable<Rational> {
         log.put("VMag", thisMag);
         Rational deltaL = subtract(lowerBound);
         Rational deltaU = upperBound.subtract(this);
+        // we are guaranteed that the deltas are greater than zero
         log.put(
                 "Δ",
                 Pair.of(
                         deltaL.toString(MathContext.DECIMAL32),
                         deltaU.toString(MathContext.DECIMAL32)));
 
-        // Get th tighter bound's magnitude (clamped by vm so candidate > 0).
+        // Get the tighter bound's magnitude (clamped by vm so candidate > 0).
         int minDeltaMag = Math.min(deltaU.orderOfMagnitude(), deltaL.orderOfMagnitude());
         log.put("ΔMag", minDeltaMag);
         int targetMagnitude = Math.min(thisMag, minDeltaMag) + 1;
 
         Rational increment = pow10(targetMagnitude);
+        switch (targetPrecision) {
+            case mostlyCoarse:
+            case mostlyFine:
+            case balancedHalves:
+                TargetPrecision oldPrecision = targetPrecision;
+                Rational minDelta = deltaL.min(deltaU);
+                Rational minDeltaScaled = minDelta.divide(pow10(minDeltaMag));
+                // We now have a value scaled to a value in [1, 10)
+                // Thus 31 => 3.1, 759 => 7.59, etc.
+
+                // Rules:
+                // x < 3 => alwaysFine
+                // 7.5 < x => coarse
+                // 3 <= x <= 75
+                // 	mostlyFine => coarse
+                // 	balancedHaves => course5
+                // 	mostlyCoarse => alwaysFine
+                switch (targetPrecision) {
+                    case mostlyFine:
+                        targetPrecision =
+                                minDeltaScaled.compareTo(SEVEN_AND_HALF) <= 0
+                                        ? TargetPrecision.alwaysFine
+                                        : TargetPrecision.coarse;
+                        break;
+                    case balancedHalves:
+                        targetPrecision =
+                                minDeltaScaled.compareTo(THREE) < 0
+                                        ? TargetPrecision.alwaysFine
+                                        : minDeltaScaled.compareTo(SEVEN_AND_HALF) <= 0
+                                                ? TargetPrecision.coarse5
+                                                : TargetPrecision.coarse;
+                        break;
+                    case mostlyCoarse:
+                        targetPrecision =
+                                minDeltaScaled.compareTo(THREE) < 0
+                                        ? TargetPrecision.alwaysFine
+                                        : TargetPrecision.coarse;
+                        break;
+                    default:
+                }
+                log.put("MTP", targetPrecision);
+                break;
+            default:
+        }
 
         // Terminates in at most 2 iterations since
         // 0.5 * 10^(minDeltaMag - 1) < min(deltaU, deltaL)
         Rational candidate = null;
+        boolean did2 = false;
+
         switch (targetPrecision) {
             case coarse:
                 candidate = roundByIncrement(increment, RoundingMode.HALF_EVEN);
                 break;
-            case fine:
+            case coarse5:
+                targetMagnitude--; // this has the effect of increasing the sig digits?
+                increment = increment.divide(TWO);
+                candidate = roundByIncrement(increment, RoundingMode.HALF_EVEN);
+                break;
+            case alwaysFine:
                 targetMagnitude--;
                 increment = increment.divide(TEN);
                 candidate = roundByIncrement(increment, RoundingMode.HALF_EVEN);
                 break;
-            case semifine:
+            case fineAsNeeded:
+            case semifine5:
                 while (true) {
                     log.put("Inc", increment);
                     candidate = roundByIncrement(increment, RoundingMode.HALF_EVEN);
@@ -1225,17 +1375,32 @@ public final class Rational extends Number implements Comparable<Rational> {
                         break;
                     }
                     log.put("TRL", candidate);
-
-                    targetMagnitude--;
-                    increment = increment.divide(TEN);
+                    if (targetPrecision == TargetPrecision.semifine5) {
+                        if (did2) {
+                            increment = increment.divide(FIVE);
+                        } else {
+                            targetMagnitude--;
+                            increment = increment.divide(TWO);
+                        }
+                        did2 = !did2;
+                    } else {
+                        targetMagnitude--;
+                        increment = increment.divide(TEN);
+                    }
                 }
                 break;
+            default:
         }
         int sigFigs =
                 candidate.hasZeroValue()
                         ? Math.max(1, -targetMagnitude + 1)
                         : (candidate.orderOfMagnitude() - targetMagnitude) + 1;
-        return new RoundingResult(sigFigs, candidate);
+        return new RoundingResult(sigFigs, candidate, targetPrecision);
+    }
+
+    public Rational min(Rational other) {
+        int compareThisToOther = compareTo(other);
+        return compareThisToOther <= 0 ? this : other;
     }
 
     public static List<Rational> fromMixed(String source) {

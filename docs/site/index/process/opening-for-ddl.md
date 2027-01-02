@@ -65,9 +65,11 @@ CLDR_OLDVERSION=50
 CLDR_NEWVERSION=51
 # The general phase of the Survey Tool will remain READONLY.
 # Only DDL locales will be open, others remain closed.
-CLDR_PHASE=READONLY
+CLDR_PHASE=VETTING_CLOSED
 # DDL locales (Non-TC) enter SUBMIT phase.
 CLDR_EXTENDED_PHASE=SUBMIT
+# list any non-DDL locales here which should also be open
+#CLDR_EXTENDED_SUBMISSION=ee gaa rw om tn
 # Inform users
 CLDR_HEADER=CLDR v61 is open for DDL only
 ```

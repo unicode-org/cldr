@@ -12,12 +12,12 @@ Originally prepared by Waris Abdukerim Janbaz <oyghan@gmail.com> of the Uyghur C
         <transform source="ug" target="Latin" direction="both" draft="provisional">
 			<tRule><![CDATA[
 # Follows the Latin-Script Uyghur alphabet 2001-todate rules defined at ←http://ukij.org/html/ , https://en.wikipedia.org/wiki/Uyghur_Latin_alphabet, http://www.uyghurdictionary.org/excerpts/An%20Introduction%20to%20LSU.pdf
-#  Rules are predicated on running NFD first, and NFC afterward
-:: NFD (NFC) ;
-$lsuVowels = [aAeEoOuUöÖüÜéÉiI’'] ;
+#  Rules are written in NFC, and run on NFC text in both directions
+:: NFC (NFC) ;
+$lsuVowels = [aAeEoOuUöÖüÜéÉiI’' اەوۇۆۈېى] ;
 $disambig =  ̱ ;
-[:Separator:]* → ' ';
-$space = [:Separator:]*;
+[:Separator:]+ → ' ';
+$space = [[^[:L:][:M:]]$];
 ٫ ↔ ',' $disambig ; # ARABIC DECIMAL SEPARATOR
 ، ↔ ',' ; # ARABIC COMMA
 ؛ ↔ ';' ; # ARABIC SEMICOLON
@@ -185,7 +185,7 @@ $space = [:Separator:]*;
 ى ← I ;
 ي ← Y ;
 
-::NFC (NFD) ;
+::NFC (NFC) ;
 ]]></tRule>
         </transform>
     </transforms>
